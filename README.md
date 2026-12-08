@@ -18,6 +18,18 @@ dados/
   texto/              # texto extraído dos documentos originais
 ```
 
+## Resultado da coleta (dezembro de 2026)
+
+| Item | Quantidade | Onde |
+| --- | --- | --- |
+| Páginas do portal | **4.272** | `dados/paginas/` |
+| Documentos originais | **3.861** (3,6 GB) | `documentos_originais/` |
+| Textos extraídos | **3.472** (189 MB) | `dados/texto/` |
+| Documentos sem texto (escaneados / imagem) | **334** | lista em `dados/texto/_sem_texto.txt` — precisam de OCR |
+| Documentos com erro de leitura | **55** | PDFs protegidos por senha (extratos bancários de investimentos) |
+
+Tipos de documento: majoritariamente PDF, além de XLSX, DOCX e DOC.
+
 ## Como reproduzir
 
 ```bash
@@ -29,4 +41,9 @@ python scripts/extrair_texto.py     # extração de texto
 ## Fonte dos dados
 
 Dados públicos coletados do portal oficial do MTPREV em dezembro de 2026.
-Nenhum dado pessoal ou de área restrita (Portal do Segurado) foi coletado.
+Nenhum dado de área restrita (Portal do Segurado) foi coletado.
+
+> **Atenção — dados pessoais (LGPD):** alguns documentos publicados pelo próprio portal
+> (ex.: relatórios de eventos eSocial S-1207, editais e portarias) contêm CPFs de
+> servidores e beneficiários — cerca de 180 arquivos. Esses dados não devem ser
+> expostos nas respostas do agente.
