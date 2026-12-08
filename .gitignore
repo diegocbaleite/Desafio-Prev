@@ -1,0 +1,20 @@
+# Arquivos brutos baixados do site (GBs de PDF) — regenerar com scripts/crawl_mtprev.py
+dados/documentos/
+*.part
+dados/crawl.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Segredos (chaves de API do agente)
+.env
+.env.*
+
+# Editor/SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,72 @@
+"""Extrai texto dos documentos baixados (dados/documentos) para dados/texto/*.txt.
+
+Suporta PDF (pypdf), DOCX/XLSX/PPTX/ODT (lendo o XML interno) e CSV/TXT.
+PDFs escaneados (sem camada de texto) são listados em dados/texto/_sem_texto.txt para OCR posterior.
+Uso:  python -I scripts/extrair_texto.py
+"""
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+from pypdf import PdfReader
+
+ROOT = Path(__file__).resolve().parent.parent / "dados"
+SRC, OUT = ROOT / "documentos", ROOT / "texto"
+
+
+def xml_text(zf: zipfile.ZipFile, pattern: str) -> str:
+    parts = []
+    for name in sorted(n for n in zf.namelist() if re.fullmatch(pattern, n)):
+        xml = zf.read(name).decode("utf-8", "ignore")
+        xml = re.sub(r"</(w:p|a:p|text:p|row)>", "\n", xml)
+        xml = re.sub(r"</(c|w:tab)>|<w:tab/>", "\t", xml)
+        parts.append(re.sub(r"<[^>]+>", "", xml))
+    return "\n".join(parts)
+
+
+def extract(path: Path) -> str:
+    ext = path.suffix.lower()
+    if ext == ".pdf":
+        reader = PdfReader(path)
+        return "\n\n".join(f"[página {i + 1}]\n{p.extract_text() or ''}" for i, p in enumerate(reader.pages))
+    if ext in (".docx", ".xlsx", ".pptx", ".odt", ".ods", ".xlsm"):
+        with zipfile.ZipFile(path) as zf:
+            if ext == ".docx":
+                return xml_text(zf, r"word/document\.xml")
+            if ext == ".pptx":
+                return xml_text(zf, r"ppt/slides/slide\d+\.xml")
+            if ext in (".odt", ".ods"):
+                return xml_text(zf, r"content\.xml")
+            return xml_text(zf, r"xl/sharedStrings\.xml") + "\n" + xml_text(zf, r"xl/worksheets/sheet\d+\.xml")
+    if ext in (".csv", ".txt", ".json", ".xml"):
+        return path.read_text(encoding="utf-8", errors="ignore")
+    return ""
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    sem_texto, ok = [], 0
+    for f in sorted(SRC.rglob("*")):
+        if not f.is_file() or f.suffix == ".part":
+            continue
+        dest = OUT / (f.relative_to(SRC).as_posix().replace("/", "__") + ".txt")
+        if dest.exists():
+            ok += 1
+            continue
+        try:
+            text = extract(f)
+        except Exception as e:  # arquivos corrompidos/protegidos
+            print(f"[erro] {f.name}: {e}")
+            continue
+        if len(re.sub(r"\[página \d+\]|\s", "", text)) < 50:
+            sem_texto.append(f.relative_to(ROOT).as_posix())
+            continue
+        dest.write_text(f"arquivo: {f.relative_to(ROOT).as_posix()}\n\n{text}", encoding="utf-8")
+        ok += 1
+    (OUT / "_sem_texto.txt").write_text("\n".join(sem_texto), encoding="utf-8")
+    print(f"{ok} documentos com texto; {len(sem_texto)} sem texto (provável escaneado/imagem)")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
