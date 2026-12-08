@@ -1,6 +1,6 @@
 """Extrai texto dos documentos baixados (documentos_originais/) para dados/texto/*.txt.
 
-Suporta PDF (pypdf), DOCX/XLSX/PPTX/ODT (lendo o XML interno) e CSV/TXT.
+Suporta PDF (PyMuPDF, com pypdf como alternativa), DOCX/XLSX/PPTX/ODT (lendo o XML interno) e CSV/TXT.
 PDFs escaneados (sem camada de texto) são listados em dados/texto/_sem_texto.txt para OCR posterior.
 Uso:  python -I scripts/extrair_texto.py
 """
@@ -9,6 +9,10 @@ import sys
 import zipfile
 from pathlib import Path
 
+try:
+    import pymupdf  # muito mais rápido em PDFs grandes
+except ImportError:
+    pymupdf = None
 from pypdf import PdfReader
 
 PROJ = Path(__file__).resolve().parent.parent
@@ -29,6 +33,9 @@ def xml_text(zf: zipfile.ZipFile, pattern: str) -> str:
 def extract(path: Path) -> str:
     ext = path.suffix.lower()
     if ext == ".pdf":
+        if pymupdf:
+            with pymupdf.open(path) as doc:
+                return "\n\n".join(f"[página {i + 1}]\n{page.get_text()}" for i, page in enumerate(doc))
         reader = PdfReader(path)
         return "\n\n".join(f"[página {i + 1}]\n{p.extract_text() or ''}" for i, p in enumerate(reader.pages))
     if ext in (".docx", ".xlsx", ".pptx", ".odt", ".ods", ".xlsm"):
@@ -63,8 +70,12 @@ def main():
         if len(re.sub(r"\[página \d+\]|\s", "", text)) < 50:
             sem_texto.append(f.relative_to(PROJ).as_posix())
             continue
-        dest.write_text(f"arquivo: {f.relative_to(PROJ).as_posix()}\n\n{text}", encoding="utf-8")
+        tmp = dest.with_suffix(".tmp")  # escrita atômica: interrupção não deixa texto pela metade
+        tmp.write_text(f"arquivo: {f.relative_to(PROJ).as_posix()}\n\n{text}", encoding="utf-8")
+        tmp.replace(dest)
         ok += 1
+        if ok % 100 == 0:
+            print(f"{ok} extraídos...", flush=True)
     (OUT / "_sem_texto.txt").write_text("\n".join(sem_texto), encoding="utf-8")
     print(f"{ok} documentos com texto; {len(sem_texto)} sem texto (provável escaneado/imagem)")
 
