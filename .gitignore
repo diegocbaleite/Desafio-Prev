@@ -1,6 +1,7 @@
 # Downloads incompletos do crawler
 *.part
 dados/crawl.log
+dados/extracao.log
 
 # Python
 __pycache__/

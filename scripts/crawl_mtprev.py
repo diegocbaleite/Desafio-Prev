@@ -44,10 +44,14 @@ def norm(url: str) -> str | None:
     path = re.sub(r"/+", "/", p.path) or "/"
     if path.startswith("/web/mt-prev/"):
         path = path[len("/web/mt-prev"):]
+    # /pt/, /pt_BR/, /pt-BR/ servem o mesmo conteúdo da raiz
+    path = re.sub(r"^/pt(?:[_-]BR)?(?=/|$)", "", path, flags=re.I) or "/"
     # parâmetros de portlet do Liferay geram infinitas variações; mantemos só paginação simples
     query = p.query
     if any(k in query for k in ("p_p_", "p_auth", "_com_liferay", "redirect")):
         query = ""
+    # "delta" (itens por página) duplica listagens; paginamos só com o tamanho padrão
+    query = "&".join(sorted(kv for kv in query.split("&") if kv and not kv.startswith("delta=")))
     return urlunparse(("https", "www.mtprev.mt.gov.br", path, "", query, ""))
 
 
