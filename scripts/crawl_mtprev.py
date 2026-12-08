@@ -1,9 +1,9 @@
 """Crawler dos dados públicos do site do MTPREV (www.mtprev.mt.gov.br).
 
-Saída (pasta ../dados):
-  paginas/<slug>.md      texto de cada página do portal
-  documentos/<...>       arquivos anexados (pdf, docx, xlsx, ...)
-  indice.jsonl           um registro por página/documento (url, título, origem, arquivo)
+Saída:
+  dados/paginas/<slug>.md        texto de cada página do portal
+  documentos_originais/<...>     arquivos anexados originais (pdf, docx, xlsx, ...)
+  dados/indice.jsonl           um registro por página/documento (url, título, origem, arquivo)
 
 Uso:  python scripts/crawl_mtprev.py [--max-paginas 3000] [--delay 0.3]
 É retomável: arquivos já baixados são pulados.
@@ -28,9 +28,10 @@ SKIP_PREFIXES = ("/en/", "/es/", "/o/", "/combo", "/c/", "/image/", "/api/", "/w
 SKIP_EXT = (".css", ".js", ".ico", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".woff", ".woff2", ".ttf")
 DOC_EXT = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".xlsm", ".csv", ".ods", ".odt", ".ppt", ".pptx", ".zip", ".rar", ".txt", ".json", ".xml")
 
-ROOT = Path(__file__).resolve().parent.parent / "dados"
+PROJ = Path(__file__).resolve().parent.parent
+ROOT = PROJ / "dados"
 PAGES = ROOT / "paginas"
-DOCS = ROOT / "documentos"
+DOCS = PROJ / "documentos_originais"
 
 session = requests.Session()
 session.headers["User-Agent"] = "Mozilla/5.0 (compatible; mtprev-dados-publicos/1.0)"
@@ -44,7 +45,9 @@ def norm(url: str) -> str | None:
     if path.startswith("/web/mt-prev/"):
         path = path[len("/web/mt-prev"):]
     # parâmetros de portlet do Liferay geram infinitas variações; mantemos só paginação simples
-    query = p.query if p.query and "p_p_" not in p.query and "p_auth" not in p.query else ""
+    query = p.query
+    if any(k in query for k in ("p_p_", "p_auth", "_com_liferay", "redirect")):
+        query = ""
     return urlunparse(("https", "www.mtprev.mt.gov.br", path, "", query, ""))
 
 
@@ -72,8 +75,11 @@ def doc_path(url: str, content_disposition: str | None) -> Path:
         name = cand[-1] if cand else parts[-1]
     folder = parts[2] if len(parts) > 3 and parts[0] == "documents" else "outros"
     h = hashlib.md5(urlparse(url).path.encode()).hexdigest()[:8]
-    stem, dot, ext = safe_name(name).rpartition(".")
-    fname = f"{stem}_{h}.{ext}" if dot else f"{safe_name(name)}_{h}"
+    stem, dot, ext = unquote(name).rpartition(".")
+    if dot and 1 <= len(ext) <= 5:
+        fname = f"{safe_name(stem)}_{h}.{safe_name(ext).lower()}"
+    else:
+        fname = f"{safe_name(name)}_{h}"
     return DOCS / folder / fname
 
 
@@ -113,7 +119,18 @@ def main():
 
     PAGES.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
-    index = open(ROOT / "indice.jsonl", "w", encoding="utf-8")
+    # documentos já baixados em execuções anteriores (evita nova requisição)
+    known = {}
+    old_index = ROOT / "indice.jsonl"
+    if old_index.exists():
+        for line in old_index.read_text(encoding="utf-8").splitlines():
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if rec.get("tipo") == "documento" and (PROJ / rec["arquivo"]).exists():
+                known[urlparse(norm(rec["url"]) or rec["url"]).path] = rec["arquivo"]
+    index = open(old_index, "w", encoding="utf-8")
 
     queue = deque(norm(BASE + s) for s in SEEDS)
     seen_pages, seen_docs = set(queue), {}
@@ -136,7 +153,7 @@ def main():
         if urlparse(final).query:
             slug += "_" + hashlib.md5(final.encode()).hexdigest()[:6]
         (PAGES / f"{slug}.md").write_text(f"---\nurl: {final}\ntitulo: {title}\n---\n\n# {title}\n\n{text}\n", encoding="utf-8")
-        index.write(json.dumps({"tipo": "pagina", "url": final, "titulo": title, "arquivo": f"paginas/{slug}.md"}, ensure_ascii=False) + "\n")
+        index.write(json.dumps({"tipo": "pagina", "url": final, "titulo": title, "arquivo": f"dados/paginas/{slug}.md"}, ensure_ascii=False) + "\n")
         n_pages += 1
         print(f"[pag {n_pages}] {final}  (fila {len(queue)}, docs {n_docs})", flush=True)
 
@@ -153,6 +170,11 @@ def main():
                 if key in seen_docs:
                     continue
                 seen_docs[key] = True
+                if key in known:
+                    n_docs += 1
+                    index.write(json.dumps({"tipo": "documento", "url": absu, "pagina_origem": final, "titulo_origem": title,
+                                            "arquivo": known[key]}, ensure_ascii=False) + "\n")
+                    continue
                 try:
                     with session.get(absu, timeout=120, stream=True) as d:
                         if d.status_code != 200 or "text/html" in d.headers.get("content-type", ""):
@@ -167,7 +189,7 @@ def main():
                             tmp.replace(dest)
                     n_docs += 1
                     index.write(json.dumps({"tipo": "documento", "url": absu, "pagina_origem": final, "titulo_origem": title,
-                                            "arquivo": dest.relative_to(ROOT).as_posix()}, ensure_ascii=False) + "\n")
+                                            "arquivo": dest.relative_to(PROJ).as_posix()}, ensure_ascii=False) + "\n")
                     index.flush()
                     time.sleep(args.delay)
                 except requests.RequestException as e:

@@ -1,4 +1,4 @@
-"""Extrai texto dos documentos baixados (dados/documentos) para dados/texto/*.txt.
+"""Extrai texto dos documentos baixados (documentos_originais/) para dados/texto/*.txt.
 
 Suporta PDF (pypdf), DOCX/XLSX/PPTX/ODT (lendo o XML interno) e CSV/TXT.
 PDFs escaneados (sem camada de texto) são listados em dados/texto/_sem_texto.txt para OCR posterior.
@@ -11,8 +11,9 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-ROOT = Path(__file__).resolve().parent.parent / "dados"
-SRC, OUT = ROOT / "documentos", ROOT / "texto"
+PROJ = Path(__file__).resolve().parent.parent
+ROOT = PROJ / "dados"
+SRC, OUT = PROJ / "documentos_originais", ROOT / "texto"
 
 
 def xml_text(zf: zipfile.ZipFile, pattern: str) -> str:
@@ -60,9 +61,9 @@ def main():
             print(f"[erro] {f.name}: {e}")
             continue
         if len(re.sub(r"\[página \d+\]|\s", "", text)) < 50:
-            sem_texto.append(f.relative_to(ROOT).as_posix())
+            sem_texto.append(f.relative_to(PROJ).as_posix())
             continue
-        dest.write_text(f"arquivo: {f.relative_to(ROOT).as_posix()}\n\n{text}", encoding="utf-8")
+        dest.write_text(f"arquivo: {f.relative_to(PROJ).as_posix()}\n\n{text}", encoding="utf-8")
         ok += 1
     (OUT / "_sem_texto.txt").write_text("\n".join(sem_texto), encoding="utf-8")
     print(f"{ok} documentos com texto; {len(sem_texto)} sem texto (provável escaneado/imagem)")

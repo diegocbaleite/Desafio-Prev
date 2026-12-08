@@ -1,21 +1,21 @@
 # Desafio Final — Agente de IA com dados públicos do MTPREV
 
 Base de conhecimento construída a partir das informações públicas do portal da
-**Mato Grosso Previdência (MTPREV)** — https://www.mtprev.mt.gov.br — para alimentar
+**Mato Grosso Previdência (MTPREV)** — <https://www.mtprev.mt.gov.br> — para alimentar
 um agente de IA que responde perguntas sobre aposentadoria, pensão, transparência,
 investimentos e serviços do órgão.
 
 ## Estrutura
 
-```
+```text
 scripts/
   crawl_mtprev.py     # percorre o portal, salva as páginas e baixa os anexos
   extrair_texto.py    # converte PDFs/DOCX/XLSX em texto para o agente (RAG)
+documentos_originais/ # arquivos originais publicados no site (PDF, DOCX, XLSX)
 dados/
   paginas/            # texto de cada página do portal (Markdown, com URL de origem)
-  indice.jsonl        # índice: cada página/documento com URL e página de origem
-  documentos/         # anexos brutos (NÃO versionado — gerar com o crawler)
-  texto/              # texto extraído dos documentos
+  indice.jsonl        # índice: cada página/documento com URL, página de origem e arquivo local
+  texto/              # texto extraído dos documentos originais
 ```
 
 ## Como reproduzir

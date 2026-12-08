@@ -1,5 +1,4 @@
-# Arquivos brutos baixados do site (GBs de PDF) — regenerar com scripts/crawl_mtprev.py
-dados/documentos/
+# Downloads incompletos do crawler
 *.part
 dados/crawl.log
 
