@@ -11,11 +11,15 @@ investimentos e serviços do órgão.
 scripts/
   crawl_mtprev.py     # percorre o portal, salva as páginas e baixa os anexos
   extrair_texto.py    # converte PDFs/DOCX/XLSX em texto para o agente (RAG)
+  classificar_documentos.py  # agrupa os documentos por tema/tipo -> dados/classificacao_documentos.xlsx
 documentos_originais/ # arquivos originais publicados no site (PDF, DOCX, XLSX)
+documentos_mtp/       # 344 documentos ligados aos serviços MTP01–MTP10, em alta/ media/ baixa/
+                      # (manifesto.csv guarda o caminho original e os serviços de cada arquivo)
 dados/
   paginas/            # texto de cada página do portal (Markdown, com URL de origem)
   indice.jsonl        # índice: cada página/documento com URL, página de origem e arquivo local
   texto/              # texto extraído dos documentos originais
+  classificacao_documentos.xlsx  # grupos, subgrupos e inventário para decidir o que manter/excluir
 ```
 
 ## Resultado da coleta (dezembro de 2026)
