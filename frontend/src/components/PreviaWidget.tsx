@@ -3,6 +3,7 @@ import { Bot, ExternalLink, Mic, Send, Square, Trash2, UserRound, Volume2, X, XC
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "@/auth/AuthContext";
+import { RoboMascote } from "@/components/RoboMascote";
 import { Alerta, Badge, Button, Textarea } from "@/components/ui";
 import { api, mensagemErro } from "@/lib/api";
 import type { Conversa, Mensagem, Troca } from "@/lib/tipos";
@@ -292,13 +293,27 @@ export function PreviaWidget() {
           <ChatPrevia compacto />
         </section>
       )}
-      <button
-        onClick={() => setAberto(!aberto)}
-        className="flex items-center gap-2 rounded-full bg-mt-verde-escuro px-5 py-3 font-bold text-white shadow-lg hover:bg-mt-verde-2"
-        aria-expanded={aberto}
-      >
-        <Bot className="h-5 w-5" aria-hidden /> {aberto ? "Fechar" : "Atendimento inteligente"}
-      </button>
+      <div className="flex items-end justify-end gap-2">
+        {!aberto && (
+          <span className="robo-balao relative mb-10 hidden sm:block rounded-2xl rounded-br-sm border border-mt-borda bg-white px-3 py-2 text-sm font-bold text-mt-texto shadow-lg">
+            Olá! Sou o PrevIA. Posso ajudar?
+          </span>
+        )}
+        <button
+          onClick={() => setAberto(!aberto)}
+          className="robo-botao relative rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mt-verde/50"
+          aria-expanded={aberto}
+          aria-label={aberto ? "Fechar atendimento inteligente" : "Abrir atendimento inteligente (PrevIA)"}
+          title={aberto ? "Fechar" : "Atendimento inteligente"}
+        >
+          <RoboMascote className="h-20 w-20 drop-shadow-lg" />
+          {aberto && (
+            <span className="absolute -top-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-mt-verde-escuro text-white shadow">
+              <X className="h-4 w-4" aria-hidden />
+            </span>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

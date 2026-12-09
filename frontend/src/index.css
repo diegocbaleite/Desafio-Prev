@@ -106,6 +106,24 @@ html.alto-contraste .bg-mt-verde-escuro {
   border: 2px solid #ffff00 !important;
 }
 
+/* Mascote robô do PrevIA */
+.robo .robo-corpo { animation: robo-flutua 3s ease-in-out infinite; }
+.robo .robo-sombra { transform-box: fill-box; transform-origin: center; animation: robo-sombra 3s ease-in-out infinite; }
+.robo .robo-olhos { transform-box: fill-box; transform-origin: center; animation: robo-pisca 4s infinite; }
+.robo .robo-luz { animation: robo-luz 1.6s ease-in-out infinite; }
+.robo .robo-braco { transform-box: fill-box; transform-origin: 50% 10%; transition: transform 0.2s; }
+.robo .robo-acenando,
+.robo-botao:hover .robo-braco,
+.robo-botao:focus-visible .robo-braco { animation: robo-aceno 0.6s ease-in-out infinite alternate; }
+.robo-balao { animation: robo-balao 0.4s ease-out both; }
+
+@keyframes robo-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes robo-sombra { 0%, 100% { transform: scaleX(1); opacity: 0.15; } 50% { transform: scaleX(0.8); opacity: 0.08; } }
+@keyframes robo-pisca { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes robo-luz { 0%, 100% { fill: #00c59b; } 50% { fill: #7fffe0; } }
+@keyframes robo-aceno { from { transform: rotate(0deg); } to { transform: rotate(-150deg); } }
+@keyframes robo-balao { from { opacity: 0; transform: translateY(6px) scale(0.95); } to { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

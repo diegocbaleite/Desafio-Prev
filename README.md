@@ -30,7 +30,96 @@ dados/
 
 Tipos de documento: majoritariamente PDF, além de XLSX, DOCX e DOC.
 
-## Como reproduzir
+## Como executar a plataforma (MTPrev Digital)
+
+Pré-requisitos: **Docker** (com Docker Compose). Para rodar em modo desenvolvimento,
+também **Python 3.12** e **Node.js 24**.
+
+### Opção 1 — tudo no Docker
+
+```bash
+cp .env.example .env               # ajuste JWT_SEGREDO e, se quiser, o provedor de IA
+docker compose up --build -d
+```
+
+| Serviço | Endereço |
+| --- | --- |
+| Portal (frontend) | <http://localhost:8080> |
+| API | <http://localhost:8000> — documentação em <http://localhost:8000/docs> |
+
+Na primeira subida a API aplica as migrações e cria os usuários de demonstração e o
+acervo (`scripts/seed.py`). Para parar: `docker compose down`.
+
+### Opção 2 — desenvolvimento local (hot reload)
+
+1. Suba só o PostgreSQL e o Redis (portas `15432` e `16379` em `127.0.0.1`):
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db redis
+   ```
+
+2. Backend (em um terminal):
+
+   ```bash
+   python -m venv .venv                              # Python 3.12
+   cd backend
+   # instala as dependências listadas no pyproject.toml (Linux/macOS: ../.venv/bin/python)
+   ../.venv/Scripts/python -c "import tomllib; p = tomllib.load(open('pyproject.toml', 'rb'))['project']; print('\n'.join(p['dependencies'] + p['optional-dependencies']['dev']))" > requisitos.txt
+   ../.venv/Scripts/python -m pip install -r requisitos.txt
+   export DATABASE_URL="postgresql+psycopg://mtprev:mtprev@127.0.0.1:15432/mtprev"
+   export REDIS_URL="redis://127.0.0.1:16379/0"
+   export CELERY_EAGER=true                          # executa as tarefas sem worker Celery
+   ../.venv/Scripts/python -m alembic upgrade head
+   ../.venv/Scripts/python -m scripts.seed
+   ../.venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
+   ```
+
+   Use os mesmos usuário/senha/banco definidos no `.env` (`POSTGRES_*`).
+   No PowerShell, troque `export VAR=valor` por `$env:VAR = "valor"`.
+
+3. Frontend (em outro terminal):
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+   Acesse <http://localhost:5173> — as chamadas a `/api` são encaminhadas para a API na porta 8000.
+
+### Usuários de demonstração
+
+Usuários fictícios criados pelo seed. A senha padrão vem de `SEED_SENHA_DEMO` no `.env`
+(se você alterar essa variável, use a nova senha):
+
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Cidadão | `cidadao@demo.mtprev.example` | `Demo@MTPrev2026` |
+| Analista | `analista@demo.mtprev.example` | `Demo@MTPrev2026` |
+| Revisor | `revisor@demo.mtprev.example` | `Demo@MTPrev2026` |
+| Gestor (painel) | `gestor@demo.mtprev.example` | `Demo@MTPrev2026` |
+| Administrador | `admin@demo.mtprev.example` | `Demo@MTPrev2026` |
+
+> Essas contas são só para demonstração. Em produção, troque `SEED_SENHA_DEMO` ou desative os usuários de demonstração.
+
+### Inteligência artificial (opcional)
+
+Por padrão (`LLM_PROVEDOR=nenhum`, `EMBEDDINGS_PROVEDOR=hash`) o PrevIA funciona sem
+nenhum modelo externo, em modo extrativo. Para usar um LLM, ajuste no `.env`:
+
+- **OpenAI:** `LLM_PROVEDOR=openai` e `OPENAI_API_KEY=...`
+- **Ollama local:** `LLM_PROVEDOR=ollama`, `LLM_MODELO=qwen2.5:7b` e `ollama pull qwen2.5:7b`
+
+Ao trocar o provedor de embeddings, reindexe o acervo.
+
+### Testes
+
+```bash
+cd backend && ../.venv/Scripts/python -m pytest
+cd frontend && npm test
+```
+
+## Como reproduzir a coleta de dados
 
 ```bash
 pip install -r requirements.txt

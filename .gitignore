@@ -30,3 +30,4 @@ htmlcov/
 .ruff_cache/
 frontend/node_modules/
 frontend/dist/
+backend/requisitos.txt
