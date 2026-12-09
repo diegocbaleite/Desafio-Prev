@@ -72,7 +72,7 @@ function Logo() {
       <img src="/logo-mtprev.png" alt="MTPrev" width={430} height={231} className="h-16 w-auto md:h-20" />
       <span className="hidden border-l-2 border-mt-verde pl-4 leading-tight sm:block">
         <span className="block text-2xl font-bold text-mt-petroleo">Digital</span>
-        <span className="block text-xs text-mt-suave">PrevIA — Inteligência artificial a serviço do cidadão</span>
+        <span className="block text-xs text-mt-suave">TchapIA — Inteligência artificial a serviço do cidadão</span>
       </span>
     </Link>
   );
@@ -103,7 +103,7 @@ export function Cabecalho() {
   const links = [
     { to: "/servicos", r: "Serviços" },
     { to: "/simulador", r: "Simulador" },
-    { to: "/assistente", r: "Assistente PrevIA" },
+    { to: "/assistente", r: "Assistente TchapIA" },
     { to: "/ajuda", r: "Ajuda" },
   ];
   const itemMenu = ({ isActive }: { isActive: boolean }) =>
@@ -271,7 +271,7 @@ export function LayoutPainel() {
               ))}
               <li>
                 <NavLink to="/assistente" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-mt-azul hover:bg-mt-fundo">
-                  <Bot className="h-4 w-4" aria-hidden /> Assistente PrevIA
+                  <Bot className="h-4 w-4" aria-hidden /> Assistente TchapIA
                 </NavLink>
               </li>
             </ul>

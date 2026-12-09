@@ -10,7 +10,7 @@ import type { Conversa, Mensagem, Troca } from "@/lib/tipos";
 import { cn, dataHora } from "@/lib/utils";
 
 const APRESENTACAO =
-  "Olá! Sou o PrevIA, assistente virtual do MTPrev Digital (protótipo acadêmico). Respondo com base em fontes institucionais e não tomo decisões sobre casos individuais. Como posso ajudar?";
+  "Olá! Sou o TchapIA, assistente virtual do MTPrev Digital (protótipo acadêmico). Respondo com base em fontes institucionais e não tomo decisões sobre casos individuais. Como posso ajudar?";
 
 function ouvir(texto: string): void {
   if (!("speechSynthesis" in window)) return;
@@ -28,7 +28,7 @@ function BolhaMensagem({ m }: { m: Mensagem }) {
         {usuario ? <UserRound className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
       </span>
       <div className={cn("max-w-[85%] rounded-xl px-3 py-2 text-sm", usuario ? "bg-mt-verde-escuro text-white" : "border border-mt-borda bg-white text-mt-texto")}>
-        <p className="sr-only">{usuario ? "Você disse:" : "PrevIA respondeu:"}</p>
+        <p className="sr-only">{usuario ? "Você disse:" : "TchapIA respondeu:"}</p>
         <p className="whitespace-pre-line">{m.conteudo}</p>
         {m.origem === "audio" && <p className="mt-1 text-xs opacity-80">(transcrito de áudio)</p>}
         {!usuario && (
@@ -171,7 +171,7 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
     return (
       <div className="space-y-3 p-4 text-sm">
         <p>{APRESENTACAO}</p>
-        <Alerta tipo="info">Para conversar com o PrevIA e consultar seus protocolos, entre com sua conta (memória isolada por usuário).</Alerta>
+        <Alerta tipo="info">Para conversar com o TchapIA e consultar seus protocolos, entre com sua conta (memória isolada por usuário).</Alerta>
         <div className="flex gap-2">
           <Button asChild tamanho="p">
             <Link to="/entrar">Entrar</Link>
@@ -213,7 +213,7 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
           ))}
           {enviar.isPending && (
             <li className="text-sm text-mt-suave" role="status">
-              PrevIA está consultando as fontes…
+              TchapIA está consultando as fontes…
             </li>
           )}
         </ul>
@@ -246,7 +246,7 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
         }}
       >
         <label htmlFor={compacto ? "msg-widget" : "msg-pagina"} className="sr-only">
-          Mensagem para o PrevIA
+          Mensagem para o TchapIA
         </label>
         <Textarea
           id={compacto ? "msg-widget" : "msg-pagina"}
@@ -281,10 +281,10 @@ export function PreviaWidget() {
   return (
     <div className="fixed bottom-4 right-4 z-40">
       {aberto && (
-        <section aria-label="Assistente PrevIA" className="mb-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-mt-borda bg-white shadow-2xl">
+        <section aria-label="Assistente TchapIA" className="mb-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-mt-borda bg-white shadow-2xl">
           <header className="bg-mt-gradiente flex items-center justify-between px-3 py-2 text-white">
             <span className="flex items-center gap-2 font-bold">
-              <Bot className="h-5 w-5 text-mt-verde" aria-hidden /> PrevIA
+              <Bot className="h-5 w-5 text-mt-verde" aria-hidden /> TchapIA
             </span>
             <button onClick={() => setAberto(false)} aria-label="Fechar assistente" className="rounded p-1 hover:bg-white/10">
               <X className="h-4 w-4" />
@@ -296,14 +296,14 @@ export function PreviaWidget() {
       <div className="flex items-end justify-end gap-2">
         {!aberto && (
           <span className="robo-balao relative mb-10 hidden sm:block rounded-2xl rounded-br-sm border border-mt-borda bg-white px-3 py-2 text-sm font-bold text-mt-texto shadow-lg">
-            Olá! Sou o PrevIA. Posso ajudar?
+            Olá! Sou o TchapIA. Posso ajudar?
           </span>
         )}
         <button
           onClick={() => setAberto(!aberto)}
           className="robo-botao relative rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mt-verde/50"
           aria-expanded={aberto}
-          aria-label={aberto ? "Fechar atendimento inteligente" : "Abrir atendimento inteligente (PrevIA)"}
+          aria-label={aberto ? "Fechar atendimento inteligente" : "Abrir atendimento inteligente (TchapIA)"}
           title={aberto ? "Fechar" : "Atendimento inteligente"}
         >
           <RoboMascote className="h-20 w-20 drop-shadow-lg" />

@@ -26,7 +26,7 @@ MSG_SEM_EVIDENCIA = ("Não encontrei, nas fontes institucionais autorizadas, inf
                      "segurança. Sua dúvida será encaminhada para análise de um atendente humano.")
 
 INSTRUCOES = [
-    "Você é o PrevIA, assistente virtual do protótipo acadêmico MTPrev Digital (não oficial). Identifique-se como assistente virtual quando apropriado.",
+    "Você é o TchapIA, assistente virtual do protótipo acadêmico MTPrev Digital (não oficial). Identifique-se como assistente virtual quando apropriado.",
     "Responda em português brasileiro simples, claro e acessível, com no máximo 180 palavras.",
     "Use EXCLUSIVAMENTE as informações dos trechos numerados fornecidos. Não use conhecimento externo.",
     "Nunca invente leis, documentos, valores, prazos, decisões ou dados pessoais.",
@@ -79,7 +79,7 @@ def gerar_extrativo(consulta: str, busca: ResultadoBusca, formal: bool = False) 
     if not usadas:
         return RespostaFundamentada(MSG_SEM_EVIDENCIA, [], False, True, "extrativo", llm.nome_modelo(),
                                     "Nenhuma frase dos trechos corresponde à pergunta.")
-    texto = ("Sou o PrevIA, assistente virtual. Encontrei estas orientações nas fontes oficiais do MTPrev "
+    texto = ("Sou o TchapIA, assistente virtual. Encontrei estas orientações nas fontes oficiais do MTPrev "
              "(trechos reproduzidos literalmente):\n" + "\n".join(linhas) +
              "\nEsta é uma orientação geral; decisões sobre casos individuais dependem de análise humana.")
     return RespostaFundamentada(texto, usadas, True, False, "extrativo", llm.nome_modelo())

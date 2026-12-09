@@ -1,4 +1,4 @@
-"""PrevIA Orchestrator — agente coordenador (RF11).
+"""TchapIA Orchestrator — agente coordenador (RF11).
 
 Percepção: gatilho (tarefa), estado da solicitação, anexos e resultados das ferramentas.
 Decisão: plano determinístico por tipo de tarefa + ramificações por resultado (pendências,
@@ -30,7 +30,7 @@ from app.tools import ferramentas  # noqa: F401 (registra ferramentas)
 from app.tools.registry import REGISTRO, ContextoFerramenta
 
 log = logging.getLogger("mtprev.agente")
-NOME = "PrevIA Orchestrator"
+NOME = "TchapIA Orchestrator"
 
 PEAS = {
     "desempenho": ["precisão da classificação", "fundamentação (fontes válidas citadas)", "cobertura de evidências",

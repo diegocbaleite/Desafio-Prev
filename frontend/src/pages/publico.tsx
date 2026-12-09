@@ -75,7 +75,7 @@ export function Inicio() {
               Atendimento previdenciário com <span className="text-mt-verde-5">inteligência artificial</span> e revisão humana
             </h1>
             <p className="mt-4 text-white/90">
-              Consulte serviços, registre solicitações com documentos, acompanhe seu protocolo e tire dúvidas com o PrevIA — sempre com fontes institucionais e decisão final por servidor responsável.
+              Consulte serviços, registre solicitações com documentos, acompanhe seu protocolo e tire dúvidas com o TchapIA — sempre com fontes institucionais e decisão final por servidor responsável.
             </p>
             <form role="search" className="mt-6 flex gap-2" onSubmit={(e) => e.preventDefault()}>
               <label htmlFor="busca-servico" className="sr-only">Buscar serviço</label>
@@ -103,10 +103,10 @@ export function Inicio() {
             <Card className="text-mt-texto">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Bot className="h-5 w-5 text-mt-verde-escuro" aria-hidden /> Atendimento inteligente</CardTitle>
-                <CardDescription>Converse com o PrevIA por texto ou áudio.</CardDescription>
+                <CardDescription>Converse com o TchapIA por texto ou áudio.</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button asChild variante="destaque"><Link to="/assistente">Falar com o PrevIA</Link></Button>
+                <Button asChild variante="destaque"><Link to="/assistente">Falar com o TchapIA</Link></Button>
               </CardContent>
             </Card>
           </div>
@@ -134,7 +134,7 @@ export function Inicio() {
         <div className="mb-4"><TituloCategoria id="orientacoes-titulo">Orientações</TituloCategoria></div>
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            { t: "Como funciona", d: "Você registra o pedido e envia documentos. O agente PrevIA organiza as informações, verifica pendências e prepara uma minuta — que só é liberada após aprovação de um servidor revisor." },
+            { t: "Como funciona", d: "Você registra o pedido e envia documentos. O agente TchapIA organiza as informações, verifica pendências e prepara uma minuta — que só é liberada após aprovação de um servidor revisor." },
             { t: "Documentos aceitos", d: "PDF (inclusive digitalizado), DOCX, XLSX, CSV, JSON, imagens e áudio. Cada arquivo é validado e recebe um código de integridade (SHA-256)." },
             { t: "Seus dados", d: "Use somente dados fictícios neste ambiente acadêmico. Consulte a política de privacidade para saber como as informações são tratadas." },
           ].map((o) => (
@@ -371,12 +371,12 @@ export function Simulador() {
 
 // ------------------------------------------------------------------ institucionais
 const FAQ = [
-  { p: "O PrevIA decide meu pedido?", r: "Não. O PrevIA organiza informações e prepara uma minuta. Toda resposta sobre um caso individual só é liberada após aprovação de um servidor revisor, com registro na auditoria." },
+  { p: "O TchapIA decide meu pedido?", r: "Não. O TchapIA organiza informações e prepara uma minuta. Toda resposta sobre um caso individual só é liberada após aprovação de um servidor revisor, com registro na auditoria." },
   { p: "De onde vêm as respostas do assistente?", r: "De documentos institucionais públicos do portal do MTPrev indexados no acervo (páginas de serviço, cartilhas, checklists e requerimentos), com a página citada. Sem evidência suficiente, o assistente informa que não pode responder e oferece encaminhamento humano." },
   { p: "Quais arquivos posso enviar?", r: "PDF textual ou digitalizado (com OCR), DOCX, XLSX, CSV, JSON, TXT, imagens (PNG/JPG) e áudio (MP3, WAV, OGG, WEBM, M4A), até 15 MB cada." },
   { p: "O que significa 'Aguardando complementação'?", r: "Faltam documentos ou informações. Abra o protocolo, veja a lista de pendências e envie a complementação — o processamento é retomado automaticamente." },
   { p: "Posso usar meus dados reais?", r: "Não. Este é um protótipo acadêmico: use exclusivamente dados fictícios." },
-  { p: "Como falo com uma pessoa?", r: "Peça 'atendimento humano' ao PrevIA ou registre uma solicitação formal. Para atendimento real, use os canais oficiais em mtprev.mt.gov.br." },
+  { p: "Como falo com uma pessoa?", r: "Peça 'atendimento humano' ao TchapIA ou registre uma solicitação formal. Para atendimento real, use os canais oficiais em mtprev.mt.gov.br." },
 ];
 
 export function Ajuda() {
@@ -420,10 +420,10 @@ export function Acessibilidade() {
             <li>Navegação completa por teclado, com foco visível e atalho “Ir para o conteúdo”.</li>
             <li>Estrutura semântica (cabeçalhos, regiões, rótulos de formulário) e mensagens de erro associadas aos campos.</li>
             <li>Gráficos do painel acompanhados de tabelas equivalentes em texto.</li>
-            <li>Respostas do PrevIA podem ser ouvidas (síntese de voz do navegador) e perguntas podem ser feitas por áudio.</li>
+            <li>Respostas do TchapIA podem ser ouvidas (síntese de voz do navegador) e perguntas podem ser feitas por áudio.</li>
             <li>Respeito à preferência do sistema por redução de movimento.</li>
           </ul>
-          <p className="text-mt-suave">Encontrou uma barreira? Descreva-a ao PrevIA pedindo atendimento humano.</p>
+          <p className="text-mt-suave">Encontrou uma barreira? Descreva-a ao TchapIA pedindo atendimento humano.</p>
         </CardContent>
       </Card>
     </Pagina>

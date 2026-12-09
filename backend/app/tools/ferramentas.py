@@ -1,4 +1,4 @@
-"""As 14 ferramentas do PrevIA Orchestrator, com contratos Pydantic de entrada e saída.
+"""As 14 ferramentas do TchapIA Orchestrator, com contratos Pydantic de entrada e saída.
 
 Papéis: 'orquestrador' (processamento de solicitações), 'chat' (atendimento ao cidadão, sempre
 em nome do usuário autenticado) e 'gerencial' (indicadores e relatórios).

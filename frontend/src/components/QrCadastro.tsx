@@ -5,7 +5,7 @@ import { useLocation } from "react-router";
 import { useAuth } from "@/auth/AuthContext";
 
 /**
- * QR Code para abrir o cadastro no celular. Fica no lado ESQUERDO (junto do VLibras; o PrevIA ocupa o direito).
+ * QR Code para abrir o cadastro no celular. Fica no lado ESQUERDO (junto do VLibras; o TchapIA ocupa o direito).
  * O endereço vem de VITE_URL_PUBLICA (endereço público do portal) ou, na falta dele, da origem atual.
  * Gerado localmente no navegador — nenhum serviço externo recebe a URL.
  */

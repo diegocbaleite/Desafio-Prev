@@ -74,7 +74,7 @@ def simular_aposentadoria(entrada: EntradaSimulacao):
 
 
 # ------------------------------------------------------------------ chat
-chat = APIRouter(prefix="/chat", tags=["Assistente PrevIA"])
+chat = APIRouter(prefix="/chat", tags=["Assistente TchapIA"])
 
 
 def _conversa(db: Session, ator: Ator, conversa_id: uuid.UUID) -> Conversa:

@@ -17,7 +17,7 @@ from app.core.logging import configurar_logs, correlation_id_var
 log = logging.getLogger("mtprev.http")
 
 DESCRICAO = (
-    "API da **MTPrev Digital — Plataforma Inteligente de Atendimento Previdenciário** (assistente PrevIA).\n\n"
+    "API da **MTPrev Digital — Plataforma Inteligente de Atendimento Previdenciário** (assistente TchapIA).\n\n"
     "Protótipo acadêmico **não oficial**: não integra sistemas governamentais, usa somente dados fictícios e "
     "nenhuma decisão individual é publicada sem aprovação humana."
 )

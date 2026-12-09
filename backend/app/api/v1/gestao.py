@@ -281,7 +281,7 @@ def _execucao(db: Session, x: ExecucaoAgente, ferramentas: bool = False) -> dict
     return d
 
 
-agente = APIRouter(prefix="/agente", tags=["Agente PrevIA Orchestrator"])
+agente = APIRouter(prefix="/agente", tags=["Agente TchapIA Orchestrator"])
 
 
 @agente.get("/especificacao", summary="Quadro PEAS, limites de autonomia e contratos das ferramentas")

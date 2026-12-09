@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Mascote do PrevIA: robozinho em SVG nas cores do portal (animações em index.css, desligadas com prefers-reduced-motion). */
+/** Mascote do TchapIA: robozinho em SVG nas cores do portal (animações em index.css, desligadas com prefers-reduced-motion). */
 export function RoboMascote({ className, acenando = false }: { className?: string; acenando?: boolean }) {
   return (
     <svg viewBox="0 0 120 120" className={cn("robo", className)} aria-hidden focusable="false">

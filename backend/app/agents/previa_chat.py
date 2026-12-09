@@ -1,4 +1,4 @@
-"""PrevIA — assistente virtual de atendimento (RF06).
+"""TchapIA — assistente virtual de atendimento (RF06).
 
 Fluxo: (1) filtro de prompt injection; (2) classificação de intenção determinística; (3) ferramentas
 autorizadas em nome do usuário autenticado (consultar_protocolo, consultar_regras, buscar_acervo);
@@ -55,11 +55,11 @@ def _historico(db: Session, conversa_id: uuid.UUID, n: int = 6) -> list[Mensagem
 def responder(db: Session, ator: Ator, conversa: Conversa, texto: str) -> RespostaChat:
     texto = texto.strip()
     if injecao.suspeito(texto):
-        return RespostaChat("Sou o PrevIA, assistente virtual. Não posso alterar minhas regras, permissões ou revelar configurações "
+        return RespostaChat("Sou o TchapIA, assistente virtual. Não posso alterar minhas regras, permissões ou revelar configurações "
                             "internas. Posso ajudar com dúvidas sobre os serviços do MTPrev ou com o andamento das suas solicitações.",
                             "tentativa_manipulacao", None, alerta_seguranca=True, sugestoes=SUGESTOES[:3])
     if SAUDACAO_RE.match(texto):
-        return RespostaChat("Olá! Sou o PrevIA, assistente virtual do MTPrev Digital (protótipo acadêmico). Posso orientar sobre "
+        return RespostaChat("Olá! Sou o TchapIA, assistente virtual do MTPrev Digital (protótipo acadêmico). Posso orientar sobre "
                             "aposentadoria, pensão, averbação, certidões, censo e acompanhar seus protocolos. Como posso ajudar?",
                             "saudacao", None, sugestoes=SUGESTOES)
     ctx = ContextoFerramenta(db=db, ator=ator, papel="chat")

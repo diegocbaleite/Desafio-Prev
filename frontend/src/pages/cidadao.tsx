@@ -425,9 +425,9 @@ export function RespostaAprovada() {
 // ------------------------------------------------------------------ assistente, perfil, notificações
 export function Assistente() {
   return (
-    <Pagina titulo="Assistente virtual PrevIA" descricao="Inteligência artificial a serviço do cidadão — respostas com fontes, sem decisões individuais." largura="max-w-4xl">
+    <Pagina titulo="Assistente virtual TchapIA" descricao="Inteligência artificial a serviço do cidadão — respostas com fontes, sem decisões individuais." largura="max-w-4xl">
       <Card className="overflow-hidden"><ChatPrevia /></Card>
-      <p className="mt-3 text-xs text-mt-suave">O PrevIA pode errar. Ele não substitui a análise oficial do MTPrev. Conversas expiram automaticamente e podem ser excluídas a qualquer momento.</p>
+      <p className="mt-3 text-xs text-mt-suave">O TchapIA pode errar. Ele não substitui a análise oficial do MTPrev. Conversas expiram automaticamente e podem ser excluídas a qualquer momento.</p>
     </Pagina>
   );
 }

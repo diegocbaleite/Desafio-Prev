@@ -111,7 +111,7 @@ def criar(db: Session, ator: Ator, codigo_servico: str, descricao: str, dados: d
     if servico.disponibilidade == "indisponivel":
         raise Conflito("Serviço indisponível no momento.")
     if not cfg.get("gera_protocolo", True):
-        raise Conflito("Este serviço é uma consulta e não gera protocolo. Use 'Minhas solicitações' ou o assistente PrevIA.")
+        raise Conflito("Este serviço é uma consulta e não gera protocolo. Use 'Minhas solicitações' ou o assistente TchapIA.")
     descricao = (descricao or "").strip()
     if len(descricao) < 10:
         raise ErroAplicacao("Descreva sua solicitação com pelo menos 10 caracteres.")

@@ -104,7 +104,7 @@ Usuários fictícios criados pelo seed. A senha padrão vem de `SEED_SENHA_DEMO`
 
 ### Inteligência artificial (opcional)
 
-Por padrão (`LLM_PROVEDOR=nenhum`, `EMBEDDINGS_PROVEDOR=hash`) o PrevIA funciona sem
+Por padrão (`LLM_PROVEDOR=nenhum`, `EMBEDDINGS_PROVEDOR=hash`) o TchapIA funciona sem
 nenhum modelo externo, em modo extrativo. Para usar um LLM, ajuste no `.env`:
 
 - **OpenAI:** `LLM_PROVEDOR=openai` e `OPENAI_API_KEY=...`
@@ -131,7 +131,7 @@ python scripts/extrair_texto.py     # extração de texto
 
 | Área | Tecnologias |
 | --- | --- |
-| Agentes de IA | **Agno** (framework de agentes), orquestrador e assistente **PrevIA** (`backend/app/agents/`) |
+| Agentes de IA | **Agno** (framework de agentes), orquestrador e assistente **TchapIA** (`backend/app/agents/`) |
 | Modelos de linguagem (LLM) | **OpenAI** ou **Ollama** local (ex.: `qwen2.5:7b`); modo extrativo sem LLM como alternativa |
 | RAG | chunking, indexação, recuperação e geração com evidências (`backend/app/rag/`) |
 | Embeddings e banco vetorial | OpenAI `text-embedding-3-small`, Ollama `nomic-embed-text` ou hash local; **PostgreSQL + pgvector** |

@@ -106,7 +106,7 @@ html.alto-contraste .bg-mt-verde-escuro {
   border: 2px solid #ffff00 !important;
 }
 
-/* Mascote robô do PrevIA */
+/* Mascote robô do TchapIA */
 .robo .robo-corpo { animation: robo-flutua 3s ease-in-out infinite; }
 .robo .robo-sombra { transform-box: fill-box; transform-origin: center; animation: robo-sombra 3s ease-in-out infinite; }
 .robo .robo-olhos { transform-box: fill-box; transform-origin: center; animation: robo-pisca 4s infinite; }

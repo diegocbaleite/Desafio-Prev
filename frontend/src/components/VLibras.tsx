@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 /**
  * VLibras — tradutor de conteúdo digital para Libras do Governo Federal (https://vlibras.gov.br/),
- * distribuído gratuitamente para incorporação em sites. Fica no lado ESQUERDO (o PrevIA ocupa o direito).
+ * distribuído gratuitamente para incorporação em sites. Fica no lado ESQUERDO (o TchapIA ocupa o direito).
  * O carregador só baixa o aplicativo do avatar quando o usuário clica no botão.
  * Exige liberar vlibras.gov.br na CSP do servidor que entregar o frontend (ver docs/seguranca).
  */

@@ -500,7 +500,7 @@ export function Acervo() {
         </div>
       )}
       <Card className="mb-5">
-        <CardHeader><CardTitle className="text-base">Testar recuperação</CardTitle><CardDescription>Mostra os trechos que o PrevIA usaria, com a pontuação da busca híbrida.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="text-base">Testar recuperação</CardTitle><CardDescription>Mostra os trechos que o TchapIA usaria, com a pontuação da busca híbrida.</CardDescription></CardHeader>
         <CardContent>
           <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (consulta.trim().length >= 3) teste.mutate(); }}>
             <div className="min-w-64 flex-1"><Campo id="q-rag" rotulo="Pergunta"><Input id="q-rag" value={consulta} onChange={(e) => setConsulta(e.target.value)} /></Campo></div>
@@ -596,7 +596,7 @@ export function Agente() {
   const retomar = useMutation({ mutationFn: () => api<{ retomadas: string[] }>("/admin/tarefas/retomar", { method: "POST" }), onSuccess: () => qc.invalidateQueries({ queryKey: ["monitor"] }) });
   return (
     <>
-      <TituloPainel titulo="Agente PrevIA Orchestrator" descricao="Monitoramento de execuções, ferramentas, latência, tokens e custo estimado." acoes={<Button variante="contorno" onClick={() => retomar.mutate()} carregando={retomar.isPending}>Retomar tarefas pendentes</Button>} />
+      <TituloPainel titulo="Agente TchapIA Orchestrator" descricao="Monitoramento de execuções, ferramentas, latência, tokens e custo estimado." acoes={<Button variante="contorno" onClick={() => retomar.mutate()} carregando={retomar.isPending}>Retomar tarefas pendentes</Button>} />
       {retomar.data && <Alerta tipo="sucesso" className="mb-4">{retomar.data.retomadas.length} tarefa(s) reenfileirada(s).</Alerta>}
       {m.isLoading && <Carregando />}
       {m.data && (
