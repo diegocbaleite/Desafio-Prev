@@ -1,0 +1,11 @@
+# Contexto da imagem do backend = raiz do repositório. Lista de permissão: somente o necessário entra na imagem.
+# (documentos_originais/ tem ~3,6 GB e parte dos arquivos contém dados pessoais reais — nunca deve entrar.)
+**
+!backend/pyproject.toml
+!backend/alembic.ini
+!backend/alembic/
+!backend/app/
+!backend/scripts/
+!data/catalogo/
+**/__pycache__
+**/*.pyc

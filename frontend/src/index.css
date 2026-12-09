@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* Identidade visual do portal mtprev.mt.gov.br, conferida por captura de tela da página inicial e pelo CSS do tema oficial (mt-portal-theme/main.css
+   e estilos da página inicial): #main-header/footer, .menuPrincipal, .pagetitle-wrapper, .service, --color-01.
+   Texto sobre branco usa somente tons escuros (contraste WCAG AA). */
+@theme {
+  --color-mt-noite: #000444;
+  --color-mt-azul: #1d357f;
+  --color-mt-azul-claro: #2d4a9e;
+  --color-mt-azul-titulo: #324688; /* .pagetitle-wrapper, hover dos serviços */
+  --color-mt-azul-acao: #0071bb; /* botões de envio e 'veja mais' */
+  --color-mt-petroleo: #004c6c; /* links do topo (--color-07) */
+  --color-mt-verde-6: #257a65; /* --color-06 */
+  --color-mt-cinza: #eeeeee; /* .service-container */
+  --color-mt-bloco: #e1e2e3; /* .service (página inicial) */
+  --color-mt-menu: #d0d7df; /* faixa do menu principal */
+  --color-mt-bloco-texto: #505050; /* .service__title e ícones */
+  --color-mt-aro: #818e94; /* .icon-wrapper */
+  --color-mt-verde: #38ba9b;
+  --color-mt-verde-escuro: #26816b;
+  --color-mt-verde-2: #289177;
+  --color-mt-verde-3: #2a9f82;
+  --color-mt-verde-4: #31b997;
+  --color-mt-verde-5: #34c5a1;
+  --color-mt-icone: #00c59b;
+  --color-mt-fundo: #f5f6f7;
+  --color-mt-borda: #d7deee;
+  --color-mt-texto: #1b2340;
+  --color-mt-suave: #4a5578;
+  --font-sans: Calibri, Carlito, "Segoe UI", Arial, Helvetica, sans-serif;
+}
+
+:root {
+  --escala-fonte: 100%;
+}
+
+html {
+  font-size: var(--escala-fonte);
+}
+
+body {
+  @apply bg-white text-mt-texto antialiased;
+}
+
+.bg-mt-gradiente {
+  background-image: linear-gradient(to right, #000444 0%, #1d357f 40%, #1d357f 60%, #000444 100%);
+}
+
+/* Foco sempre visível para navegação por teclado. */
+:focus-visible {
+  outline: 3px solid #38ba9b;
+  outline-offset: 2px;
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Alto contraste (preferência do usuário). */
+html.alto-contraste body {
+  background: #000;
+  color: #fff;
+}
+html.alto-contraste .bg-white,
+html.alto-contraste .bg-mt-fundo,
+html.alto-contraste .bg-mt-cinza,
+html.alto-contraste .bg-mt-bloco,
+html.alto-contraste .bg-mt-verde,
+html.alto-contraste .bg-mt-azul-titulo,
+html.alto-contraste .bg-mt-gradiente,
+html.alto-contraste .bg-mt-menu,
+html.alto-contraste .bg-mt-petroleo,
+html.alto-contraste .bg-mt-verde-6 {
+  background-image: none !important;
+  background: #000 !important;
+  color: #fff !important;
+}
+html.alto-contraste .text-mt-texto,
+html.alto-contraste .text-mt-suave,
+html.alto-contraste .text-mt-azul,
+html.alto-contraste .text-mt-verde-escuro,
+html.alto-contraste .text-mt-noite,
+html.alto-contraste .text-mt-bloco-texto,
+html.alto-contraste .text-mt-azul-titulo,
+html.alto-contraste .text-mt-petroleo {
+  color: #fff !important;
+}
+html.alto-contraste a {
+  color: #ffff00 !important;
+  text-decoration: underline;
+}
+html.alto-contraste .border,
+html.alto-contraste .border-mt-borda {
+  border-color: #fff !important;
+}
+html.alto-contraste button,
+html.alto-contraste .bg-mt-azul,
+html.alto-contraste .bg-mt-azul-acao,
+html.alto-contraste .bg-mt-verde-escuro {
+  background: #000 !important;
+  color: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -12,6 +12,7 @@ venv/
 # Segredos (chaves de API do agente)
 .env
 .env.*
+!.env.example
 
 # Editor/SO
 .vscode/
@@ -19,3 +20,13 @@ venv/
 Thumbs.db
 .DS_Store
 *.tmp
+
+# Artefatos locais do MTPrev Digital
+backend/storage/
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+frontend/node_modules/
+frontend/dist/
