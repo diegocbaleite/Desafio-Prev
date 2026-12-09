@@ -38,6 +38,21 @@ python scripts/crawl_mtprev.py      # coleta (retomável)
 python scripts/extrair_texto.py     # extração de texto
 ```
 
+## Tecnologias utilizadas
+
+| Área | Tecnologias |
+| --- | --- |
+| Agentes de IA | **Agno** (framework de agentes), orquestrador e assistente **PrevIA** (`backend/app/agents/`) |
+| Modelos de linguagem (LLM) | **OpenAI** ou **Ollama** local (ex.: `qwen2.5:7b`); modo extrativo sem LLM como alternativa |
+| RAG | chunking, indexação, recuperação e geração com evidências (`backend/app/rag/`) |
+| Embeddings e banco vetorial | OpenAI `text-embedding-3-small`, Ollama `nomic-embed-text` ou hash local; **PostgreSQL + pgvector** |
+| Áudio | transcrição com **Whisper** (OpenAI) ou **faster-whisper** local |
+| Processamento de documentos | **PyMuPDF**, **pdfplumber**, **pytesseract** (OCR), **python-docx**, **pandas**, **openpyxl** |
+| Coleta de dados (crawler) | **requests**, **BeautifulSoup**, **pypdf** |
+| Backend | **FastAPI**, SQLAlchemy, Alembic, **Celery + Redis**, JWT, Argon2 |
+| Frontend | **React 19**, Vite, TypeScript, Tailwind CSS, React Query, Recharts, **VLibras**, QR Code |
+| Infraestrutura e qualidade | **Docker Compose**, pytest, ruff, mypy, vitest |
+
 ## Fonte dos dados
 
 Dados públicos coletados do portal oficial do MTPREV em dezembro de 2026.
