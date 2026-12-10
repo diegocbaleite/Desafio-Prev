@@ -1,4 +1,4 @@
-"""Rate limiting por janela fixa: Redis quando disponível; memória local como contingência."""
+"""Rate limiting por janela fixa iniciada na 1ª tentativa: Redis quando disponível; memória local como contingência."""
 
 from __future__ import annotations
 
@@ -32,12 +32,14 @@ def _redis() -> redis.Redis | None:
 def verificar(chave: str, limite: int, janela_s: int = 60) -> None:
     if get_settings().ambiente == "teste" and not chave.startswith("teste:"):
         return
-    bucket = f"rl:{chave}:{int(time.time() // janela_s)}"
+    # A janela começa na primeira tentativa (e não na virada do minuto do relógio), para que um
+    # pico na fronteira entre dois minutos não permita o dobro do limite.
+    bucket = f"rl:{chave}:{janela_s}"
     r = _redis()
     if r is not None:
         try:
             n = r.incr(bucket)
-            if n == 1:
+            if n == 1 or r.ttl(bucket) < 0:
                 r.expire(bucket, janela_s)
             if n > limite:
                 raise LimiteExcedido("Muitas tentativas. Aguarde um minuto e tente novamente.")
@@ -47,10 +49,11 @@ def verificar(chave: str, limite: int, janela_s: int = 60) -> None:
         except Exception:
             log.warning("redis indisponível para rate limit; usando memória local")
     with _lock:
-        n, exp = _memoria.get(bucket, (0, time.time() + janela_s))
+        agora = time.time()
+        for k in [k for k, (_, e) in _memoria.items() if e <= agora]:
+            _memoria.pop(k, None)
+        n, exp = _memoria.get(bucket, (0, agora + janela_s))
         n += 1
         _memoria[bucket] = (n, exp)
-        for k in [k for k, (_, e) in _memoria.items() if e < time.time()]:
-            _memoria.pop(k, None)
     if n > limite:
         raise LimiteExcedido("Muitas tentativas. Aguarde um minuto e tente novamente.")

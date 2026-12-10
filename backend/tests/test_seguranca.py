@@ -104,3 +104,18 @@ def test_rate_limit_bloqueia_excesso():
         ratelimit.verificar(chave, 3, 60)
     with pytest.raises(LimiteExcedido):
         ratelimit.verificar(chave, 3, 60)
+
+
+def test_rate_limit_nao_zera_na_virada_do_minuto(monkeypatch):
+    """Tentativas que atravessam a virada do minuto do relógio continuam na mesma janela."""
+    relogio = [1_000_000 * 60 + 59.5]  # meio segundo antes da virada do minuto
+    monkeypatch.setattr(ratelimit.time, "time", lambda: relogio[0])
+    monkeypatch.setattr(ratelimit, "_redis", lambda: None)  # força o caminho em memória
+    chave = f"teste:{uuid.uuid4()}"
+    for _ in range(3):
+        ratelimit.verificar(chave, 3, 60)
+    relogio[0] += 1  # passou para o minuto seguinte
+    with pytest.raises(LimiteExcedido):
+        ratelimit.verificar(chave, 3, 60)
+    relogio[0] += 61  # a janela de 60 s iniciada na 1ª tentativa expirou
+    ratelimit.verificar(chave, 3, 60)

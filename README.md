@@ -5,6 +5,21 @@ Base de conhecimento construída a partir das informações públicas do portal 
 um agente de IA que responde perguntas sobre aposentadoria, pensão, transparência,
 investimentos e serviços do órgão.
 
+## Documentação do projeto
+
+Toda a documentação exigida pelo enunciado está em [`docs/`](docs/README.md):
+
+| Documento | Conteúdo |
+| --- | --- |
+| [Ficha de contexto e regras de negócio](docs/01-ficha-de-contexto.md) | Órgão, situação-problema, serviços MTP01–MTP10, regras, responsável humano e indicadores |
+| [Arquitetura](docs/02-arquitetura.md) | Componentes, banco, fluxo, estados e segurança |
+| [Agente TchapIA (PEAS)](docs/03-agente-tchapia.md) | Quadro PEAS, ferramentas, limites, falhas e auditoria |
+| [Contrato de dados](docs/04-contrato-de-dados.md) | Dicionário de resposta, resposta pública e JSON Schema |
+| [Acervo e indexação](docs/05-acervo-e-indexacao.md) | Origem, inventário e como indexar |
+| [Matriz de testes](docs/06-matriz-de-testes.md) | Requisitos × testes, evidências e gabarito de demonstração |
+| [Relatório técnico](docs/07-relatorio-tecnico.md) | Limitações, custos, riscos, robô de bancos e painel atuarial |
+| [Exemplos reais](docs/exemplos/README.md) | Dicionário, minutas, decisões, respostas, dashboard e logs |
+
 ## Estrutura
 
 ```text
@@ -118,10 +133,15 @@ Ao trocar o provedor de embeddings, reindexe o acervo.
 
 ### Testes
 
+Os testes do backend usam um PostgreSQL real: suba antes o banco (passo 1 da opção 2).
+
 ```bash
-cd backend && ../.venv/Scripts/python -m pytest
+cd backend && ../.venv/Scripts/python -m pytest              # 150 testes, cobertura de 88%
+cd backend && ../.venv/Scripts/python -m pytest tests/gerar_exemplos.py --no-cov   # regenera docs/exemplos/
 cd frontend && npm test
 ```
+
+Evidências da última execução: [`docs/evidencias/`](docs/evidencias/).
 
 ## Como reproduzir a coleta de dados
 
