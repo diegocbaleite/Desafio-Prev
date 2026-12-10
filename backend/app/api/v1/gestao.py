@@ -37,8 +37,27 @@ from app.security import senhas
 from app.security.contexto import Ator
 from app.security.rbac import P
 from app.security.rbac import Perfil as PerfilEnum
-from app.services import auditoria, dashboard, relatorios
+from app.services import auditoria, dashboard, relatorios, robo_bancos
 from app.tools.registry import REGISTRO
+
+# ------------------------------------------------------------------ robô de solidez bancária (BCB)
+invest = APIRouter(prefix="/investimentos", tags=["Investimentos — Banco Central Robô"])
+
+
+@invest.get("/bancos", summary="Último ranking de solidez bancária (IF.data/BCB) e situação da execução do robô")
+def ranking_bancos(_: Ator = Depends(exigir(P.DASHBOARD_VER))):
+    return {"ranking": robo_bancos.ultimo(), "execucao": robo_bancos.estado()}
+
+
+@invest.post("/bancos/atualizar", status_code=202, summary="Dispara o robô em segundo plano (consulta o Banco Central)")
+def atualizar_bancos(ator: Ator = Depends(exigir(P.DASHBOARD_VER)), db: Session = Depends(get_db)):
+    iniciou, execucao = robo_bancos.iniciar()
+    if iniciou:
+        auditoria.registrar(db, "investimentos.robo_bancos", "ranking_bancos", None, usuario_id=ator.usuario_id,
+                            perfil=",".join(ator.perfis), detalhes={"acao": "execucao_manual"})
+        db.commit()
+    return {"iniciado": iniciou, "execucao": execucao}
+
 
 # ------------------------------------------------------------------ dashboard
 dash = APIRouter(prefix="/dashboard", tags=["Dashboard"])

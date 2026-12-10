@@ -59,7 +59,7 @@ def criar_app() -> FastAPI:
         return resp
 
     for r in (auth.router, solicitacoes.router, outros.servicos, outros.simulacao, outros.chat, outros.revisoes,
-              outros.notificacoes, outros.health, gestao.dash, gestao.rel, gestao.acervo, gestao.aud, gestao.agente, gestao.admin):
+              outros.notificacoes, outros.health, gestao.dash, gestao.rel, gestao.acervo, gestao.aud, gestao.agente, gestao.admin, gestao.invest):
         app.include_router(r, prefix=s.api_prefixo)
     return app
 

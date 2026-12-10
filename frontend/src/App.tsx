@@ -9,6 +9,8 @@ import { Assistente, Complementacao, EnvioDocumentos, MinhasSolicitacoes, Notifi
 import { Cadastro, Entrar, RecuperarSenha } from "@/pages/conta";
 import { AnaliseSolicitacao, FilaAnalista, FilaRevisao } from "@/pages/painel-atendimento";
 import { Acervo, Agente, Auditoria, Configuracoes, Dashboard, RelatorioDetalhe, Relatorios, Usuarios } from "@/pages/painel-gestao";
+import { GestaoAtuarial } from "@/pages/gestao-atuarial";
+import { RoboBancos } from "@/pages/robo-bancos";
 import { Acessibilidade, Ajuda, Inicio, NaoEncontrado, Privacidade, Servicos, ServicoDetalhe, Simulador } from "@/pages/publico";
 
 export function criarQueryClient() {
@@ -69,6 +71,8 @@ export function Rotas() {
         <Route path="revisao" element={p("revisao_individual:decidir", <FilaRevisao />)} />
         <Route path="revisao/:id" element={p("revisao_individual:decidir", <AnaliseSolicitacao modo="revisor" />)} />
         <Route path="dashboard" element={p("dashboard:ver", <Dashboard />)} />
+        <Route path="atuarial" element={p("dashboard:ver", <GestaoAtuarial />)} />
+        <Route path="bancos" element={p("dashboard:ver", <RoboBancos />)} />
         <Route path="relatorios" element={p("relatorio:ler", <Relatorios />)} />
         <Route path="relatorios/:id" element={p("relatorio:ler", <RelatorioDetalhe />)} />
         <Route path="acervo" element={p("acervo:ler", <Acervo />)} />

@@ -5,12 +5,12 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session
 
 from app.agents import previa_chat
-from app.api.deps import ator_atual, exigir
+from app.api.deps import ator_atual, exigir, ip_cliente
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.errors import ArquivoInvalido, ErroAplicacao, NaoEncontrado
@@ -25,7 +25,9 @@ from app.schemas.comum import (
     EdicaoMinutaIn,
     MensagemIn,
     MensagemOut,
+    MensagemPublicaIn,
     Pagina,
+    RespostaChatPublicaOut,
     ServicoOut,
     SolicitacaoResumo,
     TrocaOut,
@@ -119,15 +121,12 @@ def _trocar(db: Session, ator: Ator, c: Conversa, texto: str, origem: str) -> Tr
 
 @chat.post("/conversas/{conversa_id}/mensagens", response_model=TrocaOut, status_code=201)
 def enviar(conversa_id: uuid.UUID, dados: MensagemIn, ator: Ator = Depends(exigir(P.CHAT_USAR)), db: Session = Depends(get_db)):
-    return _trocar(db, ator, _conversa(db, ator, conversa_id), dados.conteudo, "texto")
+    return _trocar(db, ator, _conversa(db, ator, conversa_id), dados.conteudo, dados.origem)
 
 
-@chat.post("/conversas/{conversa_id}/audio", response_model=TrocaOut, status_code=201, summary="Mensagem por áudio (transcrita)")
-async def enviar_audio(conversa_id: uuid.UUID, arquivo: UploadFile = File(...), ator: Ator = Depends(exigir(P.CHAT_USAR)),
-                       db: Session = Depends(get_db)):
+async def _transcrever_upload(arquivo: UploadFile) -> str:
     from app.ai.transcricao import transcrever
 
-    c = _conversa(db, ator, conversa_id)
     conteudo = await arquivo.read(10 * 1024 * 1024 + 1)
     arq = validacao.validar(arquivo.filename or "audio.webm", conteudo)
     if arq.formato != "audio":
@@ -135,7 +134,51 @@ async def enviar_audio(conversa_id: uuid.UUID, arquivo: UploadFile = File(...), 
     res = transcrever(conteudo, arq.nome)
     if res.erro or not res.texto.strip():
         raise ErroAplicacao(res.erro or "Não foi possível transcrever o áudio. Digite sua mensagem.")
-    return _trocar(db, ator, c, res.texto.strip(), "audio")
+    return res.texto.strip()
+
+
+@chat.post("/conversas/{conversa_id}/audio", response_model=TrocaOut, status_code=201, summary="Mensagem por áudio (transcrita)")
+async def enviar_audio(conversa_id: uuid.UUID, arquivo: UploadFile = File(...), ator: Ator = Depends(exigir(P.CHAT_USAR)),
+                       db: Session = Depends(get_db)):
+    c = _conversa(db, ator, conversa_id)
+    return _trocar(db, ator, c, await _transcrever_upload(arquivo), "audio")
+
+
+# ---- atendimento sem login: orientação pública, sem persistir mensagens e sem acesso a dados de usuário
+def _responder_publico(db: Session, request: Request, texto: str, anteriores: list[str], origem: str,
+                       transcricao: str | None = None) -> RespostaChatPublicaOut:
+    ip = ip_cliente(request)
+    ratelimit.verificar(f"chat-publico:{ip}", get_settings().rate_limit_chat_por_minuto)
+    visitante = Ator(None, ("VISITANTE",), ip, "visitante")
+    r = previa_chat.responder(db, visitante, texto[:4000], [a[:4000] for a in anteriores[-6:]], visitante=True)
+    auditoria.registrar(db, "chat.mensagem_publica", "chat_publico", None, etapa=r.intencao, ip=ip,
+                        resultado="alerta" if r.alerta_seguranca else "sucesso",
+                        detalhes={"servico": r.servico, "fontes": [f["identificador"] for f in r.fontes], "modo": r.modo,
+                                  "origem": origem})
+    db.commit()
+    return RespostaChatPublicaOut(conteudo=r.conteudo, transcricao=transcricao, intencao=r.intencao, servico_codigo=r.servico,
+                              fontes=r.fontes, encaminhada_humano=r.encaminhada_humano, alerta_seguranca=r.alerta_seguranca,
+                              modo_geracao=r.modo, sugestoes=r.sugestoes, acoes=r.acoes)
+
+
+@chat.post("/publico/mensagens", response_model=RespostaChatPublicaOut, summary="Conversa sem login (não gravada)")
+def enviar_publico(dados: MensagemPublicaIn, request: Request, db: Session = Depends(get_db)):
+    return _responder_publico(db, request, dados.conteudo, dados.anteriores, dados.origem)
+
+
+@chat.post("/publico/audio", response_model=RespostaChatPublicaOut, summary="Áudio sem login (transcrito; não gravado)")
+async def enviar_audio_publico(request: Request, arquivo: UploadFile = File(...), anteriores: list[str] = Form(default=[]),
+                               db: Session = Depends(get_db)):
+    ratelimit.verificar(f"chat-publico-audio:{ip_cliente(request)}", 10)
+    texto = await _transcrever_upload(arquivo)
+    return _responder_publico(db, request, texto, anteriores, "audio", transcricao=texto)
+
+
+@chat.get("/audio/disponivel", summary="Indica se o servidor transcreve áudio")
+def audio_disponivel():
+    from app.ai.transcricao import provedor_disponivel
+
+    return {"disponivel": provedor_disponivel()}
 
 
 @chat.post("/conversas/{conversa_id}/encerrar", response_model=ConversaOut)

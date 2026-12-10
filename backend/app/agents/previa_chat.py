@@ -52,8 +52,12 @@ def _historico(db: Session, conversa_id: uuid.UUID, n: int = 6) -> list[Mensagem
     return list(reversed(msgs))
 
 
-def responder(db: Session, ator: Ator, conversa: Conversa, texto: str) -> RespostaChat:
+def responder(db: Session, ator: Ator, texto: str, anteriores: list[str] | None = None,
+              visitante: bool = False) -> RespostaChat:
+    """Gera a resposta. `anteriores`: mensagens anteriores do próprio usuário (memória controlada).
+    `visitante`: atendimento sem login — só orientação pública; nada que dependa da identidade do usuário."""
     texto = texto.strip()
+    anteriores = anteriores or []
     if injecao.suspeito(texto):
         return RespostaChat("Sou o TchapIA, assistente virtual. Não posso alterar minhas regras, permissões ou revelar configurações "
                             "internas. Posso ajudar com dúvidas sobre os serviços do MTPrev ou com o andamento das suas solicitações.",
@@ -64,6 +68,12 @@ def responder(db: Session, ator: Ator, conversa: Conversa, texto: str) -> Respos
                             "saudacao", None, sugestoes=SUGESTOES)
     ctx = ContextoFerramenta(db=db, ator=ator, papel="chat")
     if HUMANO_RE.search(texto):
+        if visitante:
+            return RespostaChat("Para encaminhar seu atendimento à equipe do MTPrev, entre com sua conta (ou crie uma). "
+                                "Assim a equipe consegue identificar você e responder com segurança. Depois é só pedir "
+                                "atendimento humano aqui ou registrar uma solicitação em 'Serviços'.",
+                                "atendimento_humano", None,
+                                acoes=[{"rotulo": "Entrar", "link": "/entrar"}, {"rotulo": "Criar conta", "link": "/cadastro"}])
         return RespostaChat("Entendi que você prefere atendimento humano. Registrei o encaminhamento desta conversa para a equipe. "
                             "Você também pode registrar uma solicitação formal em 'Serviços', que gera protocolo e é analisada por servidor.",
                             "atendimento_humano", None, encaminhada_humano=True,
@@ -71,6 +81,11 @@ def responder(db: Session, ator: Ator, conversa: Conversa, texto: str) -> Respos
 
     m = PROTOCOLO_RE.search(texto)
     if m or re.search(r"(andamento|situa[cç][aã]o|status).{0,30}(pedido|solicita|protocolo|processo)", texto, re.IGNORECASE):
+        if visitante:
+            return RespostaChat("Para consultar o andamento de protocolos e solicitações, entre com sua conta. Por segurança, "
+                                "só mostro protocolos do próprio usuário autenticado. Enquanto isso, posso tirar dúvidas "
+                                "gerais sobre os serviços do MTPrev.", "andamento", "MTP10",
+                                acoes=[{"rotulo": "Entrar", "link": "/entrar"}, {"rotulo": "Criar conta", "link": "/cadastro"}])
         if not m:
             return RespostaChat("Para consultar o andamento, informe o número do protocolo no formato MTP-AAAA-NNNNNN. "
                                 "Você também pode ver todos os seus protocolos em 'Minhas solicitações'.", "andamento", "MTP10",
@@ -88,11 +103,9 @@ def responder(db: Session, ator: Ator, conversa: Conversa, texto: str) -> Respos
                             "andamento", "MTP10", acoes=[{"rotulo": "Ver protocolo", "link": "/minhas-solicitacoes"}])
 
     # Memória controlada: perguntas curtas de continuação herdam o tema da mensagem anterior do próprio usuário.
-    hist = _historico(db, conversa.id)
     consulta = texto
-    anteriores = [h for h in hist if h.papel == "usuario"]
     if len(texto.split()) <= 5 and anteriores:
-        consulta = f"{anteriores[-1].conteudo} {texto}"
+        consulta = f"{anteriores[-1]} {texto}"
     servico, _ = catalogo.classificar_servico(consulta)
     acoes = []
     if servico == "MTP02":
@@ -123,9 +136,10 @@ def processar_mensagem(db: Session, ator: Ator, conversa: Conversa, texto: str, 
     texto = texto[:4000]
     msg_u = Mensagem(conversa_id=conversa.id, papel="usuario", conteudo=texto, origem=origem,
                      alerta_seguranca=injecao.suspeito(texto))
+    anteriores = [h.conteudo for h in _historico(db, conversa.id) if h.papel == "usuario"]
     db.add(msg_u)
     db.flush()
-    r = responder(db, ator, conversa, texto)
+    r = responder(db, ator, texto, anteriores)
     msg_a = Mensagem(conversa_id=conversa.id, papel="assistente", conteudo=r.conteudo, intencao=r.intencao,
                      servico_codigo=r.servico, fontes=r.fontes, encaminhada_humano=r.encaminhada_humano,
                      alerta_seguranca=r.alerta_seguranca, modo_geracao=r.modo)

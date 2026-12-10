@@ -36,7 +36,7 @@ import { cn, dataHora, numero, percentual } from "@/lib/utils";
 
 // Paleta categórica validada (scripts/validate_palette.js da skill dataviz: lightness, croma, CVD, contraste).
 // Cor segue a entidade: azul = recebidas/correções, verde = respondidas/aprovadas, laranja = reprovadas.
-const COR = { azul: "#3B5BB5", verde: "#2A9F82", laranja: "#C2410C", grade: "#E3E8F3", eixo: "#4A5578" };
+export const COR = { azul: "#3B5BB5", verde: "#2A9F82", laranja: "#C2410C", grade: "#E3E8F3", eixo: "#4A5578" };
 // Pizza por situação: cor FIXA por situação (a cor segue a entidade, nunca a posição). Paleta validada com
 // validate_palette.js --pairs all (5 cores); avisos de CVD/contraste compensados por rótulo direto, gap branco e tabela.
 const COR_SITUACAO: Record<string, string> = {
@@ -142,7 +142,7 @@ function fmtKpi(v: number | null | undefined, tipo?: "pct" | "h") {
   return numero(v);
 }
 
-function GraficoCard({ titulo, descricao, children, tabela }: { titulo: string; descricao: string; children: ReactNode; tabela: ReactNode }) {
+export function GraficoCard({ titulo, descricao, children, tabela }: { titulo: string; descricao: string; children: ReactNode; tabela: ReactNode }) {
   const [verTabela, setVerTabela] = useState(false);
   return (
     <Card>
@@ -155,7 +155,7 @@ function GraficoCard({ titulo, descricao, children, tabela }: { titulo: string; 
   );
 }
 
-function TabelaSimples({ legenda, linhas, colunas }: { legenda: string; linhas: Linhas; colunas: { k: string; r: string; f?: (v: unknown) => string }[] }) {
+export function TabelaSimples({ legenda, linhas, colunas }: { legenda: string; linhas: Linhas; colunas: { k: string; r: string; f?: (v: unknown) => string }[] }) {
   if (!linhas.length) return <Vazio titulo="Sem dados no filtro." />;
   return (
     <Tabela legenda={legenda}>
@@ -165,8 +165,8 @@ function TabelaSimples({ legenda, linhas, colunas }: { legenda: string; linhas: 
   );
 }
 
-const eixo = { tick: { fill: COR.eixo, fontSize: 11 }, stroke: COR.grade };
-const dica = { contentStyle: { borderRadius: 8, borderColor: "#d7deee", fontSize: 12 }, cursor: { fill: "#1d357f10" } };
+export const eixo = { tick: { fill: COR.eixo, fontSize: 11 }, stroke: COR.grade };
+export const dica = { contentStyle: { borderRadius: 8, borderColor: "#d7deee", fontSize: 12 }, cursor: { fill: "#1d357f10" } };
 
 export function Dashboard() {
   const [params, setParams] = useSearchParams();

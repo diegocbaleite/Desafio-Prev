@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Scale,
   Settings,
   ShieldCheck,
   User,
@@ -240,6 +241,8 @@ const ITENS_PAINEL = [
   { to: "/painel/fila", r: "Fila de análise", icone: Inbox, perm: "solicitacao:ler_atribuida" },
   { to: "/painel/revisao", r: "Revisão individual", icone: ClipboardCheck, perm: "revisao_individual:decidir" },
   { to: "/painel/dashboard", r: "Dashboard", icone: LayoutDashboard, perm: "dashboard:ver" },
+  { to: "/painel/atuarial", r: "Gestão atuarial", icone: Scale, perm: "dashboard:ver" },
+  { to: "/painel/bancos", r: "Banco Central — Robô de Investimento", icone: Bot, perm: "dashboard:ver" },
   { to: "/painel/relatorios", r: "Relatórios", icone: FileBarChart, perm: "relatorio:ler" },
   { to: "/painel/acervo", r: "Acervo (RAG)", icone: BookOpen, perm: "acervo:ler" },
   { to: "/painel/agente", r: "Agente e operação", icone: Gauge, perm: "processamento:monitorar" },
@@ -287,7 +290,7 @@ export function LayoutPainel() {
   );
 }
 
-export function TituloPainel({ titulo, descricao, acoes }: { titulo: string; descricao?: ReactNode; acoes?: ReactNode }) {
+export function TituloPainel({ titulo, descricao, acoes }: { titulo: ReactNode; descricao?: ReactNode; acoes?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
