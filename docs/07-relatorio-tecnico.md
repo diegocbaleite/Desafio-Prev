@@ -11,7 +11,7 @@ coordena o processamento por meio de ferramentas com contrato, com auditoria com
 | Indicador do projeto | Valor |
 | --- | --- |
 | Requisitos funcionais atendidos | RF01 a RF12 (ver a [matriz de testes](06-matriz-de-testes.md) e a [matriz de conformidade](10-matriz-conformidade.md)) |
-| Base de testes | 307 no backend (92% de cobertura) e 31 no frontend, aprovados; [evidências](06-matriz-de-testes.md). A evolução incremental deve ser validada novamente antes de atualizar os totais |
+| Base de testes | 310 no backend (92% de cobertura) e 31 no frontend, aprovados; [evidências](06-matriz-de-testes.md). A evolução incremental deve ser validada novamente antes de atualizar os totais |
 | Acervo | Fontes institucionais autorizadas, versionadas e ligadas aos serviços; quantidades dependem do lote importado, filtros e versão indexada |
 | Serviços modelados | 5 (MTP01–MTP05) — ver o [mapeamento](08-mapeamento-servicos-mtp01-mtp05.md) |
 | Rotas da API | mais de 60 (OpenAPI em `/docs`) |

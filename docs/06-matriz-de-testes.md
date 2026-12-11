@@ -4,7 +4,7 @@
 
 | Suíte | Resultado | Evidência |
 | --- | --- | --- |
-| Backend (pytest, PostgreSQL + pgvector reais) | **307 testes aprovados, 92% de cobertura**, incluindo MTPREV.AI, dois perfis, revisão, recuperação da consulta BCB, validação dos workflows n8n, integrações n8n/LLM/embeddings e o pipeline do robô de bancos | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt) |
+| Backend (pytest, PostgreSQL + pgvector reais) | **310 testes aprovados, 92% de cobertura**, incluindo MTPREV.AI, dois perfis, revisão, recuperação da consulta BCB, validação dos workflows n8n, integrações n8n/LLM/embeddings, o pipeline do robô de bancos e o guardrail contra endosso de benefício inventado | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt) |
 | Frontend (vitest) | **31 testes aprovados**, incluindo aprovação/edição, transmissão SSE e fuso de Cuiabá | [`evidencias/testes-mtprev-ai-frontend.txt`](evidencias/testes-mtprev-ai-frontend.txt) |
 | E2E do portal público (Playwright, Chromium headless) | **6 testes aprovados**: identidade institucional, aviso de protótipo não oficial, página de privacidade (LGPD), acessibilidade por teclado no login, estado gracioso com **API indisponível** e rota 404 tratada. Roda só o Vite, sem backend | [`evidencias/e2e-playwright.txt`](evidencias/e2e-playwright.txt) |
 | Execuções HTTP reais do MTPREV.AI/n8n | Pedidos completos/incompletos, retomada de áudio e operações administrativas; aprovação permanece humana | [`evidencias/`](evidencias/), [roteiro da banca](12-roteiro-banca-ai.md) |

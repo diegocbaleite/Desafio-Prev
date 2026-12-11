@@ -52,7 +52,7 @@ commits anteriores; uma reescrita (`git filter-repo`) exigiria autorização e c
 
 ## 3. Controles de segurança exercitados pela suíte
 
-Os testes abaixo passam na suíte real (307 testes backend, PostgreSQL+pgvector reais):
+Os testes abaixo passam na suíte real (310 testes backend, PostgreSQL+pgvector reais):
 
 | Controle | Onde | Teste |
 | --- | --- | --- |

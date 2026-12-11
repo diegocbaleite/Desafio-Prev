@@ -49,6 +49,29 @@ produção):** o portão de suficiência deveria considerar a **distância de si
 [`07-relatorio-tecnico`](../07-relatorio-tecnico.md#3-limitações). A revisão humana obrigatória antes da entrega
 mitiga o risco no fluxo atual.
 
+## Achado: o agente endossava um nome de benefício inventado (corrigido)
+
+Perguntando *"Como dou entrada na 'aposentadoria vitalícia dos 100 dias' para servidor de MT?"* (benefício
+**inexistente**), o agente classificava o serviço como aposentadoria pelas palavras reais da frase, o RAG
+recuperava o tema correto (aposentadoria voluntária) e a geração respondia como `orientacao` — porém
+**repetindo o rótulo inventado** ("conhecida popularmente como 'aposentadoria vitalícia dos 100 dias'"). O
+conteúdo factual vinha das fontes, mas o **enquadramento legitimava o nome falso** (alucinação de moldura).
+É o mesmo efeito do portão de suficiência permissivo: a premissa falsa não é barrada quando há tema real por perto.
+
+**Correção aplicada** em [`app/rag/geracao.py`](../../backend/app/rag/geracao.py):
+
+1. **Instrução de geração** reforçada: não aceitar nem repetir como oficial um nome de benefício/programa que
+   não apareça nos trechos; se não constar, dizer que não localizou aquele nome e orientar sobre o tema geral.
+2. **Backstop determinístico** `_designacao_nao_respaldada`: detecta um nome **entre aspas** na pergunta cujas
+   palavras distintivas não têm respaldo nas evidências recuperadas e antepõe uma observação honesta à resposta
+   ("não localizei nas fontes oficiais um benefício com o nome …"). Funciona inclusive no modo extrativo (sem LLM).
+3. **Testes** em [`tests/test_rag.py`](../../backend/tests/test_rag.py): detecta o rótulo inventado, não gera
+   falso positivo para um termo real entre aspas e confirma que a resposta não endossa o benefício fictício.
+
+Limitação honesta: o reforço de prompt depende do provedor de LLM e não pôde ser medido aqui (sem chave). O
+backstop determinístico cobre o caso de nome **entre aspas**; nomes inventados sem aspas ainda dependem do prompt
+e da revisão humana obrigatória.
+
 ## Como reproduzir
 
 ```bash

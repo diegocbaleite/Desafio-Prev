@@ -102,3 +102,39 @@ def test_desativacao_remove_da_busca(db):
     db.flush()
     assert "T-APOS" not in _ids(recuperacao.buscar(db, "idade mínima aposentadoria regra geral", historico=True))
     db.rollback()
+
+
+# ----------------------------------------------- guardrail: não endossar benefício inventado (sem DB/LLM)
+_TRECHO_APOS = ("A aposentadoria voluntária do servidor público estadual de Mato Grosso exige tempo mínimo "
+                "de contribuição e idade conforme a regra aplicável. Para dar entrada, o servidor reúne a "
+                "Vida Funcional e acessa o Portal do Servidor.")
+
+
+def _evidencia(trecho=_TRECHO_APOS, titulo="Cartilha do Servidor", ident="T-APOS"):
+    return recuperacao.Evidencia(chunk_id="c1", documento_id="d1", identificador=ident, titulo=titulo,
+                                 url=None, pagina=1, trecho=trecho, situacao_vigencia="vigente",
+                                 tipo_documental="cartilha", servicos=["MTP01"], pontuacao=0.02,
+                                 rank_vetorial=1, rank_textual=1)
+
+
+def test_designacao_inventada_entre_aspas_e_detectada():
+    termo = geracao._designacao_nao_respaldada(
+        "Como dou entrada na 'aposentadoria vitalícia dos 100 dias' para servidor de MT?", [_evidencia()])
+    assert termo == "aposentadoria vitalícia dos 100 dias"
+
+
+def test_designacao_real_entre_aspas_nao_e_falso_positivo():
+    assert geracao._designacao_nao_respaldada(
+        "Quais os requisitos da 'aposentadoria voluntária'?", [_evidencia()]) is None
+    # Sem aspas, não há designação a validar.
+    assert geracao._designacao_nao_respaldada("quero me aposentar", [_evidencia()]) is None
+
+
+def test_resposta_nao_endossa_beneficio_inventado():
+    busca = recuperacao.ResultadoBusca(consulta="x", evidencias=[_evidencia()], suficiente=True,
+                                       cobertura_termos=0.9, motivo=None, modo="hash", modelo_embeddings="hash")
+    # Em teste o LLM está desligado → modo extrativo; a nota é anexada no topo da resposta.
+    g = geracao.gerar("Como dou entrada na 'aposentadoria vitalícia dos 100 dias'?", busca)
+    assert g.suficiente and g.evidencias_usadas
+    assert g.texto.startswith("Observação: não localizei")
+    assert "aposentadoria vitalícia dos 100 dias" in g.texto
