@@ -37,6 +37,7 @@ código, como é testado e qual evidência comprova. Complementa a
 | Item | Descrição | Situação | Onde está | Evidência |
 | --- | --- | --- | --- | --- |
 | Segurança | Argon2id, JWT curto + refresh rotativo, dois perfis (Cidadão e Gestor), isolamento dos cidadãos, limite de tentativas, mascaramento de PII | ✅ | [`services/autenticacao.py`](../backend/app/services/autenticacao.py), [`core/`](../backend/app/core/) | `test_seguranca`, `test_api`, `test_admin`, `test_perfis` |
+| Segurança e LGPD (auditoria) | Varredura de segredos (histórico Git) e de CPFs; remediação do acervo (dump bruto removido, normativos mascarados) com RAG reproduzível | ✅ | [`security/pii.py`](../backend/app/security/pii.py), [`scripts/importar_acervo.py`](../backend/scripts/importar_acervo.py) | [`14-auditoria-seguranca-lgpd`](14-auditoria-seguranca-lgpd.md) |
 | Acessibilidade e operação | Preferências de acessibilidade, VLibras, health check, OpenAPI | ✅ | [`frontend/src/`](../frontend/src/), [`main.py`](../backend/app/main.py) | `test_admin`, `test_api` |
 | Qualidade | 214 testes backend, 31 frontend, ruff, mypy | ✅ | `backend/tests/`, `frontend/` | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt), [`frontend`](evidencias/testes-mtprev-ai-frontend.txt) |
 

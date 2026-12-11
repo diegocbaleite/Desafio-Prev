@@ -20,6 +20,7 @@
 | Mapeamento dos serviços MTP01–MTP05 | [08-mapeamento-servicos-mtp01-mtp05.md](08-mapeamento-servicos-mtp01-mtp05.md) |
 | Integração n8n (automações, extra) | [09-integracao-n8n.md](09-integracao-n8n.md), [`n8n/workflows/`](../n8n/workflows/) |
 | Matriz de conformidade (RF01–RF12 × evidências) | [10-matriz-conformidade.md](10-matriz-conformidade.md) |
+| Auditoria de segurança e LGPD | [14-auditoria-seguranca-lgpd.md](14-auditoria-seguranca-lgpd.md) |
 
 ## Requisitos funcionais → onde estão implementados
 

@@ -11,7 +11,16 @@ Todo o acervo vem do portal oficial **<https://www.mtprev.mt.gov.br>**, coletado
 | 2. Extração de texto | [`scripts/extrair_texto.py`](../scripts/extrair_texto.py) | 3.472 textos (`dados/texto/`); 334 sem texto (escaneados, precisam de OCR); 55 com erro (PDFs com senha) |
 | 3. Classificação | [`scripts/classificar_documentos.py`](../scripts/classificar_documentos.py) | Grupos, subgrupos, tipo documental, ano e duplicatas por MD5 → [`dados/classificacao_documentos.xlsx`](../dados/classificacao_documentos.xlsx) |
 | 4. Separação por serviço | [`scripts/servicos_mtp.py`](../scripts/servicos_mtp.py) (critérios, usados pela classificação) | 344 documentos ligados aos serviços MTP01–MTP10 em `documentos_mtp/` (relevância alta 97, média 142, baixa 105), com [`manifesto.csv`](../documentos_mtp/manifesto.csv) |
-| 5. Importação curada para o RAG | [`backend/scripts/importar_acervo.py`](../backend/scripts/importar_acervo.py) | **140 documentos** registrados, **135 autorizados** e **1.361 trechos** indexados ([inventário](inventario_acervo.csv)) |
+| 5. Importação curada para o RAG | [`backend/scripts/importar_acervo.py`](../backend/scripts/importar_acervo.py) | **138 documentos** registrados e autorizados, **1.410 trechos** indexados, **0 bloqueados por dados pessoais** ([inventário](inventario_acervo.csv)) |
+
+> **Remediação LGPD (dez/2026).** O dump bruto da coleta (`dados/texto/`, `dados/paginas/`) e os PDFs
+> originais (`documentos_mtp/`) continham CPFs de pessoas reais e **não** são lidos pela importação (o RAG usa só
+> o perfil curado). Eles foram **removidos do versionamento**, preservando `dados/indice.jsonl`, os
+> `dados/classificacao_documentos.*`, o `documentos_mtp/manifesto.csv` e o subconjunto curado que o importador
+> realmente usa; três normativos curados tiveram os CPFs **mascarados**. Após a limpeza, uma importação curada em
+> banco limpo registra **138 documentos / 1.410 trechos / 0 bloqueios por dados pessoais** (evidência em
+> [`07-relatorio-tecnico`](07-relatorio-tecnico.md) e [`14-auditoria-seguranca-lgpd`](14-auditoria-seguranca-lgpd.md)).
+> O histórico Git **não** foi reescrito (limitação registrada).
 
 ## Acervo curado (o que o RAG usa)
 
@@ -28,14 +37,17 @@ oficiais e demonstrativos financeiros ficam de fora.
 | Manual | 7 | Passo a passo de averbação, tutoriais do Censo |
 | Cartilha | 6 | Cartilha MTPrev — Regras de Aposentadoria e Pensão por Morte (12/02/2026) |
 | Perguntas frequentes | 4 | FAQ do Censo |
-| Edital / checklist | 4 | Checklist de pensão para ex-cônjuge |
+| Edital / checklist | 2 | Checklist de pensão para ex-cônjuge |
 
 | Situação | Quantidade | Uso |
 | --- | --- | --- |
-| `vigente` | 131 | Respostas sobre procedimentos atuais |
+| `vigente` | 129 | Respostas sobre procedimentos atuais |
 | `substituido` | 3 | Versões antigas da Cartilha: só na consulta histórica, sinalizadas |
 | `historico` | 6 | Materiais de censos anteriores (2020, 2023, 2025): só na consulta histórica |
-| `nao_autorizado` (dados pessoais) | 5 | Texto mascarado, **sem indexação** |
+
+> O pipeline continua bloqueando dados pessoais (CPF válido / lista nominal → `nao_autorizado`, mascarado, sem
+> indexação); o teste `test_seguranca` e a fixture sintética do acervo exercitam esse caminho. No acervo curado
+> atual o contador é **0** porque a fonte já foi higienizada na remediação LGPD acima.
 
 Documentos revogados, substituídos ou históricos **não** fundamentam respostas sobre procedimentos atuais. Eles
 só aparecem quando o usuário pede a consulta histórica, e a resposta deixa isso explícito (regra RN08).
