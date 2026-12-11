@@ -272,6 +272,7 @@ class TrocaOut(BaseModel):
     resposta: MensagemOut
     sugestoes: list[str] = []
     acoes: list[dict] = []
+    perfil: list[dict] = []  # memória do atendimento (rótulo + valor) para a interface exibir
 
 
 # ---------------- relatórios

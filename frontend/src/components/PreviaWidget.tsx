@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bot, ExternalLink, Mic, Send, Square, Trash2, UserRound, Volume2, VolumeX, X, XCircle } from "lucide-react";
+import { Bot, Brain, ExternalLink, Mic, Send, Square, Trash2, UserRound, Volume2, VolumeX, X, XCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "@/auth/AuthContext";
@@ -175,6 +175,7 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
   const [texto, setTexto] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [acoes, setAcoes] = useState<Troca["acoes"]>([]);
+  const [perfil, setPerfil] = useState<Troca["perfil"]>([]);
   const [gravando, setGravando] = useState(false);
   const [visitante, setVisitante] = useState<Mensagem[]>(lerVisitante);
   const [sugestoesResp, setSugestoesResp] = useState<string[]>([]);
@@ -242,6 +243,7 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
     setVisitante((v) => [...v, pergunta, resposta]);
     setAcoes(r.acoes);
     setSugestoesResp(r.sugestoes);
+    setPerfil([]); // sem login não há memória de perfil
   }
 
   const enviar = useMutation({
@@ -258,6 +260,7 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
       }
       setAcoes(t.acoes);
       setSugestoesResp(t.sugestoes);
+      setPerfil(t.perfil ?? []);
       await qc.invalidateQueries({ queryKey: ["mensagens"] });
     },
     onMutate: () => setErro(null),
@@ -276,6 +279,7 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
     setConversaId(null);
     setAcoes([]);
     setSugestoesResp([]);
+    setPerfil([]);
     setErro(null);
     void qc.invalidateQueries({ queryKey: ["conversas"] });
   }
@@ -295,6 +299,7 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
     setVisitante([]);
     setAcoes([]);
     setSugestoesResp([]);
+    setPerfil([]);
   }
 
   async function alternarGravacao() {
@@ -406,6 +411,20 @@ export function ChatPrevia({ compacto = false }: { compacto?: boolean }) {
         <div ref={fim} />
       </div>
       {erro && <Alerta tipo="erro" className="m-2">{erro}</Alerta>}
+      {!!perfil.length && (
+        <div className="mx-3 mt-2 rounded-lg border border-mt-verde-escuro/30 bg-emerald-50/60 px-3 py-2">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-mt-verde-escuro">
+            <Brain className="h-3.5 w-3.5" aria-hidden /> Memória do atendimento
+          </p>
+          <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Dados que o TchapIA já registrou">
+            {perfil.map((p) => (
+              <li key={p.rotulo} className="rounded-full border border-mt-verde-escuro/40 bg-white px-2 py-0.5 text-xs text-mt-texto">
+                <span className="text-mt-suave">{p.rotulo}:</span> <span className="font-semibold">{p.valor}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {!!acoes.length && (
         <div className="flex flex-wrap gap-2 px-3 pt-2">
           {acoes.map((a) => (

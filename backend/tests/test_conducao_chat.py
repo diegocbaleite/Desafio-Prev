@@ -42,6 +42,13 @@ def test_faltantes_e_conducao():
     assert "58 anos de idade" in texto and "homem ou mulher" in texto  # pergunta só o que falta
 
 
+def test_para_exibicao_formata_rotulos():
+    itens = perfil.para_exibicao({"sexo": "masculino", "idade": 58, "tempo_contribuicao_anos": 30.0, "ano_ingresso": 2002})
+    d = {i["rotulo"]: i["valor"] for i in itens}
+    assert d["Sexo"] == "homem" and d["Idade"] == "58 anos"
+    assert d["Tempo de contribuição"] == "30 ano(s)" and d["Ingresso"] == "2002"
+
+
 # ------------------------------------------------------------ integração: Cenário A ponta a ponta
 def _conv(cliente):
     return cliente.post("/chat/conversas").json()["id"]
@@ -88,6 +95,26 @@ def test_memoria_de_perfil_isolada_por_conversa(como):
     c = t["resposta"]["conteudo"]
     assert "58 anos" not in c
     assert "homem ou mulher" in c  # começa do zero, perguntando o primeiro dado faltante
+
+
+def test_perfil_e_exposto_para_a_interface(como):
+    cid = como("diego")
+    conv = _conv(cid)
+    t = _dizer(cid, conv, "Tenho 58 anos e 30 anos de contribuição")
+    rotulos = {p["rotulo"]: p["valor"] for p in t["perfil"]}
+    assert rotulos.get("Idade") == "58 anos"
+    assert "30 ano(s)" in rotulos.get("Tempo de contribuição", "")
+
+
+def test_cenario_c_pensao_por_morte_acolhe_e_nao_inventa(como):
+    cid = como("diego")
+    conv = _conv(cid)
+    t = _dizer(cid, conv, "Minha mãe faleceu e eu queria saber sobre pensão por morte")
+    resp = t["resposta"]
+    assert resp["intencao"] == "orientacao_sensivel"
+    assert "Sinto muito" in resp["conteudo"]
+    # Sem conduzir formulário; fundamenta em fontes ou encaminha com honestidade (nunca inventa).
+    assert resp["fontes"] or resp["encaminhada_humano"]
 
 
 def test_injecao_em_turno_de_dados_nao_contamina_a_memoria(como):

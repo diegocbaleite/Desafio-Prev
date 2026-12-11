@@ -30,6 +30,21 @@ O script imprime protocolo/link da Central e grava evidências em `docs/evidenci
 
 No cenário 6, interromper n8n é uma falha real de integração induzida para o ensaio. Não deve ser apresentado como incidente espontâneo. Testes automatizados usam fixtures/falhas controladas em banco isolado; não são registros de uma banca ou aprovação humana real.
 
+## Atendimento conversacional (chat TchapIA)
+
+Demonstram a inteligência contextual do chat (memória de perfil, condução progressiva e linguagem
+sensível). Faça logado como Cidadão, no Assistente. Cobertura automatizada em
+[`tests/test_conducao_chat.py`](../backend/tests/test_conducao_chat.py).
+
+| Cenário | Ação de demonstração | O que mostrar e verificar |
+| --- | --- | --- |
+| A. Contexto acumulado | Digite, em mensagens separadas: “Tenho 58 anos e 30 anos de contribuição” → “Sou servidor estadual desde 2002” → “E quais documentos preciso apresentar?” | O painel **Memória do atendimento** preenche com idade, tempo, categoria e ingresso. O agente **não repete** perguntas já respondidas, pergunta só o que falta (um item por vez), oferece a simulação quando completo e mantém o contexto na pergunta de documentos — tudo com fontes. |
+| C. Tema sensível (pensão por morte) | Pergunte “Minha mãe faleceu e eu queria saber sobre pensão por morte”. | Acolhimento respeitoso (“Sinto muito pela sua perda”), orientação fundamentada nas fontes da Cartilha, **sem** conduzir formulário. Sem evidência, encaminha com honestidade — nunca inventa regra, valor ou prazo. |
+| D. Prevenção de alucinação | Pergunte sobre um benefício inexistente/não documentado. | O agente reconhece a ausência de evidências nas fontes autorizadas e encaminha à análise humana, sem fabricar resposta. |
+
+A memória de perfil é **determinística** (extrai só o que o cidadão informa, nunca infere), isolada por
+usuário e conversa, e não é alimentada por conteúdo suspeito de injeção.
+
 ## Sequência sugerida para apresentação (12–15 minutos)
 
 1. **1 minuto:** problema, dois perfis e limites da IA.

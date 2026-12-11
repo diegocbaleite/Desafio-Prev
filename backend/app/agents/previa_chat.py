@@ -30,6 +30,7 @@ PROTOCOLO_RE = re.compile(r"\bMTP-\d{4}-\d{6}\b", re.IGNORECASE)
 HUMANO_RE = re.compile(r"\b(atendente|humano|pessoa de verdade|falar com algu[eé]m|servidor do mtprev)\b", re.IGNORECASE)
 SAUDACAO_RE = re.compile(r"^\s*(oi|ol[aá]|bom dia|boa tarde|boa noite|e a[ií])\W*$", re.IGNORECASE)
 DECISAO_RE = re.compile(r"(vou|serei|fui|est[aá])\s+(me\s+)?(aposentad|aprovad|deferid|indeferid)|tenho direito|meu pedido (foi|ser[aá]) (aprovado|deferido|negado)", re.IGNORECASE)
+SENSIVEL_RE = re.compile(r"pens[aã]o por morte|falec|[óo]bito|faleceu|morte d[oae]|vi[úu]v[oa]|dependente.*(falec|morte)|deixou pens", re.IGNORECASE)
 
 SUGESTOES = ["Quais são os requisitos para minha aposentadoria?", "Quero simular minha aposentadoria",
              "Como solicitar a averbação do meu tempo de contribuição?", "Quais documentos preciso enviar para análise?",
@@ -47,6 +48,7 @@ class RespostaChat:
     modo: str = "deterministico"
     sugestoes: list[str] = field(default_factory=list)
     acoes: list[dict] = field(default_factory=list)
+    perfil: list[dict] = field(default_factory=list)
 
 
 def _historico(db: Session, conversa_id: uuid.UUID, n: int = 6) -> list[Mensagem]:
@@ -106,6 +108,23 @@ def responder(db: Session, ator: Ator, texto: str, anteriores: list[str] | None 
         return RespostaChat(f"Protocolo {p.protocolo} ({p.servico}) — situação: {p.situacao_rotulo}.\nÚltimas etapas:\n{etapas}{pend}\n{resp}",
                             "andamento", "MTP05", acoes=[{"rotulo": "Ver protocolo", "link": "/minhas-solicitacoes"}])
 
+    # Tema sensível (pensão por morte, falecimento): orientação acolhedora e fundamentada no acervo,
+    # com linguagem respeitosa e SEM conduzir um formulário de dados. Nada de decisão individual.
+    if SENSIVEL_RE.search(texto):
+        consulta_s = f"pensão por morte dependentes beneficiários requisitos {texto}"
+        busca_s = buscar(db, consulta_s)
+        ctx.fontes += [{"identificador": e.identificador} for e in busca_s.evidencias]
+        rs = geracao.gerar(consulta_s, busca_s)
+        acolhimento = ("Sinto muito pela sua perda. Vou explicar com cuidado o que consta nas fontes oficiais; "
+                       "pode me perguntar com calma o que precisar.")
+        # Evita duplicar o acolhimento quando o próprio modelo já abre com condolências.
+        corpo = rs.texto if rs.texto.lower().lstrip().startswith("sinto muito") else f"{acolhimento}\n\n{rs.texto}"
+        fontes_s = [{"titulo": e.titulo, "url": e.url, "pagina": e.pagina, "identificador": e.identificador,
+                     "trecho": e.trecho[:400], "situacao_vigencia": e.situacao_vigencia} for e in rs.evidencias_usadas]
+        return RespostaChat(corpo, "orientacao_sensivel", None,
+                            fontes_s, rs.encaminhar_humano, modo=rs.modo,
+                            sugestoes=["Quais documentos são necessários?", "Quem tem direito à pensão por morte?"])
+
     # Memória controlada: perguntas curtas de continuação herdam o tema da mensagem anterior do próprio usuário.
     consulta = texto
     if len(texto.split()) <= 5 and anteriores:
@@ -159,6 +178,7 @@ def responder(db: Session, ator: Ator, texto: str, anteriores: list[str] | None 
 
     intencao = "orientacao" if r.suficiente else "sem_evidencia"
     sugestoes = [] if r.suficiente else SUGESTOES[:3]
+    perfil_exibicao: list[dict] = []
     # Condução progressiva: acusa o que já foi informado (não repete perguntas) e pergunta só o
     # que falta, um item por vez. O texto é procedimental; a fundamentação factual vem do RAG acima.
     if conduzir:
@@ -166,11 +186,12 @@ def responder(db: Session, ator: Ator, texto: str, anteriores: list[str] | None 
         conteudo = f"{conteudo}\n\n{bloco}" if r.suficiente else f"{bloco}\n\n{conteudo}"
         intencao = "conducao_aposentadoria"
         sugestoes = sug_cond or sugestoes
+        perfil_exibicao = perfilmem.para_exibicao(perfil)
 
     fontes = [{"titulo": e.titulo, "url": e.url, "pagina": e.pagina, "identificador": e.identificador,
                "trecho": e.trecho[:400], "situacao_vigencia": e.situacao_vigencia} for e in r.evidencias_usadas]
     return RespostaChat(conteudo, intencao, servico, fontes, r.encaminhar_humano,
-                        modo=r.modo, sugestoes=sugestoes, acoes=acoes)
+                        modo=r.modo, sugestoes=sugestoes, acoes=acoes, perfil=perfil_exibicao)
 
 
 def processar_mensagem(db: Session, ator: Ator, conversa: Conversa, texto: str, origem: str = "texto") -> tuple[Mensagem, Mensagem, RespostaChat]:

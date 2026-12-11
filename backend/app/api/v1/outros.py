@@ -116,7 +116,7 @@ def _trocar(db: Session, ator: Ator, c: Conversa, texto: str, origem: str) -> Tr
                                   "encaminhada_humano": r.encaminhada_humano})
     db.commit()
     return TrocaOut(mensagem_usuario=MensagemOut.model_validate(mu), resposta=MensagemOut.model_validate(ma),
-                    sugestoes=r.sugestoes, acoes=r.acoes)
+                    sugestoes=r.sugestoes, acoes=r.acoes, perfil=r.perfil)
 
 
 @chat.post("/conversas/{conversa_id}/mensagens", response_model=TrocaOut, status_code=201)

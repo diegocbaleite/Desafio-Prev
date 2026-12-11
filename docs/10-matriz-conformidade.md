@@ -38,7 +38,7 @@ código, como é testado e qual evidência comprova. Complementa a
 | --- | --- | --- | --- | --- |
 | Segurança | Argon2id, JWT curto + refresh rotativo, dois perfis (Cidadão e Gestor), isolamento dos cidadãos, limite de tentativas, mascaramento de PII | ✅ | [`services/autenticacao.py`](../backend/app/services/autenticacao.py), [`core/`](../backend/app/core/) | `test_seguranca`, `test_api`, `test_admin`, `test_perfis` |
 | Acessibilidade e operação | Preferências de acessibilidade, VLibras, health check, OpenAPI | ✅ | [`frontend/src/`](../frontend/src/), [`main.py`](../backend/app/main.py) | `test_admin`, `test_api` |
-| Qualidade | 211 testes backend, 31 frontend, ruff, mypy | ✅ | `backend/tests/`, `frontend/` | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt), [`frontend`](evidencias/testes-mtprev-ai-frontend.txt) |
+| Qualidade | 214 testes backend, 31 frontend, ruff, mypy | ✅ | `backend/tests/`, `frontend/` | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt), [`frontend`](evidencias/testes-mtprev-ai-frontend.txt) |
 
 ## Entregáveis do enunciado
 

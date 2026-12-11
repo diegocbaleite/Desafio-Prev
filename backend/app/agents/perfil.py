@@ -166,12 +166,15 @@ def _fmt_idade(v) -> str:
     return f"{int(v)} anos de idade"
 
 
-def _fmt_tempo(rotulo: str, v) -> str:
+def _anos_meses(v) -> str:
     v = float(v)
     anos = int(v)
     meses = int(round((v - anos) * 12))
-    corpo = f"{anos} ano(s)" + (f" e {meses} mês(es)" if meses else "")
-    return f"{corpo} de {rotulo}"
+    return f"{anos} ano(s)" + (f" e {meses} mês(es)" if meses else "")
+
+
+def _fmt_tempo(rotulo: str, v) -> str:
+    return f"{_anos_meses(v)} de {rotulo}"
 
 
 def resumo(perfil: dict) -> str:
@@ -199,6 +202,24 @@ def proxima_pergunta(perfil: dict) -> tuple[str | None, list[str]]:
         return None, []
     slot = pend[0]
     return _PERGUNTAS[slot], _SUGESTOES.get(slot, [])
+
+
+def para_exibicao(perfil: dict) -> list[dict]:
+    """Perfil estruturado para a interface mostrar a memória do atendimento (rótulo + valor)."""
+    itens: list[dict] = []
+    if perfil.get("sexo"):
+        itens.append({"rotulo": "Sexo", "valor": "mulher" if perfil["sexo"] == "feminino" else "homem"})
+    if perfil.get("categoria"):
+        itens.append({"rotulo": "Categoria", "valor": CATEGORIA_ROTULO.get(perfil["categoria"], perfil["categoria"])})
+    if perfil.get("idade"):
+        itens.append({"rotulo": "Idade", "valor": f"{int(perfil['idade'])} anos"})
+    if perfil.get("tempo_contribuicao_anos"):
+        itens.append({"rotulo": "Tempo de contribuição", "valor": _anos_meses(perfil["tempo_contribuicao_anos"])})
+    if perfil.get("tempo_servico_publico_anos"):
+        itens.append({"rotulo": "Serviço público", "valor": _anos_meses(perfil["tempo_servico_publico_anos"])})
+    if perfil.get("ano_ingresso"):
+        itens.append({"rotulo": "Ingresso", "valor": str(perfil["ano_ingresso"])})
+    return itens
 
 
 def bloco_conducao(perfil: dict) -> tuple[str, list[str]]:

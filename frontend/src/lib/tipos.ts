@@ -173,6 +173,7 @@ export interface Troca {
   resposta: Mensagem;
   sugestoes: string[];
   acoes: { rotulo: string; link: string }[];
+  perfil: { rotulo: string; valor: string }[];
 }
 
 export interface MinutaInfo {
