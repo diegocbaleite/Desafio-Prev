@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.integracoes import n8n
 from app.models.chat import Conversa, Mensagem
 from app.rag import geracao
 from app.rag.recuperacao import buscar
@@ -147,4 +148,8 @@ def processar_mensagem(db: Session, ator: Ator, conversa: Conversa, texto: str, 
     if conversa.titulo == "Nova conversa":
         conversa.titulo = texto[:80]
     db.flush()
+    if r.encaminhada_humano:
+        # Automação n8n (best-effort, sem dados pessoais): alerta a equipe sobre pedido de atendimento humano.
+        n8n.emitir("chat-encaminhamento", {"conversa_id": str(conversa.id), "intencao": r.intencao,
+                                           "servico": r.servico})
     return msg_u, msg_a, r

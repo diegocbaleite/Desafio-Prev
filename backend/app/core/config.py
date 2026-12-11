@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     transcricao_provedor: Literal["nenhum", "openai", "faster_whisper"] = "nenhum"
     transcricao_modelo: str = "base"
     ocr_idioma: str = "por"
-    rag_top_k: int = 6
+    rag_top_k: int = 8
     rag_score_minimo: float = 0.015  # RRF mínimo do melhor trecho para considerar evidência suficiente
     rag_min_evidencias: int = 1
 
@@ -60,6 +60,13 @@ class Settings(BaseSettings):
     agente_max_tentativas: int = 3
     agente_backoff_base_s: float = 0.5
     versao_prompt: str = "previa-prompts-v1.0"
+
+    # Integração n8n (automações / RF). Eventos de domínio são emitidos para webhooks do n8n
+    # (best-effort, sem dados pessoais) e as chamadas de volta do n8n exigem o segredo compartilhado.
+    n8n_habilitado: bool = False
+    n8n_webhook_base: str | None = None  # ex.: http://n8n:5678/webhook
+    n8n_secret: str | None = None
+    n8n_timeout_s: float = 3.0
 
     # Retenção (dias)
     retencao_conversas_dias: int = 30

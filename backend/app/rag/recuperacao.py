@@ -122,11 +122,14 @@ def buscar(db: Session, consulta: str, servico: str | None = None, k: int | None
             por_doc[e.documento_id] = por_doc.get(e.documento_id, 0) + 1
         if len(selecionadas) >= k:
             break
-    cobertura = cobertura_termos(consulta, [e.trecho for e in selecionadas[:3]])
+    cobertura = cobertura_termos(consulta, [e.trecho for e in selecionadas[:5]])
     suficiente, motivo = True, None
     if selecionadas[0].pontuacao < s.rag_score_minimo:
         suficiente, motivo = False, "Pontuação de recuperação abaixo do mínimo configurado."
-    elif cobertura < 0.4:
+    elif cobertura < 0.2:
+        # Piso léxico (sobreposição de termos) mantido BAIXO de propósito: a busca semântica recupera
+        # trechos relevantes que usam sinônimos/paráfrases (pouca sobreposição literal). A suficiência
+        # real é reavaliada pelo LLM (evidencia_suficiente) e pela pontuação de recuperação acima.
         suficiente, motivo = False, f"Os trechos recuperados cobrem apenas {cobertura:.0%} dos termos da pergunta."
     return ResultadoBusca(consulta, selecionadas, suficiente, round(cobertura, 3), motivo,
                           "historico" if historico else "atual", modelo)

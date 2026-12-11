@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AcessoNegado, ArquivoInvalido, Conflito, ErroAplicacao, NaoEncontrado
 from app.core.logging import correlation_id_var
+from app.integracoes import n8n
 from app.domain.estados import PERMITE_COMPLEMENTACAO, ROTULOS, Situacao, validar_transicao
 from app.models.operacional import (
     Complementacao,
@@ -55,6 +56,11 @@ def registrar_historico(db: Session, sol: Solicitacao, evento: str, descricao: s
     db.add(HistoricoSolicitacao(solicitacao_id=sol.id, de_situacao=de, para_situacao=para or sol.situacao, evento=evento,
                                 descricao=descricao, visivel_cidadao=visivel, usuario_id=ator.usuario_id,
                                 ator=_ator_rotulo(ator), correlation_id=correlation_id_var.get()))
+    # Automação n8n (best-effort, sem dados pessoais): "nova solicitação" (evento=registro) e
+    # "mudança de situação" vão para webhooks distintos.
+    _evento_n8n = "solicitacao-criada" if evento == "registro" else "solicitacao-situacao"
+    n8n.emitir(_evento_n8n, {"protocolo": sol.protocolo, "servico": sol.categoria,
+                             "situacao": para or sol.situacao, "evento": evento})
 
 
 def transitar(db: Session, sol: Solicitacao, para: Situacao, evento: str, descricao: str, ator: Ator,

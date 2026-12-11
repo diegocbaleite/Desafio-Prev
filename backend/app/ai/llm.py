@@ -18,7 +18,7 @@ from app.core.config import get_settings
 log = logging.getLogger("mtprev.llm")
 
 # Preços de referência (USD por 1M tokens) apenas para ESTIMATIVA de custo; conferir tabela oficial vigente.
-PRECOS_REF = {"gpt-4.1-mini": (0.40, 1.60), "gpt-4.1-nano": (0.10, 0.40), "gpt-4o-mini": (0.15, 0.60)}
+PRECOS_REF = {"gpt-4.1": (2.00, 8.00), "gpt-4.1-mini": (0.40, 1.60), "gpt-4.1-nano": (0.10, 0.40), "gpt-4o-mini": (0.15, 0.60)}
 
 
 @dataclass

@@ -9,7 +9,7 @@ import uuid
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import auth, gestao, outros, solicitacoes
+from app.api.v1 import auth, gestao, integracoes, outros, solicitacoes
 from app.core.config import get_settings
 from app.core.errors import registrar_tratadores
 from app.core.logging import configurar_logs, correlation_id_var
@@ -59,7 +59,8 @@ def criar_app() -> FastAPI:
         return resp
 
     for r in (auth.router, solicitacoes.router, outros.servicos, outros.simulacao, outros.chat, outros.revisoes,
-              outros.notificacoes, outros.health, gestao.dash, gestao.rel, gestao.acervo, gestao.aud, gestao.agente, gestao.admin, gestao.invest):
+              outros.notificacoes, outros.health, gestao.dash, gestao.rel, gestao.acervo, gestao.aud, gestao.agente,
+              gestao.admin, gestao.invest, integracoes.router):
         app.include_router(r, prefix=s.api_prefixo)
     return app
 

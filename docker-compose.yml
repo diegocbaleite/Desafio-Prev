@@ -13,6 +13,7 @@ x-backend-env: &backend-env
     STORAGE_DIR: /data/storage
     ACERVO_DIR: /acervo
     OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    N8N_WEBHOOK_BASE: ${N8N_WEBHOOK_BASE:-http://n8n:5678/webhook}
 
 services:
   db:
@@ -95,6 +96,32 @@ services:
     depends_on:
       api: { condition: service_healthy }
 
+  # Automações (RF): n8n recebe eventos do backend (webhooks) e chama de volta as rotas
+  # /api/v1/integracoes/n8n/* com o segredo compartilhado. Workflows versionados em ./n8n/workflows.
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    environment:
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_HOST: localhost
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: America/Cuiaba
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_RUNNERS_ENABLED: "true"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      # Base do backend e segredo compartilhado, lidos pelos workflows via {{$env...}} (fora do JSON versionado).
+      MTPREV_API_BASE: http://api:8000/api/v1
+      MTPREV_SECRET: ${N8N_SECRET:-}
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8ndata:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
   frontend:
     build:
       context: ./frontend
@@ -117,3 +144,4 @@ volumes:
   redisdata:
   storage:
   modelos:
+  n8ndata:
