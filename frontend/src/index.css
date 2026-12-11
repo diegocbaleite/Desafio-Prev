@@ -23,6 +23,8 @@
   --color-mt-verde-4: #31b997;
   --color-mt-verde-5: #34c5a1;
   --color-mt-icone: #00c59b;
+  --color-mt-verde-noite: #06352b; /* base escura do hero (texto branco legível) */
+  --color-mt-verde-menta: #9bf2da; /* realce claro sobre fundo verde */
   --color-mt-fundo: #f5f6f7;
   --color-mt-borda: #d7deee;
   --color-mt-texto: #1b2340;
@@ -45,6 +47,40 @@ body {
 .bg-mt-gradiente {
   background-image: linear-gradient(to right, #000444 0%, #1d357f 40%, #1d357f 60%, #000444 100%);
 }
+
+/* Malha "blueprint" decorativa do hero (cara de tecnologia); some nas bordas via máscara radial. */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 45%, transparent 100%);
+}
+html.alto-contraste .hero-grid {
+  background-image: none !important;
+}
+
+/* Faixas com cara de tecnologia (verde MTPrev + malha blueprint): menu principal e títulos de página. */
+.faixa-tech {
+  background-color: var(--color-mt-verde-noite);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(110deg, #06352b 0%, #1c6b58 50%, #26816b 100%);
+  background-size: 42px 42px, 42px 42px, 100% 100%;
+}
+html.alto-contraste .faixa-tech {
+  background: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+
+/* Fio luminoso fino (base de faixas e topo de cartões) — reforça o aspecto tecnológico. */
+.fio-luz {
+  background-image: linear-gradient(90deg, transparent, rgba(155, 242, 218, 0.55) 18%, rgba(56, 186, 155, 0.9) 50%, rgba(155, 242, 218, 0.55) 82%, transparent);
+}
+html.alto-contraste .fio-luz { background: #ffff00 !important; }
 
 /* Foco sempre visível para navegação por teclado. */
 :focus-visible {

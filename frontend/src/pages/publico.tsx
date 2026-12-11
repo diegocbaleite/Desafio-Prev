@@ -1,18 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowRight, BadgeCheck, Bot, Calculator, ExternalLink, FileCheck2, HeartHandshake, Landmark, Search, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Calculator, ChevronDown, ExternalLink, FileCheck2, Landmark, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { z } from "zod";
-import { useAuth } from "@/auth/AuthContext";
+import { RoboMascote } from "@/components/RoboMascote";
 import { Pagina } from "@/components/layout";
 import { Alerta, Badge, Button, Campo, Card, CardContent, CardDescription, CardHeader, CardTitle, Carregando, Input, Select, Tabela, Td, Th, Vazio } from "@/components/ui";
 import { api, mensagemErro } from "@/lib/api";
 import type { Servico } from "@/lib/tipos";
-import { PROTOCOLO_RE } from "@/lib/utils";
 
-const ICONES: Record<string, typeof Landmark> = { MTP01: Landmark, MTP02: Calculator, MTP03: HeartHandshake, MTP04: FileCheck2, MTP05: BadgeCheck, MTP06: Users, MTP07: Users, MTP08: ShieldCheck, MTP09: FileCheck2, MTP10: Search };
+const ICONES: Record<string, typeof Landmark> = { MTP01: Landmark, MTP02: Calculator, MTP03: FileCheck2, MTP04: BadgeCheck, MTP05: Search };
 
 export function useServicos(busca?: string) {
   return useQuery({
@@ -24,126 +23,121 @@ export function useServicos(busca?: string) {
 
 function CartaoServico({ s }: { s: Servico; i?: number }) {
   const Icone = ICONES[s.codigo] ?? Landmark;
-  // Bloco no estilo ".service" do portal MTPrev: cinza, ícone em aro circular, título em caixa alta; hover azul #324688.
+  // Card moderno: cantos arredondados, ícone em "tile", elevação e deslize no hover; mantém título em caixa alta (identidade MTPrev).
   return (
     <Link
       to={`/servicos/${s.codigo}`}
-      className="group flex min-h-44 flex-col items-center justify-start bg-mt-bloco px-4 py-5 text-center text-mt-bloco-texto transition-colors hover:bg-mt-azul-titulo hover:text-white focus-visible:bg-mt-azul-titulo focus-visible:text-white"
+      className="group flex min-h-52 flex-col items-center justify-start rounded-2xl border border-mt-borda bg-white px-5 py-6 text-center text-mt-texto shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-mt-verde-escuro hover:shadow-lg focus-visible:-translate-y-1 focus-visible:shadow-lg"
     >
-      <span className="grid h-20 w-20 place-items-center rounded-full border-2 border-mt-aro group-hover:border-white">
-        <Icone className="h-9 w-9" aria-hidden />
+      <span className="grid h-16 w-16 place-items-center rounded-2xl bg-mt-verde/10 text-mt-verde-escuro transition-colors duration-200 group-hover:bg-mt-verde-escuro group-hover:text-white">
+        <Icone className="h-8 w-8" aria-hidden />
       </span>
-      <h3 className="mt-3 text-[13px] font-bold uppercase leading-4 tracking-wider">{s.nome}</h3>
-      <p className="mt-2 line-clamp-2 text-xs opacity-90">{s.descricao}</p>
-      <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-bold uppercase tracking-wide">
+      <h3 className="mt-4 text-[13px] font-bold uppercase leading-4 tracking-wider">{s.nome}</h3>
+      <p className="mt-2 line-clamp-2 text-xs text-mt-suave">{s.descricao}</p>
+      <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-bold uppercase tracking-wide text-mt-verde-escuro">
         {s.disponibilidade === "indisponivel" ? "Indisponível" : s.gera_protocolo ? "Solicitar" : "Consultar"}
-        <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
       </span>
     </Link>
   );
 }
 
 function TituloCategoria({ id, children }: { id?: string; children: React.ReactNode }) {
-  // ".categoria_titulo" do portal: faixa na cor --color-01 (#38BA9B).
-  return <h2 id={id} className="bg-mt-verde px-4 py-2 text-lg font-bold uppercase tracking-wide text-mt-noite">{children}</h2>;
+  // Cabeçalho de seção moderno: barra de acento verde + tipografia forte (evolução do ".categoria_titulo" do portal).
+  return (
+    <h2 id={id} className="flex items-center gap-3 text-2xl font-extrabold tracking-tight text-mt-texto">
+      <span aria-hidden className="h-7 w-1.5 rounded-full bg-mt-verde" />
+      {children}
+    </h2>
+  );
 }
 
 export function Inicio() {
-  const nav = useNavigate();
-  const { usuario } = useAuth();
   const [busca, setBusca] = useState("");
-  const [protocolo, setProtocolo] = useState("");
-  const [erroProto, setErroProto] = useState<string | null>(null);
   const servicos = useServicos();
   const filtrados = (servicos.data ?? []).filter((s) => !busca || `${s.nome} ${s.descricao}`.toLowerCase().includes(busca.toLowerCase()));
 
-  async function abrirProtocolo(e: React.FormEvent) {
-    e.preventDefault();
-    const p = protocolo.trim().toUpperCase();
-    if (!PROTOCOLO_RE.test(p)) return setErroProto("Informe o protocolo no formato MTP-AAAA-NNNNNN.");
-    if (!usuario) return nav(`/entrar?proximo=${encodeURIComponent(`/minhas-solicitacoes?busca=${p}`)}`);
-    nav(`/minhas-solicitacoes?busca=${p}`);
-  }
-
   return (
     <>
-      <section className="bg-mt-petroleo text-white" aria-labelledby="banner-titulo">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-2 md:py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-mt-verde-noite via-mt-verde-6 to-mt-verde-escuro text-white" aria-labelledby="banner-titulo">
+        <div aria-hidden className="hero-grid pointer-events-none absolute inset-0" />
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-mt-verde/25 blur-[120px]" />
+        <div aria-hidden className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-mt-verde-4/25 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-mt-verde/20 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-mt-verde/60 to-transparent" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-[1.1fr_0.9fr] md:py-20">
           <div>
-            <Badge tom="amarelo" className="mb-3">Protótipo acadêmico não oficial</Badge>
-            <h1 id="banner-titulo" className="text-3xl font-extrabold leading-tight md:text-4xl">
-              Atendimento previdenciário com <span className="text-mt-verde-5">inteligência artificial</span> e revisão humana
+            <Badge tom="amarelo" className="mb-4">Protótipo acadêmico não oficial</Badge>
+            <h1 id="banner-titulo" className="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">
+              Atendimento previdenciário com{" "}
+              <span className="text-mt-verde-menta">inteligência artificial</span> e revisão humana
             </h1>
-            <p className="mt-4 text-white/90">
+            <p className="mt-5 max-w-xl text-lg text-white/85">
               Consulte serviços, registre solicitações com documentos, acompanhe seu protocolo e tire dúvidas com o TchapIA — sempre com fontes institucionais e decisão final por servidor responsável.
             </p>
-            <form role="search" className="mt-6 flex gap-2" onSubmit={(e) => e.preventDefault()}>
+            <form role="search" className="mt-7 flex max-w-xl gap-2" onSubmit={(e) => e.preventDefault()}>
               <label htmlFor="busca-servico" className="sr-only">Buscar serviço</label>
-              <Input id="busca-servico" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Busque um serviço: aposentadoria, pensão, CTC…" className="h-12 text-base" />
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-mt-suave" aria-hidden />
+                <Input id="busca-servico" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Busque um serviço: aposentadoria, simulação, averbação…" className="h-12 pl-11 text-base text-mt-texto" />
+              </div>
               <Button type="submit" variante="destaque" tamanho="g" aria-label="Buscar">
                 <Search className="h-5 w-5" />
               </Button>
             </form>
+            <div className="mt-6">
+              <Button asChild variante="destaque" tamanho="g"><Link to="/servicos">Ver serviços</Link></Button>
+            </div>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
+              <li className="flex items-center gap-2"><BadgeCheck className="h-4 w-4 text-mt-verde-menta" aria-hidden /> Fontes oficiais citadas</li>
+              <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-mt-verde-menta" aria-hidden /> Revisão humana</li>
+              <li className="flex items-center gap-2"><FileCheck2 className="h-4 w-4 text-mt-verde-menta" aria-hidden /> OCR e múltiplos formatos</li>
+            </ul>
           </div>
-          <div className="grid gap-4">
-            <Card className="text-mt-texto">
-              <CardHeader>
-                <CardTitle>Acesso rápido ao protocolo</CardTitle>
-                <CardDescription>Acompanhe uma solicitação registrada.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={abrirProtocolo} className="flex gap-2">
-                  <label htmlFor="protocolo-rapido" className="sr-only">Número do protocolo</label>
-                  <Input id="protocolo-rapido" value={protocolo} onChange={(e) => { setProtocolo(e.target.value); setErroProto(null); }} placeholder="MTP-2026-000001" aria-invalid={!!erroProto} aria-describedby="protocolo-erro" />
-                  <Button type="submit">Consultar</Button>
-                </form>
-                {erroProto && <p id="protocolo-erro" role="alert" className="mt-1 text-xs font-semibold text-red-700">{erroProto}</p>}
-              </CardContent>
-            </Card>
-            <Card className="text-mt-texto">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Bot className="h-5 w-5 text-mt-verde-escuro" aria-hidden /> Atendimento inteligente</CardTitle>
-                <CardDescription>Converse com o TchapIA por texto ou áudio.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button asChild variante="destaque"><Link to="/assistente">Falar com o TchapIA</Link></Button>
-              </CardContent>
-            </Card>
+          <div className="relative">
+            <div className="mx-auto max-w-sm rounded-3xl border border-white/15 bg-white/10 p-8 text-center shadow-2xl backdrop-blur-md">
+              <RoboMascote acenando className="mx-auto h-40 w-40" />
+              <h2 className="mt-2 text-xl font-bold">Converse com o TchapIA</h2>
+              <p className="mt-2 text-sm text-white/85">Assistente virtual do MTPrev Inteligente. Tire dúvidas por texto ou áudio, sempre com as fontes citadas.</p>
+              <Button asChild variante="destaque" tamanho="g" className="mt-5 w-full"><Link to="/assistente">Falar com o TchapIA</Link></Button>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="bg-white" aria-labelledby="servicos-titulo">
-       <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="mb-5">
+       <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="mb-6">
           <TituloCategoria id="servicos-titulo">Serviços previdenciários</TituloCategoria>
         </div>
         {servicos.isLoading && <Carregando />}
         {servicos.isError && <Alerta tipo="erro">Não foi possível carregar os serviços. {mensagemErro(servicos.error)}</Alerta>}
         {servicos.data && !filtrados.length && <Vazio titulo="Nenhum serviço encontrado para a busca." />}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {filtrados.map((s) => <CartaoServico key={s.codigo} s={s} />)}
         </div>
-        <div className="mt-5 text-center">
-          <Button asChild><Link to="/servicos">Veja mais serviços</Link></Button>
+        <div className="mt-6 text-center">
+          <Button asChild variante="contorno" className="border-mt-verde-escuro text-mt-verde-escuro hover:bg-mt-verde/10"><Link to="/servicos">Veja todos os serviços</Link></Button>
         </div>
        </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10" aria-labelledby="orientacoes-titulo">
-        <div className="mb-4"><TituloCategoria id="orientacoes-titulo">Orientações</TituloCategoria></div>
-        <div className="grid gap-4 md:grid-cols-3">
+      <section className="bg-mt-fundo" aria-labelledby="orientacoes-titulo">
+       <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="mb-6"><TituloCategoria id="orientacoes-titulo">Orientações</TituloCategoria></div>
+        <div className="grid gap-5 md:grid-cols-3">
           {[
             { t: "Como funciona", d: "Você registra o pedido e envia documentos. O agente TchapIA organiza as informações, verifica pendências e prepara uma minuta — que só é liberada após aprovação de um servidor revisor." },
             { t: "Documentos aceitos", d: "PDF (inclusive digitalizado), DOCX, XLSX, CSV, JSON, imagens e áudio. Cada arquivo é validado e recebe um código de integridade (SHA-256)." },
             { t: "Seus dados", d: "Use somente dados fictícios neste ambiente acadêmico. Consulte a política de privacidade para saber como as informações são tratadas." },
           ].map((o) => (
-            <Card key={o.t} className="rounded-none border-t-4 border-t-mt-azul-titulo">
-              <CardHeader><CardTitle className="text-base text-mt-azul-titulo">{o.t}</CardTitle></CardHeader>
+            <Card key={o.t} className="rounded-2xl shadow-sm transition-shadow duration-200 hover:shadow-md">
+              <CardHeader><CardTitle className="flex items-center gap-2 text-base text-mt-verde-escuro"><span aria-hidden className="h-2 w-2 rounded-full bg-mt-verde" />{o.t}</CardTitle></CardHeader>
               <CardContent className="text-sm text-mt-suave">{o.d}</CardContent>
             </Card>
           ))}
         </div>
+       </div>
       </section>
     </>
   );
@@ -156,7 +150,7 @@ export function Servicos() {
     <Pagina titulo="Catálogo de serviços" descricao="Serviços previdenciários disponíveis neste protótipo, com documentos exigidos e fontes institucionais.">
       <div className="mb-5 max-w-md">
         <Campo id="busca-catalogo" rotulo="Filtrar serviços" ajuda="Digite ao menos 3 letras.">
-          <Input id="busca-catalogo" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="ex.: certidão, prova de vida" />
+          <Input id="busca-catalogo" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="ex.: averbação, análise documental" />
         </Campo>
       </div>
       {q.isLoading && <Carregando />}
@@ -384,9 +378,12 @@ export function Ajuda() {
     <Pagina titulo="Central de ajuda" descricao="Perguntas frequentes sobre o uso do MTPrev Digital." largura="max-w-3xl">
       <div className="space-y-3">
         {FAQ.map((f) => (
-          <details key={f.p} className="bg-white">
-            <summary className="cursor-pointer bg-mt-verde px-4 py-3 font-bold text-mt-noite">{f.p}</summary>
-            <p className="px-4 py-3 text-sm text-mt-texto">{f.r}</p>
+          <details key={f.p} className="group overflow-hidden rounded-2xl border border-mt-borda bg-white shadow-sm ring-1 ring-black/5 transition-shadow open:shadow-md">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-gradient-to-r from-mt-verde-escuro to-mt-verde px-4 py-3.5 font-bold text-white transition-[filter] hover:brightness-110 marker:content-none [&::-webkit-details-marker]:hidden">
+              <span>{f.p}</span>
+              <ChevronDown className="h-5 w-5 shrink-0 text-mt-verde-menta transition-transform duration-200 group-open:rotate-180" aria-hidden />
+            </summary>
+            <p className="border-t-2 border-mt-verde-menta/40 px-4 py-4 text-sm leading-relaxed text-mt-texto">{f.r}</p>
           </details>
         ))}
       </div>

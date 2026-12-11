@@ -108,7 +108,7 @@ function PizzaSituacao({ linhas }: { linhas: Linhas }) {
   );
 }
 
-const SERVICOS_COD = ["MTP01", "MTP02", "MTP03", "MTP04", "MTP05", "MTP06", "MTP07", "MTP08", "MTP09", "MTP10"];
+const SERVICOS_COD = ["MTP01", "MTP02", "MTP03", "MTP04", "MTP05"];
 
 // ------------------------------------------------------------------ dashboard
 interface Painel {
@@ -219,10 +219,9 @@ export function Dashboard() {
       {ind.data && (
         <section aria-label="Indicadores" className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {KPIS.map((k) => (
-            <div key={k.k} className="rounded-xl border border-mt-borda bg-white p-4" title={ind.data.metadados.formulas[k.k]}>
+            <div key={k.k} className="rounded-2xl border border-mt-borda bg-white p-4 shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md" title={ind.data.metadados.formulas[k.k]}>
               <p className="text-xs font-semibold text-mt-suave">{k.r}</p>
               <p className="mt-1 text-2xl font-extrabold text-mt-azul">{fmtKpi(ind.data.indicadores[k.k], k.tipo)}</p>
-              <p className="mt-1 line-clamp-2 text-[11px] text-mt-suave">{ind.data.metadados.formulas[k.k]}</p>
             </div>
           ))}
         </section>

@@ -109,8 +109,9 @@ export function Cabecalho() {
   ];
   const itemMenu = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "block px-3.5 py-3 text-sm font-semibold uppercase tracking-wider text-mt-azul transition-colors hover:bg-mt-verde hover:text-mt-noite focus-visible:bg-mt-verde",
-      isActive && "bg-mt-verde text-mt-noite",
+      "relative block px-4 py-3 text-sm font-semibold uppercase tracking-wider text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:bg-white/10",
+      "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-mt-verde-menta after:transition-transform hover:after:scale-x-100",
+      isActive && "bg-white/10 text-mt-verde-menta after:scale-x-100",
     );
   return (
     <header>
@@ -148,14 +149,14 @@ export function Cabecalho() {
           </div>
         </div>
       </div>
-      {/* Faixa do menu no estilo do portal: fundo #D0D7DF e borda inferior verde #38BA9B. */}
-      <nav id="menu-principal" aria-label="Menu principal" className={cn("border-b-8 border-mt-verde bg-mt-menu", aberto ? "block" : "hidden md:block")}>
+      {/* Faixa do menu com cara de tecnologia: gradiente verde MTPrev + malha blueprint e fio luminoso na base. */}
+      <nav id="menu-principal" aria-label="Menu principal" className={cn("faixa-tech relative text-white shadow-md", aberto ? "block" : "hidden md:block")}>
         <ul className="mx-auto flex max-w-6xl flex-col px-4 md:flex-row md:items-stretch">
-          <li className="md:border-r md:border-white/70">
+          <li className="md:border-r md:border-white/10">
             <NavLink to="/" end onClick={() => setAberto(false)} className={itemMenu}>Início</NavLink>
           </li>
           {links.map((l) => (
-            <li key={l.to} className="md:border-r md:border-white/70">
+            <li key={l.to} className="md:border-r md:border-white/10">
               <NavLink to={l.to} onClick={() => setAberto(false)} className={itemMenu}>{l.r}</NavLink>
             </li>
           ))}
@@ -167,6 +168,7 @@ export function Cabecalho() {
             </li>
           )}
         </ul>
+        <div className="fio-luz pointer-events-none absolute inset-x-0 bottom-0 h-px" aria-hidden />
       </nav>
     </header>
   );
@@ -178,7 +180,8 @@ export function Rodape() {
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-3">
         <div>
           <p className="font-bold text-white">MTPrev Digital</p>
-          <p className="mt-1">Protótipo acadêmico (projeto final FIC_DEV). Não é canal oficial do Mato Grosso Previdência.</p>
+          <p className="mt-1">Protótipo acadêmico (projeto final{" "}
+            <a href="https://risc.unemat.br/ficdev/" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2 hover:text-mt-verde">FIC_DEV</a>). Não é canal oficial do Mato Grosso Previdência.</p>
         </div>
         <div>
           <p className="font-bold text-white">Institucional</p>
@@ -221,15 +224,16 @@ export function LayoutPortal() {
 export function Pagina({ titulo, descricao, acoes, children, largura = "max-w-6xl" }: { titulo: string; descricao?: ReactNode; acoes?: ReactNode; children: ReactNode; largura?: string }) {
   return (
     <>
-      {/* Faixa verde das páginas internas do portal (#38BA9B), com título em caixa alta. */}
-      <div className="bg-mt-verde text-mt-noite">
-        <div className={cn("mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-4", largura)}>
+      {/* Faixa de título com cara de tecnologia: gradiente verde MTPrev + malha blueprint e fio luminoso na base. */}
+      <div className="faixa-tech relative text-white">
+        <div className={cn("mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-5", largura)}>
           <div>
-            <h1 className="text-2xl font-bold uppercase tracking-wide md:text-[1.7rem]">{titulo}</h1>
-            {descricao && <div className="mt-0.5 text-sm font-semibold">{descricao}</div>}
+            <h1 className="border-l-4 border-mt-verde-menta pl-3 text-2xl font-bold uppercase tracking-wide md:text-[1.7rem]">{titulo}</h1>
+            {descricao && <div className="mt-1 pl-3 text-sm font-medium text-white/80">{descricao}</div>}
           </div>
           {acoes}
         </div>
+        <div className="fio-luz pointer-events-none absolute inset-x-0 bottom-0 h-px" aria-hidden />
       </div>
       <div className={cn("mx-auto px-4 py-8", largura)}>{children}</div>
     </>
@@ -260,20 +264,22 @@ export function LayoutPainel() {
       <Cabecalho />
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:flex-row">
         <aside className="lg:w-60 lg:shrink-0" aria-label="Navegação do painel">
-          <div className="rounded-xl border border-mt-borda bg-white p-3">
-            <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wide text-mt-suave">
-              {usuario?.nome} <span className="block font-normal normal-case">{usuario?.perfis.join(", ")}</span>
-            </p>
-            <ul className="flex flex-row flex-wrap gap-1 lg:flex-col">
+          <div className="overflow-hidden rounded-2xl border border-mt-borda bg-white shadow-sm ring-1 ring-black/5">
+            <div className="faixa-tech px-4 py-3 text-white">
+              <p className="text-xs font-bold uppercase tracking-wide">
+                {usuario?.nome} <span className="mt-0.5 block font-normal normal-case text-white/70">{usuario?.perfis.join(", ")}</span>
+              </p>
+            </div>
+            <ul className="flex flex-row flex-wrap gap-1 p-3 lg:flex-col">
               {itens.map((i) => (
                 <li key={i.to}>
-                  <NavLink to={i.to} className={({ isActive }) => cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-mt-azul hover:bg-mt-fundo", isActive && "bg-mt-azul text-white hover:bg-mt-azul")}>
+                  <NavLink to={i.to} className={({ isActive }) => cn("flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-mt-azul transition-all hover:bg-mt-fundo", isActive && "bg-gradient-to-r from-mt-verde-escuro to-mt-verde text-white shadow-sm hover:from-mt-verde-escuro hover:to-mt-verde")}>
                     <i.icone className="h-4 w-4" aria-hidden /> {i.r}
                   </NavLink>
                 </li>
               ))}
               <li>
-                <NavLink to="/assistente" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-mt-azul hover:bg-mt-fundo">
+                <NavLink to="/assistente" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-mt-azul transition-all hover:bg-mt-fundo">
                   <Bot className="h-4 w-4" aria-hidden /> Assistente TchapIA
                 </NavLink>
               </li>
@@ -293,9 +299,12 @@ export function LayoutPainel() {
 export function TituloPainel({ titulo, descricao, acoes }: { titulo: ReactNode; descricao?: ReactNode; acoes?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="border-l-8 border-mt-verde pl-3 text-2xl font-bold uppercase tracking-wide text-mt-azul-acao">{titulo}</h1>
-        {descricao && <p className="mt-1 text-sm text-mt-suave">{descricao}</p>}
+      <div className="flex items-stretch gap-3">
+        <span aria-hidden className="w-1.5 shrink-0 rounded-full bg-gradient-to-b from-mt-verde-menta via-mt-verde to-mt-verde-escuro" />
+        <div>
+          <h1 className="text-2xl font-bold uppercase tracking-wide text-mt-azul-acao">{titulo}</h1>
+          {descricao && <p className="mt-1 text-sm text-mt-suave">{descricao}</p>}
+        </div>
       </div>
       {acoes}
     </div>

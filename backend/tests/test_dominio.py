@@ -37,7 +37,7 @@ def test_resposta_so_apos_aprovacao():
 
 
 def _dic(**kw):
-    base = {"protocolo": "MTP-2026-000001", "categoria": "MTP03", "servico_nome": "Pensão por morte",
+    base = {"protocolo": "MTP-2026-000001", "categoria": "MTP03", "servico_nome": "Averbação",
             "minuta_resposta": "Texto da minuta.", "versao": 1, "gerado_em": datetime.now(UTC), "modelo": "m",
             "versao_prompt": "v1",
             "resultado_proposto": ResultadoProposto(tipo="orientacao_fundamentada", resumo="r", cobertura_evidencias="completa")}

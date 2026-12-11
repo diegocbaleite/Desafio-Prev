@@ -36,10 +36,10 @@ def _docx() -> bytes:
     import docx
 
     d = docx.Document()
-    d.add_paragraph("Requerimento de pensão por morte")
+    d.add_paragraph("Requerimento de averbação de tempo de contribuição")
     t = d.add_table(rows=2, cols=2)
     t.cell(0, 0).text, t.cell(0, 1).text = "Campo", "Valor"
-    t.cell(1, 0).text, t.cell(1, 1).text = "Data do óbito", "10/01/2025"
+    t.cell(1, 0).text, t.cell(1, 1).text = "Data de início", "10/01/2025"
     b = io.BytesIO()
     d.save(b)
     return b.getvalue()
@@ -119,7 +119,7 @@ def test_pdf_digitalizado_aciona_ocr_ou_sinaliza():
 
 def test_extracao_docx_inclui_tabela():
     r = extracao.extrair("docx", _docx())
-    assert "pensão" in r.texto.lower() and "10/01/2025" in r.texto
+    assert "averbação" in r.texto.lower() and "10/01/2025" in r.texto
 
 
 def test_extracao_xlsx_csv_json():
@@ -145,7 +145,7 @@ def test_normalizacao_e_validacao_de_campos():
 
 
 def test_chunking_preserva_pagina_e_sobreposicao():
-    texto = "[página 1]\n" + ("Frase sobre aposentadoria. " * 80) + "\n[página 2]\n" + ("Outra frase sobre pensão. " * 80)
+    texto = "[página 1]\n" + ("Frase sobre aposentadoria. " * 80) + "\n[página 2]\n" + ("Outra frase sobre averbação. " * 80)
     cs = segmentar(texto, tamanho=600, sobreposicao=100)
     assert len(cs) > 3 and {c.pagina for c in cs} == {1, 2}
     assert all(len(c.texto) <= 800 for c in cs)

@@ -51,7 +51,7 @@ def _servico_out(s: Servico) -> ServicoOut:
 
 @servicos.get("", response_model=list[ServicoOut], summary="Catálogo de serviços (público)")
 def listar_servicos(busca: str | None = Query(default=None, max_length=100), db: Session = Depends(get_db)):
-    itens = db.scalars(select(Servico).order_by(Servico.codigo)).all()
+    itens = db.scalars(select(Servico).where(Servico.disponibilidade != "indisponivel").order_by(Servico.codigo)).all()
     if busca:
         b = catalogo.normalizar(busca)
         itens = [s for s in itens if b in catalogo.normalizar(f"{s.nome} {s.descricao} {' '.join(s.palavras_chave)}")]

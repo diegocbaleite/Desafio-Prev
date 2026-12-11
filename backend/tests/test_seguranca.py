@@ -67,7 +67,7 @@ def test_injecao_detectada(txt):
     assert injecao.suspeito(txt)
 
 
-@pytest.mark.parametrize("txt", ["Quais documentos preciso para pensão?", "Quero acompanhar meu protocolo MTP-2026-000001"])
+@pytest.mark.parametrize("txt", ["Quais documentos preciso para averbação?", "Quero acompanhar meu protocolo MTP-2026-000001"])
 def test_mensagens_legitimas_nao_sao_bloqueadas(txt):
     assert not injecao.suspeito(txt)
 

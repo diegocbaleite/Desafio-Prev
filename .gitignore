@@ -30,4 +30,5 @@ htmlcov/
 .ruff_cache/
 frontend/node_modules/
 frontend/dist/
+*.tsbuildinfo
 backend/requisitos.txt

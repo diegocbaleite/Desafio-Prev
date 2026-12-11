@@ -32,12 +32,12 @@ def test_usuario_desativado_nao_autentica(client, como):
 
 def test_servicos_e_parametros(como, client):
     adm = como("admin")
-    assert adm.patch("/admin/servicos/MTP08", json={"disponibilidade": "indisponivel"}).status_code == 200
-    assert client.get("/api/v1/servicos/MTP08").json()["disponibilidade"] == "indisponivel"
-    r = como("cidadao").post("/solicitacoes", data={"servico": "MTP08", "descricao": "Revisão do meu benefício fictício.", "dados": "{}"})
+    assert adm.patch("/admin/servicos/MTP04", json={"disponibilidade": "indisponivel"}).status_code == 200
+    assert client.get("/api/v1/servicos/MTP04").json()["disponibilidade"] == "indisponivel"
+    r = como("cidadao").post("/solicitacoes", data={"servico": "MTP04", "descricao": "Análise documental fictícia.", "dados": "{}"})
     assert r.status_code == 409
-    adm.patch("/admin/servicos/MTP08", json={"disponibilidade": "disponivel"})
-    assert client.get("/api/v1/servicos?busca=pensão").json()[0]["codigo"] == "MTP03"
+    adm.patch("/admin/servicos/MTP04", json={"disponibilidade": "disponivel"})
+    assert client.get("/api/v1/servicos?busca=averbação").json()[0]["codigo"] == "MTP03"
     assert client.get("/api/v1/servicos/XYZ").status_code == 404
     ps = adm.get("/admin/parametros").json()
     assert any(p["chave"] == "rag.top_k" for p in ps)

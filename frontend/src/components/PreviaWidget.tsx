@@ -479,9 +479,9 @@ export function PreviaWidget() {
           <ChatPrevia compacto />
         </section>
       )}
-      <div className="flex items-end justify-end gap-2">
+      <div className="group flex items-end justify-end gap-2">
         {!aberto && (
-          <span className="robo-balao relative mb-10 hidden sm:block rounded-2xl rounded-br-sm border border-mt-borda bg-white px-3 py-2 text-sm font-bold text-mt-texto shadow-lg">
+          <span className="pointer-events-none relative mb-10 hidden rounded-2xl rounded-br-sm border border-mt-borda bg-white px-3 py-2 text-sm font-bold text-mt-texto opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 sm:block">
             Olá! Sou o TchapIA. Posso ajudar?
           </span>
         )}

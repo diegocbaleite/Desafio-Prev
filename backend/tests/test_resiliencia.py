@@ -26,7 +26,7 @@ from app.tools.registry import (
 )
 from app.workers import fila
 from scripts.seed import _doc
-from tests.test_api import DOCS_PENSAO, PENSAO
+from tests.test_api import AVERBACAO, DOCS_AVERB
 
 
 def test_protocolos_unicos_sob_concorrencia():
@@ -51,8 +51,8 @@ def _sol_cidadao():
     with sessao() as db:
         u = db.scalar(select(Usuario).where(Usuario.email == "cidadao@demo.mtprev.example"))
         ator = Ator.de(u.id, ["CIDADAO"], nome=u.nome)
-        sol, _, _ = svc.criar(db, ator, "MTP03", "Pedido fictício para teste de resiliência.", PENSAO,
-                              [_doc(t) for t in DOCS_PENSAO], str(uuid.uuid4()))
+        sol, _, _ = svc.criar(db, ator, "MTP03", "Pedido fictício para teste de resiliência.", AVERBACAO,
+                              [_doc(t) for t in DOCS_AVERB], str(uuid.uuid4()))
         t = fila.enfileirar(db, "processar_solicitacao", sol.id, sol.id)
         return sol.id, t.id
 

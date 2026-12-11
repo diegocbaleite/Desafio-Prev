@@ -45,9 +45,9 @@ def documentos_exigidos(codigo: str, dados: dict) -> list[dict]:
     s = servico(codigo)
     if not s:
         return []
-    if codigo == "MTP09":
+    if codigo == "MTP04":  # Análise documental: confere contra a lista do serviço de referência
         ref = dados.get("servico_referencia")
-        return documentos_exigidos(ref, dados) if ref and ref != "MTP09" else []
+        return documentos_exigidos(ref, dados) if ref and ref != "MTP04" else []
     saida = []
     for d in s["documentos_exigidos"]:
         cond = d.get("condicao")

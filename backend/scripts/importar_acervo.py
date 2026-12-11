@@ -136,7 +136,7 @@ def _tipo(chave: str, pagina: bool) -> str:
 
 def _servicos(titulo: str, texto: str) -> list[str]:
     _, ranking = catalogo.classificar_servico(f"{titulo} {titulo} {texto[:4000]}")
-    return [c for c, pts in ranking if c not in ("MTP10",) and pts >= 2][:3]
+    return [c for c, pts in ranking if c not in ("MTP05",) and pts >= 2][:3]
 
 
 def coletar(base: Path, perfil: str) -> list[dict]:

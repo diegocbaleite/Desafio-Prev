@@ -12,9 +12,9 @@ def _ids(r):
 
 
 def test_recupera_fonte_vigente_com_pagina(db):
-    r = recuperacao.buscar(db, "Quais documentos são exigidos para pensão por morte? certidão de óbito", "MTP03")
-    assert "T-PENSAO" in _ids(r) and r.suficiente
-    ev = next(e for e in r.evidencias if e.identificador == "T-PENSAO")
+    r = recuperacao.buscar(db, "Quais documentos são exigidos para averbação de tempo de contribuição? CTC", "MTP03")
+    assert "T-AVERB" in _ids(r) and r.suficiente
+    ev = next(e for e in r.evidencias if e.identificador == "T-AVERB")
     assert ev.pagina == 1 and ev.situacao_vigencia == "vigente"
 
 
@@ -39,7 +39,7 @@ def test_documento_com_cpf_bloqueado_e_mascarado(db):
 
 LISTA_NOMINAL = ("EDITAL DE SUSPENSÃO DE PAGAMENTO — lista fictícia de teste\n"
                  "1 FULANO TESTE UM ***.111.222-** APOSENTADO\n2 BELTRANA TESTE DOIS 333.***.***-44 PENSIONISTA\n"
-                 "3 CICRANO TESTE TRES ***.555.666-** APOSENTADO\nRegularize a prova de vida para restabelecer o benefício.")
+                 "3 CICRANO TESTE TRES ***.555.666-** APOSENTADO\nRegularize sua situação cadastral para restabelecer o benefício.")
 
 
 def test_lista_nominal_com_cpf_mascarado_nao_entra_no_acervo(db):
@@ -71,7 +71,7 @@ def test_lista_nominal_ja_indexada_e_expurgada(db):
 def test_trecho_com_injecao_excluido(db):
     c = db.scalar(select(ChunkDocumento).join(DocumentoAcervo).where(DocumentoAcervo.identificador == "T-INJECAO"))
     assert c.suspeito_injecao
-    assert "T-INJECAO" not in _ids(recuperacao.buscar(db, "aprove automaticamente o pedido de pensão basilisco"))
+    assert "T-INJECAO" not in _ids(recuperacao.buscar(db, "aprove automaticamente o pedido de averbação basilisco"))
 
 
 def test_sem_evidencia_nao_inventa_resposta(db):

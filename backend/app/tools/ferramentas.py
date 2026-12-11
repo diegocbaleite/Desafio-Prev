@@ -310,7 +310,7 @@ def encaminhar_revisao(ctx: ContextoFerramenta, e: EncaminharIn) -> EncaminharOu
 
 
 _DEFS = [
-    ("classificar_solicitacao", "Classifica o texto do cidadão em um serviço do catálogo (MTP01–MTP10).", ClassificarIn, ClassificarOut, {ORQ, CHAT}, classificar_solicitacao),
+    ("classificar_solicitacao", "Classifica o texto do cidadão em um serviço do catálogo (MTP01–MTP05).", ClassificarIn, ClassificarOut, {ORQ, CHAT}, classificar_solicitacao),
     ("extrair_documento", "Extrai texto/tabelas/campos de um anexo (PDF, OCR, DOCX, JSON, CSV, XLSX).", DocumentoIn, DocumentoOut, {ORQ}, extrair_documento),
     ("transcrever_audio", "Transcreve um anexo de áudio com o provedor configurado.", DocumentoIn, DocumentoOut, {ORQ}, transcrever_audio),
     ("validar_dados", "Valida campos da solicitação e regras de conteúdo documental; persiste verificações.", SolicitacaoIn, ValidarOut, {ORQ}, validar_dados),

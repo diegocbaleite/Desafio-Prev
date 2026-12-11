@@ -114,10 +114,10 @@ def _doc(tipo: str) -> tuple[str, bytes]:
     return f"{tipo}.txt", texto.encode("utf-8")
 
 
-ROTEIRO = [  # (serviço, completo?, decisão final)
-    ("MTP01", True, "aprovar"), ("MTP01", False, None), ("MTP03", True, "aprovar"), ("MTP03", False, None),
-    ("MTP04", True, "reprovar"), ("MTP05", True, "aprovar"), ("MTP06", True, None), ("MTP07", False, None),
-    ("MTP08", True, "solicitar_correcao"), ("MTP09", True, "aprovar"), ("MTP02", True, "aprovar"), ("MTP05", False, None),
+ROTEIRO = [  # (serviço, completo?, decisão final) — apenas serviços que geram protocolo (MTP01–MTP04)
+    ("MTP01", True, "aprovar"), ("MTP01", False, None), ("MTP02", True, "aprovar"), ("MTP02", True, None),
+    ("MTP03", True, "aprovar"), ("MTP03", False, None), ("MTP03", True, "reprovar"), ("MTP04", True, "aprovar"),
+    ("MTP04", True, "solicitar_correcao"), ("MTP01", True, None), ("MTP03", True, "aprovar"), ("MTP04", False, None),
 ]
 
 
@@ -136,7 +136,7 @@ def demo() -> dict:
         c = cidadaos[i % 2]
         ator = Ator.de(c.id, ["CIDADAO"], nome=c.nome)
         dados = {f["nome"]: _valor(f, i) for f in cfg["campos"]}
-        if cod == "MTP09":
+        if cod == "MTP04":  # Análise documental: confere contra a lista do serviço de referência
             dados["servico_referencia"] = "MTP03"
         docs = catalogo.documentos_exigidos(cod, dados)
         arquivos = [_doc(d["tipo"]) for d in docs if d.get("responsavel") != "orgao_origem"]

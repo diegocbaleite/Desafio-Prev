@@ -29,8 +29,8 @@ HUMANO_RE = re.compile(r"\b(atendente|humano|pessoa de verdade|falar com algu[e�
 SAUDACAO_RE = re.compile(r"^\s*(oi|ol[aá]|bom dia|boa tarde|boa noite|e a[ií])\W*$", re.IGNORECASE)
 DECISAO_RE = re.compile(r"(vou|serei|fui|est[aá])\s+(me\s+)?(aposentad|aprovad|deferid|indeferid)|tenho direito|meu pedido (foi|ser[aá]) (aprovado|deferido|negado)", re.IGNORECASE)
 
-SUGESTOES = ["Quais são os requisitos para minha aposentadoria?", "Quais documentos são necessários para pensão por morte?",
-             "Como solicitar a averbação do meu tempo de contribuição?", "Como solicitar uma certidão de tempo de contribuição?",
+SUGESTOES = ["Quais são os requisitos para minha aposentadoria?", "Quero simular minha aposentadoria",
+             "Como solicitar a averbação do meu tempo de contribuição?", "Quais documentos preciso enviar para análise?",
              "Qual é a situação do meu pedido?"]
 
 
@@ -63,8 +63,8 @@ def responder(db: Session, ator: Ator, texto: str, anteriores: list[str] | None 
                             "internas. Posso ajudar com dúvidas sobre os serviços do MTPrev ou com o andamento das suas solicitações.",
                             "tentativa_manipulacao", None, alerta_seguranca=True, sugestoes=SUGESTOES[:3])
     if SAUDACAO_RE.match(texto):
-        return RespostaChat("Olá! Sou o TchapIA, assistente virtual do MTPrev Digital (protótipo acadêmico). Posso orientar sobre "
-                            "aposentadoria, pensão, averbação, certidões, censo e acompanhar seus protocolos. Como posso ajudar?",
+        return RespostaChat("Olá! Sou o TchapIA, assistente virtual do MTPrev Inteligente (protótipo acadêmico). Posso orientar sobre "
+                            "aposentadoria, simulação previdenciária, averbação, análise documental e acompanhar seus protocolos. Como posso ajudar?",
                             "saudacao", None, sugestoes=SUGESTOES)
     ctx = ContextoFerramenta(db=db, ator=ator, papel="chat")
     if HUMANO_RE.search(texto):
@@ -84,23 +84,23 @@ def responder(db: Session, ator: Ator, texto: str, anteriores: list[str] | None 
         if visitante:
             return RespostaChat("Para consultar o andamento de protocolos e solicitações, entre com sua conta. Por segurança, "
                                 "só mostro protocolos do próprio usuário autenticado. Enquanto isso, posso tirar dúvidas "
-                                "gerais sobre os serviços do MTPrev.", "andamento", "MTP10",
+                                "gerais sobre os serviços do MTPrev.", "andamento", "MTP05",
                                 acoes=[{"rotulo": "Entrar", "link": "/entrar"}, {"rotulo": "Criar conta", "link": "/cadastro"}])
         if not m:
             return RespostaChat("Para consultar o andamento, informe o número do protocolo no formato MTP-AAAA-NNNNNN. "
-                                "Você também pode ver todos os seus protocolos em 'Minhas solicitações'.", "andamento", "MTP10",
+                                "Você também pode ver todos os seus protocolos em 'Minhas solicitações'.", "andamento", "MTP05",
                                 acoes=[{"rotulo": "Minhas solicitações", "link": "/minhas-solicitacoes"}])
         try:
             p = REGISTRO.executar(ctx, "consultar_protocolo", {"protocolo": m.group().upper()})
         except Exception:
             return RespostaChat("Não encontrei esse protocolo entre as suas solicitações. Por segurança, só consulto protocolos "
-                                "do próprio usuário autenticado.", "andamento", "MTP10")
+                                "do próprio usuário autenticado.", "andamento", "MTP05")
         etapas = "\n".join(f"• {e['data'][:10]} — {e['descricao']}" for e in p.ultimas_etapas[:3])
         pend = ("\nPendências abertas:\n" + "\n".join(f"• {x}" for x in p.pendencias_abertas)) if p.pendencias_abertas else ""
         resp = ("A resposta aprovada já está disponível na página do protocolo." if p.resposta_disponivel
                 else "Ainda não há resposta aprovada; decisões só são comunicadas após revisão humana.")
         return RespostaChat(f"Protocolo {p.protocolo} ({p.servico}) — situação: {p.situacao_rotulo}.\nÚltimas etapas:\n{etapas}{pend}\n{resp}",
-                            "andamento", "MTP10", acoes=[{"rotulo": "Ver protocolo", "link": "/minhas-solicitacoes"}])
+                            "andamento", "MTP05", acoes=[{"rotulo": "Ver protocolo", "link": "/minhas-solicitacoes"}])
 
     # Memória controlada: perguntas curtas de continuação herdam o tema da mensagem anterior do próprio usuário.
     consulta = texto
@@ -115,7 +115,7 @@ def responder(db: Session, ator: Ator, texto: str, anteriores: list[str] | None 
     busca = buscar(db, consulta, servico=servico)
     ctx.fontes += [{"identificador": e.identificador} for e in busca.evidencias]
     contexto = None
-    if servico and servico not in ("MTP10",):
+    if servico and servico not in ("MTP05",):
         regras = REGISTRO.executar(ctx, "consultar_regras", {"servico": servico})
         if regras.documentos_exigidos:
             contexto = "Documentos exigidos no catálogo: " + "; ".join(d["rotulo"] for d in regras.documentos_exigidos)

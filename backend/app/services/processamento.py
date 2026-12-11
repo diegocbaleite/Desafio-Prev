@@ -221,13 +221,9 @@ def _consulta_rag(sol: Solicitacao, cfg: dict) -> str:
     base = {
         "MTP01": "como solicitar aposentadoria voluntária documentos obrigatórios órgão de origem",
         "MTP02": "regras de aposentadoria voluntária idade tempo de contribuição transição",
-        "MTP03": "documentação necessária pensão por morte requerimento",
-        "MTP04": "averbação de tempo de contribuição documentação certidão destinação",
-        "MTP05": "certidão de tempo de contribuição documentação necessária período finalidade",
-        "MTP06": "recadastramento aposentados pensionistas documentos comprovante",
-        "MTP07": "censo previdenciário documentos necessários atualização cadastral",
-        "MTP08": "revisão de benefício aposentadoria pensão requerimento",
-        "MTP09": "documentos necessários requerimento",
+        "MTP03": "averbação de tempo de contribuição documentação certidão destinação remunerações",
+        "MTP04": "documentos necessários conferência checklist instrução do pedido",
+        "MTP05": "andamento situação do pedido protocolo acompanhamento",
     }.get(sol.categoria, cfg.get("nome", ""))
     return f"{base}. {sol.descricao[:300]}"
 

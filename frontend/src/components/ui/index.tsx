@@ -9,15 +9,15 @@ import { cn } from "@/lib/utils";
 
 // ------------------------------------------------------------------ Button
 const botao = cva(
-  "inline-flex items-center justify-center gap-2 rounded text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold shadow-sm transition-all duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
   {
     variants: {
       variante: {
-        primario: "bg-mt-azul-acao text-white hover:bg-mt-azul",
-        destaque: "bg-mt-verde-escuro text-white hover:bg-mt-verde-6",
-        contorno: "border border-mt-azul text-mt-azul bg-white hover:bg-mt-fundo",
-        fantasma: "text-mt-azul hover:bg-mt-fundo",
-        perigo: "bg-red-700 text-white hover:bg-red-800",
+        primario: "bg-gradient-to-b from-mt-azul-acao to-mt-azul text-white shadow-mt-azul/30 hover:shadow-md hover:shadow-mt-azul/40 hover:brightness-110",
+        destaque: "bg-gradient-to-b from-mt-verde-4 to-mt-verde-escuro text-white shadow-mt-verde-escuro/30 hover:shadow-md hover:shadow-mt-verde/40 hover:brightness-110",
+        contorno: "border border-mt-azul/60 text-mt-azul bg-white hover:border-mt-azul hover:bg-mt-fundo hover:shadow-md",
+        fantasma: "text-mt-azul shadow-none hover:bg-mt-fundo",
+        perigo: "bg-gradient-to-b from-red-600 to-red-800 text-white shadow-red-700/30 hover:shadow-md hover:shadow-red-700/40 hover:brightness-110",
       },
       tamanho: { p: "h-8 px-3", m: "h-10 px-4", g: "h-12 px-6 text-base", icone: "h-9 w-9" },
     },
@@ -51,7 +51,7 @@ Button.displayName = "Button";
 
 // ------------------------------------------------------------------ Card
 export function Card({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-xl border border-mt-borda bg-white shadow-sm", className)} {...p} />;
+  return <div className={cn("rounded-2xl border border-mt-borda bg-white shadow-sm ring-1 ring-black/5 transition-shadow", className)} {...p} />;
 }
 export function CardHeader({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("flex flex-col gap-1 p-5 pb-3", className)} {...p} />;
@@ -68,7 +68,7 @@ export function CardContent({ className, ...p }: HTMLAttributes<HTMLDivElement>)
 
 // ------------------------------------------------------------------ Formulário
 const campoBase =
-  "w-full rounded-md border border-mt-borda bg-white px-3 py-2 text-sm text-mt-texto placeholder:text-mt-suave/70 focus:border-mt-azul disabled:bg-mt-fundo aria-[invalid=true]:border-red-600";
+  "w-full rounded-lg border border-mt-borda bg-white px-3 py-2 text-sm text-mt-texto placeholder:text-mt-suave/70 transition-shadow focus:border-mt-verde focus:outline-none focus:ring-2 focus:ring-mt-verde/25 disabled:bg-mt-fundo aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:ring-red-600/25";
 
 export const Input = forwardRef<HTMLInputElement, ComponentPropsWithoutRef<"input">>(({ className, ...p }, ref) => (
   <input ref={ref} className={cn(campoBase, "h-10", className)} {...p} />

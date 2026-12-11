@@ -95,7 +95,7 @@ def _dados_json(dados: str | None) -> dict:
 
 
 @router.post("", response_model=CriacaoOut, status_code=201, summary="Registra solicitação com anexos (multipart)")
-async def criar(servico: str = Form(..., pattern=r"^MTP(0[1-9]|10)$"), descricao: str = Form(..., max_length=5000),
+async def criar(servico: str = Form(..., pattern=r"^MTP0[1-5]$"), descricao: str = Form(..., max_length=5000),
                 dados: str | None = Form(default=None), arquivos: list[UploadFile] | None = File(default=None),
                 idempotency_key: str | None = Header(default=None, max_length=80),
                 ator: Ator = Depends(ator_atual), db: Session = Depends(get_db)):
