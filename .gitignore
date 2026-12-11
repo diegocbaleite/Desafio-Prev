@@ -30,6 +30,9 @@ htmlcov/
 .ruff_cache/
 frontend/node_modules/
 frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.playwright/
 *.tsbuildinfo
 backend/requisitos.txt
 tmp/

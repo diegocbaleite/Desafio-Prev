@@ -1,16 +1,17 @@
 # 6. Matriz de testes e evidências
 
-## Base de validação da entrega anterior
+## Base de validação
 
 | Suíte | Resultado | Evidência |
 | --- | --- | --- |
-| Backend (pytest, PostgreSQL + pgvector reais) | **178 testes aprovados, 89% de cobertura**, incluindo MTPREV.AI, dois perfis, revisão e recuperação da consulta BCB | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt) |
-| Frontend (vitest) | **19 testes aprovados**, incluindo aprovação/edição, transmissão SSE e fuso de Cuiabá | [`evidencias/testes-mtprev-ai-frontend.txt`](evidencias/testes-mtprev-ai-frontend.txt) |
+| Backend (pytest, PostgreSQL + pgvector reais) | **307 testes aprovados, 92% de cobertura**, incluindo MTPREV.AI, dois perfis, revisão, recuperação da consulta BCB, validação dos workflows n8n, integrações n8n/LLM/embeddings e o pipeline do robô de bancos | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt) |
+| Frontend (vitest) | **31 testes aprovados**, incluindo aprovação/edição, transmissão SSE e fuso de Cuiabá | [`evidencias/testes-mtprev-ai-frontend.txt`](evidencias/testes-mtprev-ai-frontend.txt) |
+| E2E do portal público (Playwright, Chromium headless) | **6 testes aprovados**: identidade institucional, aviso de protótipo não oficial, página de privacidade (LGPD), acessibilidade por teclado no login, estado gracioso com **API indisponível** e rota 404 tratada. Roda só o Vite, sem backend | [`evidencias/e2e-playwright.txt`](evidencias/e2e-playwright.txt) |
 | Execuções HTTP reais do MTPREV.AI/n8n | Pedidos completos/incompletos, retomada de áudio e operações administrativas; aprovação permanece humana | [`evidencias/`](evidencias/), [roteiro da banca](12-roteiro-banca-ai.md) |
 | Exemplos históricos do núcleo | 21 arquivos de uma versão anterior, com perfis legados identificados no índice | [`exemplos/README.md`](exemplos/README.md) |
 
 Os testes do backend usam um banco **real** e exclusivo (`mtprev_teste`), recriado a cada execução, com dados fictícios.
-Na suíte automatizada, LLM e embeddings usam `nenhum`/`hash`; transcrição e falhas de rede podem ser controladas por fixtures. Isso não representa chamadas reais ao provedor ou ao n8n. As evidências HTTP no Docker são coletadas separadamente e identificam IDs reais de workflow. A contagem acima é a base já executada; novas alterações exigem nova validação antes de atualizar os totais.
+Na suíte automatizada, LLM e embeddings usam `nenhum`/`hash`; transcrição e falhas de rede podem ser controladas por fixtures. Isso não representa chamadas reais ao provedor ou ao n8n. As evidências HTTP no Docker são coletadas separadamente e identificam IDs reais de workflow. A contagem acima corresponde à execução registrada em [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt); novas alterações exigem nova validação antes de atualizar os totais.
 
 **Como reproduzir:**
 

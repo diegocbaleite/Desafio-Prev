@@ -52,7 +52,7 @@ commits anteriores; uma reescrita (`git filter-repo`) exigiria autorização e c
 
 ## 3. Controles de segurança exercitados pela suíte
 
-Os testes abaixo passam na suíte real (214 testes backend, PostgreSQL+pgvector reais):
+Os testes abaixo passam na suíte real (307 testes backend, PostgreSQL+pgvector reais):
 
 | Controle | Onde | Teste |
 | --- | --- | --- |
@@ -62,10 +62,13 @@ Os testes abaixo passam na suíte real (214 testes backend, PostgreSQL+pgvector 
 | Anti prompt injection (acervo e chat) | `rag/indexador.py`, `agents/previa_chat.py` | `test_seguranca`, `test_guardrails_llm` |
 | Mascaramento de PII em logs e para provedores externos | `security/pii.py` | `test_seguranca` |
 | Aprovação humana obrigatória antes da entrega | `services/revisao_individual.py`, `relatorios.py` | `test_dominio`, `test_api` |
+| Rate limiting (fallback em memória quando o Redis falha) e proteção do webhook de callback n8n (segredo obrigatório) | `security/ratelimit.py`, `integracoes/n8n.py`, `api/v1/outros.py` | `test_integracoes_n8n_llm`, `test_resiliencia` |
+
+A cobertura dos módulos exercitados ficou em `security/ratelimit.py` 96% e `integracoes/n8n.py` 100% na execução registrada em
+[`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt).
 
 ## 4. Itens em aberto (próximas etapas da auditoria)
 
-- Testes dirigidos de rate limiting e proteção dos webhooks n8n (cobertura atual 72% e 71%).
 - Avaliação quantitativa do RAG: etapa inicial concluída (52 casos, Recall@10=0,84 textual, vigência 100%) em
   [`avaliacao_rag/README.md`](avaliacao_rag/README.md); expandir para ≥100 e rodar com embeddings de produção.
 - Teste de prompt injection indireta ponta a ponta (documento malicioso → recuperação → geração).
