@@ -24,7 +24,7 @@ flowchart LR
         AU[("auditoria<br/>somente inserção")]
     end
     ST[["storage/<br/>originais"]]
-    LLM{{"LLM opcional<br/>OpenAI · Ollama"}}
+    IA{{"API da OpenAI<br/>texto · embeddings · áudio · OCR"}}
 
     FE -->|HTTPS + Bearer| API
     SOL -->|enfileira| ORQ
@@ -32,7 +32,7 @@ flowchart LR
     TOOLS --> OP & AC & AU
     CHAT --> TOOLS
     SOL --> ST
-    TOOLS -.->|só nas ferramentas de geração| LLM
+    TOOLS -.->|requisições de IA| IA
     REV --> OP
     DASH --> OP
 ```
@@ -41,18 +41,20 @@ flowchart LR
 
 | Camada | Pasta | Responsabilidade |
 | --- | --- | --- |
-| Frontend | [`frontend/src/`](../frontend/src/) | Portal público, área do Cidadão e painel completo do Gestor (solicitações, aprovações, dashboard, relatórios, atuarial, robô de bancos e administração) |
-| API | [`backend/app/api/v1/`](../backend/app/api/v1/) | Rotas REST. A documentação OpenAPI fica em `/docs` |
-| Domínio | [`backend/app/domain/`](../backend/app/domain/) | Máquina de estados e contrato do dicionário de resposta |
-| Regras | [`backend/app/rules/`](../backend/app/rules/) | Catálogo de serviços e motor de simulação |
-| Processadores | [`backend/app/processors/`](../backend/app/processors/) | Validação de arquivos, extração (PDF, OCR, DOCX, JSON, CSV, XLSX) e normalização |
-| RAG | [`backend/app/rag/`](../backend/app/rag/) | Segmentação, indexação idempotente, recuperação híbrida e geração fundamentada |
-| IA | [`backend/app/ai/`](../backend/app/ai/) | Adaptadores de LLM, embeddings e transcrição, todos com modo local sem custo |
-| Agentes | [`backend/app/agents/`](../backend/app/agents/) | Orquestrador (RF11) e chat TchapIA (RF06) |
-| Ferramentas | [`backend/app/tools/`](../backend/app/tools/) | 14 ferramentas com contrato Pydantic, papéis autorizados e auditoria |
-| Serviços | [`backend/app/services/`](../backend/app/services/) | Solicitações, processamento, revisão, dashboard, relatórios, auditoria e robô de bancos |
-| Segurança | [`backend/app/security/`](../backend/app/security/) | Senhas Argon2id, tokens, RBAC, PII, prompt injection e limite de tentativas |
-| Workers | [`backend/app/workers/`](../backend/app/workers/) | Tarefas Celery: processamento, retomada (a cada 60 s), retenção (a cada hora) e robô de bancos (diário, 06:30) |
+| Frontend | [`frontend/src/`](../../frontend/src/) | Portal público, área do Cidadão e painel completo do Gestor (solicitações, aprovações, dashboard, relatórios, atuarial, robô de bancos e administração) |
+| API | [`app/api/v1/`](../app/api/v1/) | Rotas REST organizadas por funcionalidade e registradas em `rotas.py` |
+| Schemas | [`app/schemas/`](../app/schemas/) | Contratos Pydantic por funcionalidade e tipos compartilhados em `comum.py` |
+| Domínio | [`backend/app/domain/`](../app/domain/) | Máquina de estados e contrato do dicionário de resposta |
+| Regras | [`backend/app/rules/`](../app/rules/) | Catálogo de serviços e motor de simulação |
+| Processadores | [`backend/app/processors/`](../app/processors/) | Validação de arquivos, extração (PDF, OCR, DOCX, JSON, CSV, XLSX) e normalização |
+| RAG | [`backend/app/rag/`](../app/rag/) | Segmentação, indexação idempotente, recuperação híbrida e geração fundamentada |
+| IA | [`app/ai/`](../app/ai/) | Integração com a API da OpenAI para geração de texto, embeddings, transcrição e OCR |
+| Agentes | [`app/agents/`](../app/agents/) | Planejamento e orquestração (RF11) |
+| Chat | [`app/chat/`](../app/chat/) | Conversas do TchapIA e memória do perfil previdenciário (RF06) |
+| Ferramentas | [`backend/app/tools/`](../app/tools/) | 14 ferramentas com contrato Pydantic, papéis autorizados e auditoria |
+| Serviços | [`backend/app/services/`](../app/services/) | Solicitações, processamento, revisão, dashboard, relatórios, auditoria e robô de bancos |
+| Segurança | [`backend/app/security/`](../app/security/) | Senhas Argon2id, tokens, RBAC, PII, prompt injection e limite de tentativas |
+| Workers | [`backend/app/workers/`](../app/workers/) | Tarefas Celery: processamento, retomada (a cada 60 s), retenção (a cada hora) e robô de bancos (diário, 06:30) |
 
 ## Persistência (RF04)
 
@@ -84,7 +86,7 @@ O banco é dividido em três *schemas*, para separar os registros operacionais d
 | `auditoria` | `auditoria`, `execucoes_agente`, `execucoes_ferramentas` | *Trigger* bloqueia `UPDATE`, `DELETE` e `TRUNCATE`. Cada evento guarda o hash do anterior (cadeia verificável em `/auditoria/integridade`) |
 
 Os arquivos originais ficam em `storage/`, identificados pelo SHA-256. O banco guarda apenas a referência.
-As migrações (Alembic) ficam em [`backend/alembic/versions/`](../backend/alembic/versions/). Volumes Docker
+As migrações (Alembic) ficam em [`backend/alembic/versions/`](../alembic/versions/). Volumes Docker
 nomeados garantem a recuperação depois de um reinício.
 
 ## Fluxo de uma solicitação
@@ -137,7 +139,7 @@ stateDiagram-v2
     RESPONDIDA --> EM_CORRECAO
 ```
 
-As transições ficam em [`domain/estados.py`](../backend/app/domain/estados.py). Qualquer outra é recusada por
+As transições ficam em [`domain/estados.py`](../app/domain/estados.py). Qualquer outra é recusada por
 código (`TransicaoInvalida`), e cada transição grava um evento no histórico e na auditoria.
 
 ## Segurança (requisitos não funcionais)
@@ -145,7 +147,7 @@ código (`TransicaoInvalida`), e cada transição grava um evento no histórico 
 | Requisito | Implementação |
 | --- | --- |
 | Autenticação | JWT de acesso (15 min) em memória e *refresh* (7 dias) em cookie `HttpOnly`, com rotação e detecção de reuso. O *refresh* é guardado só como hash |
-| Autorização por perfil | Matriz RBAC única ([`security/rbac.py`](../backend/app/security/rbac.py)): somente Cidadão e Gestor (painel), com um perfil por usuário. O gestor reúne todas as permissões; o cidadão acessa seus próprios pedidos e conversas |
+| Autorização por perfil | Matriz RBAC única ([`security/rbac.py`](../app/security/rbac.py)): somente Cidadão e Gestor (painel), com um perfil por usuário. O gestor reúne todas as permissões; o cidadão acessa seus próprios pedidos e conversas |
 | Isolamento de sessões e usuários | O cidadão só vê as próprias solicitações e conversas. O chat público (sem login) não grava mensagens nem acessa protocolos |
 | Validação de entradas | Pydantic com `extra="forbid"`, tipo real do arquivo pelo conteúdo, PDF protegido rejeitado, nome de arquivo sanitizado e limite de 15 MB |
 | Credenciais | Configuração em `.env` (fora do git). O [`.env.example`](../.env.example) tem só valores de exemplo |
@@ -157,4 +159,4 @@ código (`TransicaoInvalida`), e cada transição grava um evento no histórico 
 ## Implantação
 
 - **Docker Compose** ([`docker-compose.yml`](../docker-compose.yml)): `db` (pgvector), `redis`, `api`, `worker`, `beat` e `frontend` (nginx). Na primeira subida, a API aplica as migrações e o *seed*.
-- **Desenvolvimento:** [`docker-compose.dev.yml`](../docker-compose.dev.yml) expõe só o banco e o Redis em `127.0.0.1`. O passo a passo está no [README](../README.md#como-executar-a-plataforma-mtprev-digital).
+- **Desenvolvimento:** [`docker-compose.dev.yml`](../docker-compose.dev.yml) expõe só o banco e o Redis em `127.0.0.1`. O passo a passo está no [README](../../README.md#como-executar-a-plataforma-mtprev-digital).

@@ -12,8 +12,9 @@ A data-base vem do catálogo publicado, não de tentativa de um trimestre em cur
 
 Testes independentes: `test_ifdata_portal.py` e `test_robo_bancos.py`. São verificados mapeamento de IDs, unidades, escopo da líder, datas publicadas, recuperação de HTTP 500 e recusa de arquivos/valores inválidos. O teste HTTP real é reproduzível:
 
-```powershell
-.\.venv\Scripts\python.exe scripts/verificar_robo_bcb.py
+```bash
+cd backend
+.venv/bin/python scripts/verificar_robo_bcb.py
 ```
 
 O resultado vai para [`evidencias/bcb-consulta-real.json`](evidencias/bcb-consulta-real.json), com início/fim, erro, data-base, quantidade, origem/canal e horário do ranking recém-gerado. Um snapshot anterior não é apresentado como nova consulta bem-sucedida. A Selic/IPCA são contexto opcional; uma falha no SGS não substitui os indicadores por números inventados.

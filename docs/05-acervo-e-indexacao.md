@@ -11,7 +11,7 @@ Todo o acervo vem do portal oficial **<https://www.mtprev.mt.gov.br>**, coletado
 | 2. Extração de texto | [`scripts/extrair_texto.py`](../scripts/extrair_texto.py) | 3.472 textos (`dados/texto/`); 334 sem texto (escaneados, precisam de OCR); 55 com erro (PDFs com senha) |
 | 3. Classificação | [`scripts/classificar_documentos.py`](../scripts/classificar_documentos.py) | Grupos, subgrupos, tipo documental, ano e duplicatas por MD5 → [`dados/classificacao_documentos.xlsx`](../dados/classificacao_documentos.xlsx) |
 | 4. Separação por serviço | [`scripts/servicos_mtp.py`](../scripts/servicos_mtp.py) (critérios, usados pela classificação) | 344 documentos ligados aos serviços MTP01–MTP10 em `documentos_mtp/` (relevância alta 97, média 142, baixa 105), com [`manifesto.csv`](../documentos_mtp/manifesto.csv) |
-| 5. Importação curada para o RAG | [`backend/scripts/importar_acervo.py`](../backend/scripts/importar_acervo.py) | **140 documentos** registrados, **135 autorizados** e **1.361 trechos** indexados ([inventário](inventario_acervo.csv)) |
+| 5. Importação curada para o RAG | [`backend/scripts/importar_acervo.py`](../scripts/importar_acervo.py) | **140 documentos** registrados, **135 autorizados** e **1.361 trechos** indexados ([inventário](inventario_acervo.csv)) |
 
 ## Acervo curado (o que o RAG usa)
 
@@ -84,19 +84,19 @@ inválida, o sistema volta ao modo extrativo ou encaminha ao revisor.
 
 ## Como indexar
 
-Com o banco ligado (ver o [README](../README.md#como-executar-a-plataforma-mtprev-digital)):
+Com o banco ligado (ver o [README](../../README.md#como-executar-a-plataforma-mtprev-digital)):
 
 ```bash
 cd backend
 
 # Acervo curado (recomendado). Idempotente: pode rodar de novo sem duplicar.
-../.venv/Scripts/python -m scripts.importar_acervo --perfil curado
+.venv/bin/python -m scripts.importar_acervo --perfil curado
 
 # Todo o material extraído (inclui temas fora do escopo do atendimento)
-../.venv/Scripts/python -m scripts.importar_acervo --perfil completo
+.venv/bin/python -m scripts.importar_acervo --perfil completo
 
 # Ou junto com o seed inicial
-../.venv/Scripts/python -m scripts.seed --acervo       # no Docker: SEED_ACERVO=true
+.venv/bin/python -m scripts.seed --acervo       # no Docker: SEED_ACERVO=true
 ```
 
 **Manutenção pelo painel do Gestor** (perfil Gestor, rotas `/api/v1/acervo`):

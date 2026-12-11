@@ -1,35 +1,37 @@
-# Downloads incompletos do crawler
-*.part
-dados/crawl.log
-dados/extracao.log
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# Segredos (chaves de API do agente)
+# Configuração local e segredos
 .env
 .env.*
 !.env.example
 
-# Editor/SO
-.vscode/
-.idea/
-Thumbs.db
-.DS_Store
-*.tmp
+# Python e ambientes virtuais
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+/build/
+/dist/
+/requisitos.txt
 
-# Artefatos locais do MTPrev Digital
-backend/storage/
+# Testes e ferramentas de análise
 .coverage
+.coverage.*
 htmlcov/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-frontend/node_modules/
-frontend/dist/
-*.tsbuildinfo
-backend/requisitos.txt
-tmp/
+
+# Armazenamento e coleta local
+/storage/
+/documentos_originais/
+/dados/crawl.log
+/dados/extracao.log
+*.part
+*.tmp
+/tmp/
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

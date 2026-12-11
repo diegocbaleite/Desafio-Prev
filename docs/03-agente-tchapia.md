@@ -6,9 +6,9 @@ A plataforma reaproveita o registro técnico de ferramentas e acrescenta um regi
 
 | Agente | Arquivo | Papel no registro | Gatilho |
 | --- | --- | --- | --- |
-| **MTPREV.AI** | [`agents/orquestrador.py`](../backend/app/agents/orquestrador.py) | `orquestrador` | Nova solicitação, complementação, reprocessamento ou retomada |
-| **TchapIA (chat)** | [`agents/previa_chat.py`](../backend/app/agents/previa_chat.py) | `chat` | Mensagem do cidadão (texto ou áudio), com ou sem login |
-| Fluxo gerencial | [`services/relatorios.py`](../backend/app/services/relatorios.py) | `gerencial` | Pedido de relatório feito pelo gestor (sob demanda) |
+| **MTPREV.AI** | [`agents/orquestrador.py`](../app/agents/orquestrador.py) | `orquestrador` | Nova solicitação, complementação, reprocessamento ou retomada |
+| **TchapIA (chat)** | [`chat/conversas.py`](../app/chat/conversas.py) | `chat` | Mensagem do cidadão (texto ou áudio), com ou sem login |
+| Fluxo gerencial | [`services/relatorios.py`](../app/services/relatorios.py) | `gerencial` | Pedido de relatório feito pelo gestor (sob demanda) |
 
 A especificação atual também é servida pela API em `GET /api/v1/agente/especificacao`. O arquivo
 [`exemplos/20-agente-especificacao-peas.json`](exemplos/20-agente-especificacao-peas.json) registra uma versão histórica; a evolução e as evidências atuais estão em [docs/11](11-mtprev-ai-command-center.md) e [docs/12](12-roteiro-banca-ai.md).
@@ -42,7 +42,7 @@ classificar_solicitacao
 ## Ferramentas (contratos)
 
 Cada ferramenta tem modelo Pydantic de **entrada** e de **saída**, papéis autorizados, timeout, novas tentativas e
-registro auditável. As ferramentas especializadas estão em [`tools/especializadas.py`](../backend/app/tools/especializadas.py) e seus contratos em [`docs/esquemas/`](esquemas/mtp01.schema.json). As ferramentas técnicas preservadas estão em [`tools/ferramentas.py`](../backend/app/tools/ferramentas.py).
+registro auditável. As ferramentas especializadas estão em [`tools/especializadas.py`](../app/tools/especializadas.py) e seus contratos em [`docs/esquemas/`](esquemas/mtp01.schema.json). As ferramentas técnicas preservadas estão em [`tools/ferramentas.py`](../app/tools/ferramentas.py).
 
 | # | Ferramenta | O que faz | Papéis |
 | --- | --- | --- | --- |
@@ -62,8 +62,8 @@ registro auditável. As ferramentas especializadas estão em [`tools/especializa
 | 14 | `encaminhar_revisao` | Envia para revisão humana ou complementação. **Não aprova** | orquestrador |
 
 **Testes independentes das ferramentas:** `test_ferramentas_registradas_e_contratos`, `test_registro_proibe_ferramenta_de_aprovacao`,
-`test_papeis_limite_e_retentativas` e `test_execucoes_de_ferramentas_auditadas` ([`tests/test_resiliencia.py`](../backend/tests/test_resiliencia.py)).
-As cinco ferramentas especializadas também têm testes parametrizados e de integração em [`tests/test_inteligencia.py`](../backend/tests/test_inteligencia.py).
+`test_papeis_limite_e_retentativas` e `test_execucoes_de_ferramentas_auditadas` ([`tests/test_resiliencia.py`](../tests/test_resiliencia.py)).
+As cinco ferramentas especializadas também têm testes parametrizados e de integração em [`tests/test_inteligencia.py`](../tests/test_inteligencia.py).
 
 ## Limites de autonomia
 
@@ -121,7 +121,7 @@ Registros históricos: [`exemplos/19-agente-execucao-detalhada.json`](exemplos/1
 
 Para aposentadoria e simulação (MTP01/MTP02), o TchapIA mantém uma **memória de perfil** isolada por
 usuário e sessão (`operacional.memoria_agente`, campo `contexto.perfil`), montada em
-[`agents/perfil.py`](../backend/app/agents/perfil.py):
+[`chat/perfil.py`](../app/chat/perfil.py):
 
 - **Extração determinística** dos fatos que o próprio cidadão informa — idade, tempo de contribuição,
   tempo de serviço público, categoria funcional, sexo e ano de ingresso. Nunca infere nem presume dados
@@ -135,5 +135,5 @@ usuário e sessão (`operacional.memoria_agente`, campo `contexto.perfil`), mont
   fontes citadas; a condução apenas acolhe e pergunta dados.
 
 Evidência ponta a ponta no [Cenário A](12-roteiro-banca-ai.md) e em
-[`tests/test_conducao_chat.py`](../backend/tests/test_conducao_chat.py) (extração, acúmulo sem repetir
+[`tests/test_conducao_chat.py`](../tests/test_conducao_chat.py) (extração, acúmulo sem repetir
 perguntas, isolamento por conversa e não‑contaminação da memória por injeção).

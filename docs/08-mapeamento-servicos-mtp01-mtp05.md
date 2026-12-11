@@ -6,7 +6,7 @@ Inteligente**, especializado em aposentadoria, com **exatamente cinco serviços 
 
 A fonte de verdade do catálogo é [`data/catalogo/servicos.json`](../data/catalogo/servicos.json), onde
 cada serviço carrega o campo `codigo_original`. A alteração dos códigos já existentes em banco é feita pela
-migration [`0003_catalogo_5_servicos.py`](../backend/alembic/versions/0003_catalogo_5_servicos.py).
+migration [`0003_catalogo_5_servicos.py`](../alembic/versions/0003_catalogo_5_servicos.py).
 
 ## Serviços mantidos (de↔para)
 

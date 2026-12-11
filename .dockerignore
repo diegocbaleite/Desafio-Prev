@@ -1,11 +1,15 @@
-# Contexto da imagem do backend = raiz do repositório. Lista de permissão: somente o necessário entra na imagem.
+# A lista de permissão limita o contexto do backend aos arquivos usados no build.
 # (documentos_originais/ e documentos_mtp/ somam ~3,6 GB e parte dos arquivos contém dados pessoais reais — nunca deve entrar.)
 **
-!backend/pyproject.toml
-!backend/alembic.ini
-!backend/alembic/
-!backend/app/
-!backend/scripts/
+!pyproject.toml
+!alembic.ini
+!alembic/
+!app/
+!scripts/
+scripts/*
+!scripts/__init__.py
+!scripts/importar_acervo.py
+!scripts/seed.py
 !data/catalogo/
 **/__pycache__
 **/*.pyc

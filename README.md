@@ -1,16 +1,80 @@
-# MTPrev Inteligente — Plataforma Inteligente de Atendimento Previdenciário
+# MTPrev Digital — Backend
 
-> **Protótipo acadêmico (FIC_DEV).** Projeto não oficial, sem vínculo com a Mato Grosso
-> Previdência. Usa apenas informações **públicas** do portal da autarquia e dados
-> fictícios de demonstração.
+> **Protótipo acadêmico (FIC_DEV).** Projeto independente da Mato Grosso Previdência,
+> com informações públicas da autarquia e dados fictícios de demonstração.
 
-Plataforma de atendimento previdenciário com assistente de IA (**TchapIA**) construída a
-partir das informações públicas do portal da **Mato Grosso Previdência (MTPREV)** —
-<https://www.mtprev.mt.gov.br>. O assistente responde dúvidas sobre aposentadoria, pensão,
-transparência, investimentos e serviços do órgão com base em um acervo curado, e o portal
-permite abrir e acompanhar solicitações dos cinco serviços de demonstração (**MTP01–MTP05**).
+A API FastAPI do MTPrev Digital atende o portal web, processa solicitações dos serviços de
+demonstração **MTP01–MTP05** e registra as decisões dos gestores. O assistente **TchapIA**
+responde dúvidas com base em um acervo de informações públicas da Mato Grosso Previdência.
+[Portal oficial do MTPrev](https://www.mtprev.mt.gov.br)
 
-## Como usar o sistema
+## Como executar o backend
+
+Execute os comandos abaixo a partir da raiz deste repositório.
+
+### Docker Compose
+
+Copie o arquivo de exemplo e preencha `POSTGRES_PASSWORD`, `JWT_SEGREDO` e `OPENAI_API_KEY` no `.env` antes de iniciar os serviços.
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+| Serviço | Endereço local |
+| --- | --- |
+| API FastAPI | <http://localhost:8000> |
+| Swagger UI | <http://localhost:8000/docs> |
+| Verificação de prontidão | <http://localhost:8000/api/v1/health/ready> |
+| n8n | <http://localhost:5678> |
+
+O Compose inicia PostgreSQL com pgvector, Redis, API, Celery worker, Celery beat e n8n.
+Na subida, a API aplica as migrações e executa o seed. O `.env.example` habilita a
+carga do acervo e dos pedidos fictícios. Use `docker compose logs -f api` para acompanhar
+a inicialização e `docker compose down` para parar os serviços.
+
+### Desenvolvimento local
+
+Com Python **3.12** e Docker Compose, prepare o `.env` como no passo anterior e suba
+somente o banco e o Redis. As portas são publicadas em `127.0.0.1`.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait db redis
+
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -c "import tomllib; p = tomllib.load(open('pyproject.toml', 'rb'))['project']; print('\n'.join(p['dependencies'] + p['optional-dependencies']['dev']))" > requisitos.txt
+python -m pip install -r requisitos.txt
+```
+
+Substitua `SENHA_DO_POSTGRES` pelo valor de `POSTGRES_PASSWORD` no `.env`. Se a senha
+tiver caracteres reservados em URLs, use o valor codificado na URL. Se você alterou
+`POSTGRES_USER` ou `POSTGRES_DB`, ajuste também a URL.
+
+```bash
+export DATABASE_URL='postgresql+psycopg://mtprev:SENHA_DO_POSTGRES@127.0.0.1:15432/mtprev'
+export REDIS_URL='redis://127.0.0.1:16379/0'
+export CELERY_EAGER=true
+python -m alembic upgrade head
+python -m scripts.seed --acervo --demo
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Para personalizar a senha do seed local, exporte `SEED_SENHA_DEMO` antes de executá-lo.
+
+### Conectar o portal web
+
+O portal é mantido no projeto separado `Desafio-Prev-Front`. Execute os comandos
+do portal na pasta dele. Em Docker, `docker compose up --build -d` publica o portal em
+<http://localhost:8080>. Para desenvolvimento com Node.js 24, execute `npm ci` e
+`npm run dev` e abra <http://localhost:5173>.
+
+O portal encaminha `/api` para o backend na porta 8000. No `.env` do portal, use
+`API_UPSTREAM` (Docker) ou `VITE_PROXY_API` (Vite) para apontar para outra API.
+Informe a origem, por exemplo `https://api.exemplo.edu.br`, sem o sufixo `/api/v1`.
+
+## Como usar o portal
 
 Com o sistema iniciado, abra **[http://localhost:8080](http://localhost:8080)**. Em desenvolvimento com Vite,
 use **[http://localhost:5173](http://localhost:5173)**. O portal usa apenas dois perfis:
@@ -99,12 +163,8 @@ O cadastro público sempre cria Cidadão; somente o gestor altera perfis pelo pa
 | **Serviços e parâmetros** | Configurar a disponibilidade dos serviços e os parâmetros do protótipo |
 | **Gestão atuarial / Banco Central** | Painéis complementares de demonstração |
 
-A tela pública do simulador e seu item no menu foram retirados. A simulação orientativa do serviço MTP02
-permanece no fluxo de solicitações, com resposta sujeita à aprovação do gestor.
-Endereços antigos de análise/revisão encaminham para a nova tela única do pedido.
-
-Se uma sessão aberta antes da atualização ainda mostrar o menu antigo, recarregue a página com **Ctrl+F5**.
-Se necessário, saia e entre novamente como Gestor para renovar as permissões exibidas.
+A simulação orientativa do serviço MTP02 faz parte do fluxo de solicitações
+e sua resposta passa pela aprovação do gestor.
 
 ### Central de Inteligência Artificial em tempo real
 
@@ -113,11 +173,13 @@ O **MTPREV.AI** seleciona ferramentas MTP01–MTP05 para a demanda, executa sub-
 uma minuta. A central acompanha eventos reais por SSE, com memória isolada, RAG versionado e validação Python.
 Use **Abrir pedido e revisão humana** para conferir e aprovar a versão apresentada.
 
-Os 13 workflows novos são importados/publicados pelo Docker. Veja a [documentação da Central](docs/11-mtprev-ai-command-center.md)
-e o [roteiro de sete cenários para a banca](docs/12-roteiro-banca-ai.md). Para preparar um pedido fictício com as cinco ferramentas:
+O Compose inclui o n8n com importação dos 13 workflows de IA.
+[Documentação da Central](docs/11-mtprev-ai-command-center.md) · [Roteiro de sete cenários para a banca](docs/12-roteiro-banca-ai.md)
 
-```powershell
-.\.venv\Scripts\python.exe scripts/demonstrar_ai.py --audio docs/demonstracao/diego-fala-sintetica.wav
+Com a API em execução e o ambiente virtual ativo, prepare um pedido fictício com as cinco ferramentas.
+
+```bash
+python scripts/demonstrar_ai.py --audio docs/demonstracao/diego-fala-sintetica.wav
 ```
 
 O áudio fornecido é sintético. O script chama a API real, coleta evidências e **deixa a aprovação pendente para o Gestor**.
@@ -125,7 +187,7 @@ Não insere logs fictícios nem aprova respostas. No modo sem provedor, a recupe
 
 ## Documentação técnica
 
-Toda a documentação exigida pelo enunciado está em [`docs/`](docs/README.md):
+A documentação da entrega está em [`docs/`](docs/README.md).
 
 | Documento | Conteúdo |
 | --- | --- |
@@ -144,25 +206,19 @@ Toda a documentação exigida pelo enunciado está em [`docs/`](docs/README.md):
 ## Estrutura
 
 ```text
-backend/              # API FastAPI, agente TchapIA, RAG, serviços e integrações
-frontend/             # portal React com dois perfis: Cidadão e Gestor (painel)
-n8n/workflows/ai/     # 13 workflows MTPREV.AI importados automaticamente pelo Docker
-scripts/
-  crawl_mtprev.py     # percorre o portal, salva as páginas e baixa os anexos
-  extrair_texto.py    # converte PDFs/DOCX/XLSX em texto para o agente (RAG)
-  classificar_documentos.py  # agrupa os documentos por tema/tipo -> dados/classificacao_documentos.xlsx
-documentos_mtp/       # acervo curado ligado aos serviços MTP01–MTP05, em alta/ media/ baixa/
-                      # (manifesto.csv guarda o caminho original e os serviços de cada arquivo)
-dados/
-  paginas/            # texto de cada página do portal (Markdown, com URL de origem)
-  indice.jsonl        # índice: cada página/documento com URL, página de origem e arquivo local
-  texto/              # texto extraído dos documentos coletados
-  classificacao_documentos.xlsx  # grupos, subgrupos e inventário usados para curar o acervo
+app/                   # API, agentes, RAG, regras e integrações
+alembic/               # migrações do PostgreSQL
+data/catalogo/         # catálogo versionado dos serviços
+dados/                 # índice, páginas, textos e classificação da coleta
+documentos_mtp/        # acervo curado e manifesto
+n8n/                   # workflows e bootstrap das automações
+scripts/               # seed, coleta, extração, classificação e importação
+tests/                 # testes do backend
+docs/                  # documentação técnica, exemplos e evidências
 ```
 
-> O acervo bruto (`documentos_originais/`, ~3,6 GB) **não** faz parte do repositório: o
-> RAG usa a pasta curada `documentos_mtp/`. A coleta completa pode ser reproduzida com os
-> scripts de `scripts/` (ver [Acervo e indexação](docs/05-acervo-e-indexacao.md)).
+O acervo bruto de cerca de 3,6 GB é gerado localmente em `documentos_originais/`.
+Os scripts de coleta e extração estão em `scripts/`. [Acervo e indexação](docs/05-acervo-e-indexacao.md)
 
 ## Resultado da coleta (dezembro de 2026)
 
@@ -178,149 +234,67 @@ dados/
 Tipos de documento: majoritariamente PDF, além de XLSX, DOCX e DOC. Do acervo bruto foi
 selecionado e classificado o conjunto curado (`documentos_mtp/`) que alimenta o assistente.
 
-## Como executar a plataforma (MTPrev Digital)
+## Configuração da inteligência artificial
 
-Pré-requisitos: **Docker** (com Docker Compose). Para rodar em modo desenvolvimento,
-também **Python 3.12** e **Node.js 24**.
+O `.env.example` configura a API da OpenAI para geração de respostas, embeddings,
+transcrição de áudio e OCR. O modelo padrão para geração e OCR é `gpt-6.2-astra`.
+Preencha `OPENAI_API_KEY` no `.env`. A transcrição envia o áudio à API e o OCR envia
+as imagens anexadas ou as páginas de PDF sem texto legível.
 
-### Opção 1 — tudo no Docker
+Para desenvolvimento sem chave, configure `LLM_PROVEDOR=nenhum`,
+`EMBEDDINGS_PROVEDOR=hash`, `EMBEDDINGS_MODELO=hash-768-v1`,
+`TRANSCRICAO_PROVEDOR=nenhum` e `OCR_PROVEDOR=nenhum`. Essa configuração usa respostas
+extrativas e busca léxica determinística, sem inferência de IA.
 
-```bash
-cp .env.example .env               # ajuste JWT_SEGREDO e, se quiser, o provedor de IA
-docker compose up --build -d
-```
+Ao mudar a configuração dos embeddings, reimporte o acervo com
+`python -m scripts.seed --acervo` ou `docker compose exec api python -m scripts.seed --acervo`.
+[Acervo e indexação](docs/05-acervo-e-indexacao.md)
 
-| Serviço | Endereço |
-| --- | --- |
-| Portal (frontend) | <http://localhost:8080> |
-| API | <http://localhost:8000> — documentação em <http://localhost:8000/docs> |
-| n8n (automações) | <http://localhost:5678> — ver [docs/09](docs/09-integracao-n8n.md) |
+Para ativar os workflows de IA, defina `AI_WORKFLOWS_N8N=true` e configure `N8N_SECRET`.
+Para habilitar o modelo OpenAI no agente do n8n, defina também `AI_N8N_USE_MODEL=true` e
+preencha `OPENAI_API_KEY`. Guarde chaves e segredos no `.env` local.
+[Configuração da Central de IA](docs/11-mtprev-ai-command-center.md)
 
-Na primeira subida a API aplica as migrações e cria os usuários de demonstração e o
-acervo (`scripts/seed.py`). Para parar: `docker compose down`.
+## Testes do backend
 
-> Para rodar sem n8n, use `AI_WORKFLOWS_N8N=false` e `N8N_HABILITADO=false`. Para demonstrar o Agent n8n,
-> configure `AI_WORKFLOWS_N8N=true`, `AI_N8N_USE_MODEL=true` e o provedor, conforme [docs/11](docs/11-mtprev-ai-command-center.md).
-
-### Opção 2 — desenvolvimento local (hot reload)
-
-1. Suba só o PostgreSQL e o Redis (portas `15432` e `16379` em `127.0.0.1`):
-
-   ```bash
-   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db redis
-   ```
-
-2. Backend (em um terminal):
-
-   ```bash
-   python -m venv .venv                              # Python 3.12
-   cd backend
-   # instala as dependências listadas no pyproject.toml (Linux/macOS: ../.venv/bin/python)
-   ../.venv/Scripts/python -c "import tomllib; p = tomllib.load(open('pyproject.toml', 'rb'))['project']; print('\n'.join(p['dependencies'] + p['optional-dependencies']['dev']))" > requisitos.txt
-   ../.venv/Scripts/python -m pip install -r requisitos.txt
-   export DATABASE_URL="postgresql+psycopg://mtprev:mtprev@127.0.0.1:15432/mtprev"
-   export REDIS_URL="redis://127.0.0.1:16379/0"
-   export CELERY_EAGER=true                          # executa as tarefas sem worker Celery
-   ../.venv/Scripts/python -m alembic upgrade head
-   ../.venv/Scripts/python -m scripts.seed
-   ../.venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
-   ```
-
-   Use os mesmos usuário/senha/banco definidos no `.env` (`POSTGRES_*`).
-   No PowerShell, troque `export VAR=valor` por `$env:VAR = "valor"`.
-
-3. Frontend (em outro terminal):
-
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-   Acesse <http://localhost:5173> — as chamadas a `/api` são encaminhadas para a API na porta 8000.
-
-### Usuários de demonstração
-
-Usuários fictícios criados pelo seed. A senha padrão vem de `SEED_SENHA_DEMO` no `.env`
-(se você alterar essa variável, use a nova senha):
-
-| Perfil | E-mail | Senha |
-| --- | --- | --- |
-| Cidadão (Diego Exemplo) | `diego@demo.mtprev.example` | `Demo@MTPrev2026` |
-| Gestor (painel) | `gestor@demo.mtprev.example` | `Demo@MTPrev2026` |
-
-O sistema acadêmico usa **apenas esses dois perfis**, com um perfil por conta:
-
-- **Cidadão:** cadastra-se, envia solicitações e documentos, complementa informações e acompanha seus próprios pedidos e respostas.
-- **Gestor (painel):** opera todo o painel; analisa, corrige, reprocessa, aprova ou reprova solicitações e relatórios; gerencia usuários, acervo, parâmetros, indicadores e auditoria.
-
-Podem ser cadastrados vários cidadãos pelo cadastro público ou por **Painel → Usuários → Novo usuário**.
-O cadastro público sempre cria um Cidadão. O gestor também pode cadastrar outros gestores pelo painel.
-Um mesmo gestor pode editar e aprovar, em ações separadas; cada edição exige nova aprovação da versão atual.
-
-**Banco existente:** `alembic upgrade head` aplica a migração `0004`, consolidando Analista, Revisor e
-Administrador em Gestor, sem apagar usuários, solicitações ou auditoria. Os cidadãos mantêm o perfil.
-Contas legadas continuam disponíveis; uma instalação nova cria somente Diego e Gestor como exemplos.
-
-> Essas contas são só para demonstração. Em produção, troque `SEED_SENHA_DEMO` ou desative os usuários de demonstração.
-
-### Inteligência artificial
-
-A entrega usa a OpenAI, com RAG híbrido (busca semântica por embeddings + busca textual) e
-geração natural fundamentada apenas no acervo. Configuração de referência no `.env`:
-
-- `LLM_PROVEDOR=openai` e `LLM_MODELO=gpt-4.1`
-- `EMBEDDINGS_PROVEDOR=openai` e `EMBEDDINGS_MODELO=text-embedding-3-small` (768 dimensões)
-- `OPENAI_API_KEY=...` (sua chave)
-
-Alternativas suportadas, sem chave externa:
-
-- **Ollama local:** `LLM_PROVEDOR=ollama`, `LLM_MODELO=qwen2.5:7b`, `ollama pull qwen2.5:7b`;
-  embeddings com `EMBEDDINGS_PROVEDOR=ollama` e `nomic-embed-text`.
-- **Modo extrativo (sem LLM):** `LLM_PROVEDOR=nenhum` e `EMBEDDINGS_PROVEDOR=hash` — o TchapIA
-  responde recortando trechos do acervo, sem redação por modelo externo.
-
-Ao trocar o provedor ou o modelo de embeddings, **reindexe o acervo** (pelo painel do
-gestor ou pelo endpoint de reindexação da API) — ver [docs/05](docs/05-acervo-e-indexacao.md).
-
-> **Segurança:** nunca versione a `OPENAI_API_KEY`. Ela fica só no `.env` (ignorado pelo
-> Git). Se uma chave for exposta, revogue-a no painel da OpenAI e gere outra.
-
-### Testes
-
-Os testes do backend usam um PostgreSQL real: suba antes o banco (passo 1 da opção 2).
+Com o ambiente Python de desenvolvimento ativo e o PostgreSQL com pgvector em execução,
+configure `TEST_DATABASE_URL` com as credenciais do seu banco, substituindo
+`SENHA_DO_POSTGRES` na URL abaixo. O usuário precisa de permissão para criar bancos.
+A suíte recria o banco indicado a cada sessão. Use um banco exclusivo com nome terminado em `_teste`.
 
 ```bash
-cd backend && ../.venv/Scripts/python -m pytest              # suíte completa; evidências em docs/evidencias/
-cd backend && ../.venv/Scripts/python -m pytest tests/gerar_exemplos.py --no-cov   # regenera docs/exemplos/
-cd frontend && npm test
+export TEST_DATABASE_URL='postgresql+psycopg://mtprev:SENHA_DO_POSTGRES@127.0.0.1:15432/mtprev_teste'
+python -m pytest
 ```
 
-Evidências da última execução: [`docs/evidencias/`](docs/evidencias/).
+Para regenerar os exemplos da documentação, execute
+`python -m pytest tests/gerar_exemplos.py --no-cov`.
+[Evidências das execuções anteriores](docs/evidencias/)
 
 ## Como reproduzir a coleta de dados
 
+Com o ambiente virtual ativo, instale as dependências da coleta e execute os scripts.
+
 ```bash
-pip install -r requirements.txt
-python scripts/crawl_mtprev.py      # coleta (retomável)
-python scripts/extrair_texto.py     # extração de texto
+python -m pip install -r requirements.txt
+python scripts/crawl_mtprev.py
+python scripts/extrair_texto.py
 ```
 
 ## Tecnologias utilizadas
 
 | Área | Tecnologias |
 | --- | --- |
-| Agentes de IA | **Agno** (framework de agentes), orquestrador **MTPREV.AI** e assistente **TchapIA** (`backend/app/agents/`) |
-| Modelos de linguagem (LLM) | **OpenAI `gpt-4.1`** (padrão da entrega); **Ollama** local (`qwen2.5:7b`) ou modo extrativo como alternativa |
-| RAG | chunking, recuperação **híbrida** (semântica + textual, com RRF) e geração natural com evidências (`backend/app/rag/`) |
-| Embeddings e banco vetorial | OpenAI `text-embedding-3-small` (768d), Ollama `nomic-embed-text` ou hash local; **PostgreSQL + pgvector** |
+| Agentes de IA | **Agno** (framework de agentes), orquestrador **MTPREV.AI** e assistente **TchapIA** (`app/agents/`) |
+| Modelos de linguagem (LLM) | **API da OpenAI** com saída estruturada |
+| RAG | chunking, recuperação **híbrida** (semântica + textual, com RRF) e geração natural com evidências (`app/rag/`) |
+| Embeddings e banco vetorial | OpenAI `text-embedding-3-small` (768 dimensões) e **PostgreSQL + pgvector** |
 | Automação (workflows) | **n8n 3.5.6** — AI Agent, cinco tools e 13 workflows (`n8n/workflows/ai/`) |
-| Áudio | transcrição com **Whisper** (OpenAI) ou **faster-whisper** local |
-| Processamento de documentos | **PyMuPDF**, **pdfplumber**, **pytesseract** (OCR), **python-docx**, **pandas**, **openpyxl** |
+| Áudio | transcrição com `whisper-1` pela API da OpenAI |
+| Processamento de documentos | OCR pela OpenAI e leitura de arquivos com **PyMuPDF**, **pdfplumber**, **python-docx**, **pandas** e **openpyxl** |
 | Coleta de dados (crawler) | **requests**, **BeautifulSoup**, **pypdf** |
 | Backend | **FastAPI**, SQLAlchemy, Alembic, **Celery + Redis**, JWT, Argon2 |
-| Frontend | **React 19**, Vite, TypeScript, Tailwind CSS, React Query, Recharts, **VLibras**, QR Code |
-| Infraestrutura e qualidade | **Docker Compose**, pytest, ruff, mypy, vitest |
+| Infraestrutura e qualidade | **Docker Compose**, pytest, Ruff e mypy |
 
 ## Fonte dos dados
 

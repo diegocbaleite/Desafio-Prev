@@ -15,9 +15,12 @@ Na suíte automatizada, LLM e embeddings usam `nenhum`/`hash`; transcrição e f
 **Como reproduzir:**
 
 ```bash
+cd backend
+cp .env.example .env
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db redis
-cd backend && ../.venv/Scripts/python -m pytest --cov=app --cov-report=term
-../.venv/Scripts/python -m pytest tests/gerar_exemplos.py --no-cov   # regenera docs/exemplos/
+export TEST_DATABASE_URL="postgresql+psycopg://mtprev:troque-esta-senha@127.0.0.1:15432/mtprev_teste"
+.venv/bin/python -m pytest --cov=app --cov-report=term
+.venv/bin/python -m pytest tests/gerar_exemplos.py --no-cov   # regenera docs/exemplos/
 cd ../frontend && npm test
 ```
 
@@ -45,7 +48,7 @@ cd ../frontend && npm test
 
 ## Evidências por fluxo (saídas reais)
 
-Os arquivos em `exemplos/` foram gerados por versões anteriores de [`backend/tests/gerar_exemplos.py`](../backend/tests/gerar_exemplos.py) sobre o acervo importado do portal. São evidências históricas, conforme o [índice da pasta](exemplos/README.md); seus perfis/regras antigos não descrevem a revisão atual de dois perfis. As evidências atuais estão em `evidencias/`.
+Os arquivos em `exemplos/` foram gerados por versões anteriores de [`backend/tests/gerar_exemplos.py`](../tests/gerar_exemplos.py) sobre o acervo importado do portal. São evidências históricas, conforme o [índice da pasta](exemplos/README.md); seus perfis/regras antigos não descrevem a revisão atual de dois perfis. As evidências atuais estão em `evidencias/`.
 
 | Fluxo do enunciado (seção 8) | Evidência |
 | --- | --- |
@@ -63,7 +66,7 @@ Os arquivos em `exemplos/` foram gerados por versões anteriores de [`backend/te
 
 ## Cenários de demonstração manual (gabarito)
 
-Para os sete cenários do MTPREV.AI, siga o [roteiro da banca](12-roteiro-banca-ai.md). Os passos abaixo validam o núcleo com os usuários do [README](../README.md#como-usar-o-sistema):
+Para os sete cenários do MTPREV.AI, siga o [roteiro da banca](12-roteiro-banca-ai.md). Os passos abaixo validam o núcleo com os usuários do [README](../../README.md#como-usar-o-sistema):
 
 | # | Perfil | Ação | Resultado esperado |
 | --- | --- | --- | --- |

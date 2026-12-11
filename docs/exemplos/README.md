@@ -10,7 +10,7 @@ separadas, sempre exigindo nova aprovação da versão atual. A antiga evidênci
 [matriz de testes](../06-matriz-de-testes.md).
 
 ```bash
-cd backend && ../.venv/Scripts/python -m pytest tests/gerar_exemplos.py --no-cov
+cd backend && .venv/bin/python -m pytest tests/gerar_exemplos.py --no-cov
 ```
 
 | Arquivo | Conteúdo |

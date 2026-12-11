@@ -14,7 +14,7 @@ Quando `N8N_HABILITADO=false` ou sem `N8N_WEBHOOK_BASE`, a emissão é *no-op* e
 
 ## Configuração
 
-No `.env`:
+No `backend/.env`:
 
 ```
 N8N_HABILITADO=true
@@ -46,7 +46,7 @@ etc. conforme o canal desejado. Os workflows sobem **inativos** (`active: false`
 |--------------------------|--------|---------|
 | `solicitacao-criada` | `registrar_historico` (evento `registro`) | `protocolo`, `servico`, `situacao`, `evento` |
 | `solicitacao-situacao` | `registrar_historico` (demais transições) | `protocolo`, `servico`, `situacao`, `evento` |
-| `chat-encaminhamento` | `previa_chat.processar_mensagem` | `conversa_id`, `servico`, `intencao` |
+| `chat-encaminhamento` | `conversas.processar_mensagem` | `conversa_id`, `servico`, `intencao` |
 
 ## Rotas de callback (entrada)
 
@@ -59,6 +59,7 @@ Todas exigem `X-MTPrev-Secret: <N8N_SECRET>`.
 ## Subir e importar
 
 ```bash
+cd backend
 docker compose up -d n8n
 # Importar os workflows versionados para dentro do n8n:
 docker compose exec n8n n8n import:workflow --separate --input=/workflows

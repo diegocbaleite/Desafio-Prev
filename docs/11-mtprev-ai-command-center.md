@@ -86,7 +86,7 @@ O stream não inclui raciocínio privado, prompts internos, capacidades, credenc
 
 ## Infraestrutura e workflows
 
-`docker compose up --build -d` aplica a migração `0006` e importa/publica os **13 workflows novos** em [`n8n/workflows/ai`](../n8n/workflows/ai). O bootstrap é idempotente e usa hash dos arquivos. A credencial OpenAI é criada no n8n em tempo de inicialização, por arquivo temporário restrito e removido ao fim. Os JSONs versionados contêm apenas referência à credencial; nenhum valor secreto. Não é necessário importar manualmente os antigos seis exemplos.
+Na pasta `backend/`, `docker compose up --build -d` aplica a migração `0006` e importa/publica os **13 workflows novos** em [`n8n/workflows/ai`](../n8n/workflows/ai). O bootstrap é idempotente e usa hash dos arquivos. A credencial OpenAI é criada no n8n em tempo de inicialização, por arquivo temporário restrito e removido ao fim. Os JSONs versionados contêm apenas referência à credencial; nenhum valor secreto. Não é necessário importar manualmente os antigos seis exemplos.
 
 | Workflow | Função |
 | --- | --- |

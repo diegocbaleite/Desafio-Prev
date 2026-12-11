@@ -2,16 +2,16 @@
 
 ## Preparação
 
-Suba `docker compose up --build -d` e aguarde a API saudável. Use duas janelas de navegador, uma para **Diego/Cidadão** e outra para **Gestor**. As contas e a senha de demonstração estão no [README](../README.md#como-usar-o-sistema). Novas contas de Cidadão podem ser cadastradas livremente; o painel continua exclusivo do Gestor.
+Suba a API e o portal em seus respectivos projetos Docker Compose e execute os comandos de demonstração a partir da raiz do repositório do backend. Use duas janelas de navegador, uma para **Diego/Cidadão** e outra para **Gestor**. Novas contas de Cidadão podem ser cadastradas livremente e o painel continua exclusivo do Gestor. [Guia de execução](../README.md#como-executar-o-backend) · [Contas de demonstração](../README.md#como-usar-o-portal)
 
 Abra no Gestor **Painel → Central de IA · ao vivo**. Use tela cheia e escolha o tema. A conexão SSE deve indicar Conectado. No n8n, os treze workflows `MTPREV.AI` são importados/publicados automaticamente. As credenciais permanecem no ambiente local.
 
-O áudio [`demonstracao/diego-fala-sintetica.wav`](demonstracao/diego-fala-sintetica.wav) é uma **fala sintética**, com personagem fictício, criada apenas para testar transcrição. Também é possível gravar a própria voz no assistente ou enviar outro arquivo válido. O reconhecimento local exige o modelo Whisper disponível; a imagem fixa `faster-whisper==1.2.1` e `av==18.1.0`, par compatível validado na execução local.
+O áudio [`demonstracao/diego-fala-sintetica.wav`](demonstracao/diego-fala-sintetica.wav) é uma **fala sintética**, com personagem fictício, criada apenas para testar transcrição. Também é possível gravar a própria voz no assistente ou enviar outro arquivo válido. A transcrição usa a API da OpenAI com `TRANSCRICAO_PROVEDOR=openai` e `OPENAI_API_KEY` no `.env`.
 
 Para preparar documentos e um pedido integrado pela API real:
 
-```powershell
-.\.venv\Scripts\python.exe scripts/demonstrar_ai.py --audio docs/demonstracao/diego-fala-sintetica.wav
+```bash
+.venv/bin/python scripts/demonstrar_ai.py --audio docs/demonstracao/diego-fala-sintetica.wav
 ```
 
 O script imprime protocolo/link da Central e grava evidências em `docs/evidencias/`. Cria CTC, requerimento e consentimento fictícios identificados como sem validade. **Não aprova**. A revisão final deve ser feita pelo Gestor após ler os resultados. Para ensaiar pela interface, use Serviços → Aposentadoria e selecione as análises adicionais, preencha os campos e envie os anexos. Os documentos de vida funcional emitidos pelo órgão de origem continuam sinalizados conforme o catálogo.
@@ -34,7 +34,7 @@ No cenário 6, interromper n8n é uma falha real de integração induzida para o
 
 Demonstram a inteligência contextual do chat (memória de perfil, condução progressiva e linguagem
 sensível). Faça logado como Cidadão, no Assistente. Cobertura automatizada em
-[`tests/test_conducao_chat.py`](../backend/tests/test_conducao_chat.py).
+[`tests/test_conducao_chat.py`](../tests/test_conducao_chat.py).
 
 | Cenário | Ação de demonstração | O que mostrar e verificar |
 | --- | --- | --- |
@@ -61,9 +61,8 @@ Para o relatório, clique **Gerar minuta gerencial** nas operações da Central.
 
 - [`evidencias/ai-execucao-MTP-2026-000036.json`](evidencias/ai-execucao-MTP-2026-000036.json): execução HTTP real no Docker, cinco sub-workflows n8n confirmados, fontes/resultados/eventos persistidos e resposta bloqueada antes da aprovação.
 - [`evidencias/ai-execucao-MTP-2026-000039.json`](evidencias/ai-execucao-MTP-2026-000039.json): cenário sem CTC; cinco sub-workflows reais e complementação, com resposta bloqueada.
-- [`evidencias/ai-retomada-audio.json`](evidencias/ai-retomada-audio.json): retomada real do pedido 38, áudio processado e encaminhamento à revisão, preservando os eventos da primeira tentativa.
+- A evidência histórica da retomada do pedido 38 registra o processamento do áudio e o encaminhamento à revisão com a configuração da época. [Registro da retomada](evidencias/ai-retomada-audio.json)
 - [`evidencias/ai-operacoes-n8n.json`](evidencias/ai-operacoes-n8n.json): seis workflows administrativos reais concluídos, com IDs n8n: auditoria, minuta gerencial, monitoramento, verificação de revisão/notificação e indexação autorizada. Nenhuma dessas operações aprovou o pedido.
-- As primeiras tentativas com áudio (37/38) registraram falhas reais durante o diagnóstico da dependência. O pedido 38 foi reprocessado após fixar PyAV e chegou a revisão com áudio processado. As evidências posteriores de retomada identificam essa sequência; não reescrevem os eventos anteriores como sucesso.
 - [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt): execução da suíte com PostgreSQL real em banco `_teste`, incluindo contratos independentes, segurança, permissões, bloqueios de revisão, recuperação, memória e SSE.
 - [`evidencias/testes-mtprev-ai-frontend.txt`](evidencias/testes-mtprev-ai-frontend.txt): interface do Gestor, aprovação/edição e parser/reconexão de eventos com fixtures de teste identificáveis no código.
 - Não há captura visual automatizada nesta sessão: a ferramenta não disponibilizou navegador. Build TypeScript/Vite, testes e chamadas HTTP foram executados; a conferência visual na tela da banca continua necessária.

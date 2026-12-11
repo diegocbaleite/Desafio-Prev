@@ -12,8 +12,8 @@ x-backend-env: &backend-env
     REDIS_URL: redis://redis:6379/0
     STORAGE_DIR: /data/storage
     ACERVO_DIR: /acervo
+    DEMONSTRACAO_AUDIO_DIR: /data/demonstracao
     TZ: America/Cuiaba
-    OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
     N8N_WEBHOOK_BASE: ${N8N_WEBHOOK_BASE:-http://n8n:5678/webhook}
 
 services:
@@ -47,7 +47,6 @@ services:
   api:
     build:
       context: .
-      dockerfile: backend/Dockerfile
     image: mtprev-digital-backend:1.0.0
     <<: *backend-env
     restart: unless-stopped
@@ -57,7 +56,6 @@ services:
       redis: { condition: service_healthy }
     volumes:
       - storage:/data/storage
-      - modelos:/data/modelos
       - ./dados:/acervo:ro
       - ./docs/demonstracao:/data/demonstracao:ro
     ports:
@@ -80,7 +78,6 @@ services:
       api: { condition: service_healthy }
     volumes:
       - storage:/data/storage
-      - modelos:/data/modelos
       - ./dados:/acervo:ro
       - ./docs/demonstracao:/data/demonstracao:ro
     extra_hosts:
@@ -120,7 +117,7 @@ services:
       MTPREV_API_BASE: http://api:8000/api/v1
       MTPREV_SECRET: ${N8N_SECRET:-}
       MTPREV_OPENAI_KEY: ${OPENAI_API_KEY:-}
-      MTPREV_MODEL: ${LLM_MODELO:-gpt-4.1}
+      MTPREV_MODEL: ${LLM_MODELO:-gpt-6.2-astra}
       MTPREV_USE_MODEL: ${AI_N8N_USE_MODEL:-false}
     ports:
       - "5678:5678"
@@ -131,26 +128,8 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
-  frontend:
-    build:
-      context: ./frontend
-      args:
-        VITE_API_URL: /api/v1
-        VITE_URL_PUBLICA: ${VITE_URL_PUBLICA:-}
-    restart: unless-stopped
-    depends_on:
-      api: { condition: service_healthy }
-    ports:
-      - "8080:80"
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
-      interval: 10s
-      timeout: 3s
-      retries: 10
-
 volumes:
   pgdata:
   redisdata:
   storage:
-  modelos:
   n8ndata:

@@ -4,7 +4,7 @@
 
 O dicionário é a representação estruturada de **uma solicitação e da sua análise**. É diferente do dicionário
 de metadados do sistema. Ele é definido em Pydantic, com `extra="forbid"`, em
-[`domain/dicionario.py`](../backend/app/domain/dicionario.py), e validado sempre que é gerado ou editado.
+[`domain/dicionario.py`](../app/domain/dicionario.py), e validado sempre que é gerado ou editado.
 
 - Esquema JSON exportado: [`esquemas/dicionario_resposta.schema.json`](esquemas/dicionario_resposta.schema.json)
 - Exemplo real: [`exemplos/01-dicionario-resposta.json`](exemplos/01-dicionario-resposta.json)

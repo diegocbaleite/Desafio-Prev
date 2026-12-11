@@ -6,8 +6,8 @@ domínio ficam separados dos componentes comuns da plataforma:
 | Onde está o domínio | Conteúdo |
 | --- | --- |
 | [`data/catalogo/servicos.json`](../data/catalogo/servicos.json) | Catálogo versionado (v1.0.0): serviços, campos, documentos exigidos, regras, fontes e limitações |
-| [`backend/app/rules/`](../backend/app/rules/) | Funções de negócio: leitura do catálogo, classificação e motor de simulação de aposentadoria |
-| [`backend/app/domain/`](../backend/app/domain/) | Estados da solicitação e contrato do dicionário de resposta |
+| [`backend/app/rules/`](../app/rules/) | Funções de negócio: leitura do catálogo, classificação e motor de simulação de aposentadoria |
+| [`backend/app/domain/`](../app/domain/) | Estados da solicitação e contrato do dicionário de resposta |
 | [`dados/`](../dados/) e [`documentos_mtp/`](../documentos_mtp/) | Acervo institucional coletado do portal oficial |
 
 ## Ficha
@@ -56,7 +56,7 @@ As regras são aplicadas **por código**, nunca pelo modelo de linguagem.
 
 ### Simulação (MTP02)
 
-- **RN11.** Motor determinístico em [`app/rules/aposentadoria.py`](../backend/app/rules/aposentadoria.py), com fonte, versão e vigência de cada regra (Cartilha MTPrev, versão 12/02/2026). Exemplo: na regra geral, 65 anos (homem) ou 62 (mulher), 25 anos de contribuição, 10 de serviço público e 5 no cargo. Categoria não implementada resulta em "simulação não concluída" e vai para análise humana.
+- **RN11.** Motor determinístico em [`app/rules/aposentadoria.py`](../app/rules/aposentadoria.py), com fonte, versão e vigência de cada regra (Cartilha MTPrev, versão 12/02/2026). Exemplo: na regra geral, 65 anos (homem) ou 62 (mulher), 25 anos de contribuição, 10 de serviço público e 5 no cargo. Categoria não implementada resulta em "simulação não concluída" e vai para análise humana.
 
 ### Encaminhamentos e liberação
 
@@ -66,7 +66,7 @@ As regras são aplicadas **por código**, nunca pelo modelo de linguagem.
 
 ## Indicadores
 
-Os indicadores são calculados por SQL em [`services/dashboard.py`](../backend/app/services/dashboard.py) (fórmulas versão 1.0). A unidade de contagem é a **solicitação (id único)**, sem dupla contagem.
+Os indicadores são calculados por SQL em [`services/dashboard.py`](../app/services/dashboard.py) (fórmulas versão 1.0). A unidade de contagem é a **solicitação (id único)**, sem dupla contagem.
 
 | Indicador | Fórmula | Tratamento de denominador, ausência e duplicidade |
 | --- | --- | --- |

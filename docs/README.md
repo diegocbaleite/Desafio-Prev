@@ -4,12 +4,12 @@
 
 | Entregável (seção 11) | Onde está |
 | --- | --- |
-| Código-fonte e configurações sem segredos | [`backend/`](../backend/), [`frontend/`](../frontend/), [`docker-compose.yml`](../docker-compose.yml), [`.env.example`](../.env.example) (o `.env` real fica fora do git) |
-| README com instalação e execução | [`README.md`](../README.md) |
-| Dependências | [`backend/pyproject.toml`](../backend/pyproject.toml), [`frontend/package.json`](../frontend/package.json), [`requirements.txt`](../requirements.txt) (scripts de coleta) |
+| Código-fonte e configurações sem segredos | [`backend/`](../), [`frontend/`](../../frontend/), [Compose da API](../docker-compose.yml), [Compose do portal](../../frontend/docker-compose.yml), [`.env.example`](../.env.example) (o `.env` real fica fora do git) |
+| README com instalação e execução | [`README.md`](../../README.md) |
+| Dependências | [`backend/pyproject.toml`](../pyproject.toml), [`frontend/package.json`](../../frontend/package.json), [`requirements.txt`](../requirements.txt) (scripts de coleta) |
 | Ficha do contexto e regras de negócio | [01-ficha-de-contexto.md](01-ficha-de-contexto.md) |
-| Dados fictícios e gabaritos | Usuários e solicitações de demonstração em [`backend/scripts/seed.py`](../backend/scripts/seed.py); gabarito de cenários na [matriz de testes](06-matriz-de-testes.md#cenários-de-demonstração-manual-gabarito); saídas esperadas em [`exemplos/`](exemplos/) |
-| Esquemas de dados | [04-contrato-de-dados.md](04-contrato-de-dados.md), [`esquemas/`](esquemas/) (JSON Schema), catálogo [`data/catalogo/servicos.json`](../data/catalogo/servicos.json), migrações em [`backend/alembic/versions/`](../backend/alembic/versions/) |
+| Dados fictícios e gabaritos | Usuários e solicitações de demonstração em [`backend/scripts/seed.py`](../scripts/seed.py); gabarito de cenários na [matriz de testes](06-matriz-de-testes.md#cenários-de-demonstração-manual-gabarito); saídas esperadas em [`exemplos/`](exemplos/) |
+| Esquemas de dados | [04-contrato-de-dados.md](04-contrato-de-dados.md), [`esquemas/`](esquemas/) (JSON Schema), catálogo [`data/catalogo/servicos.json`](../data/catalogo/servicos.json), migrações em [`backend/alembic/versions/`](../alembic/versions/) |
 | Acervo e instruções de indexação | [05-acervo-e-indexacao.md](05-acervo-e-indexacao.md), [inventario_acervo.csv](inventario_acervo.csv) |
 | Documentação da arquitetura | [02-arquitetura.md](02-arquitetura.md) |
 | Documentação do agente (PEAS) | [03-agente-tchapia.md](03-agente-tchapia.md) |
@@ -25,16 +25,16 @@
 
 | Requisito | Implementação principal |
 | --- | --- |
-| RF01 Recepção | [`api/v1/solicitacoes.py`](../backend/app/api/v1/solicitacoes.py), [`services/solicitacoes.py`](../backend/app/services/solicitacoes.py), página do cidadão [`cidadao.tsx`](../frontend/src/pages/cidadao.tsx) |
-| RF02 / RF03 Formatos, extração e validação | [`processors/`](../backend/app/processors/), [`ai/transcricao.py`](../backend/app/ai/transcricao.py), [`services/processamento.py`](../backend/app/services/processamento.py) |
-| RF04 Persistência | [`models/`](../backend/app/models/), [`alembic/`](../backend/alembic/) |
-| RF05 RAG | [`rag/`](../backend/app/rag/), [`scripts/importar_acervo.py`](../backend/scripts/importar_acervo.py) |
-| RF06 Chatbot | [`agents/previa_chat.py`](../backend/app/agents/previa_chat.py), [`PreviaWidget.tsx`](../frontend/src/components/PreviaWidget.tsx) |
-| RF07 Dashboard | [`services/dashboard.py`](../backend/app/services/dashboard.py), [`painel-gestao.tsx`](../frontend/src/pages/painel-gestao.tsx) |
-| RF08 / RF09 Relatório e revisão | [`services/relatorios.py`](../backend/app/services/relatorios.py) |
-| RF10 Dicionário e entrega | [`domain/dicionario.py`](../backend/app/domain/dicionario.py), [`services/revisao_individual.py`](../backend/app/services/revisao_individual.py), [`atendimento-gestor.tsx`](../frontend/src/pages/atendimento-gestor.tsx) |
-| RF11 Agente | [`agents/orquestrador.py`](../backend/app/agents/orquestrador.py), [`tools/`](../backend/app/tools/) |
-| RF12 Auditoria e falhas | [`services/auditoria.py`](../backend/app/services/auditoria.py), [`tools/registry.py`](../backend/app/tools/registry.py), [`workers/`](../backend/app/workers/) |
+| RF01 Recepção | [`api/v1/solicitacoes.py`](../app/api/v1/solicitacoes.py), [`services/solicitacoes.py`](../app/services/solicitacoes.py), página do cidadão [`cidadao.tsx`](../../frontend/src/pages/cidadao.tsx) |
+| RF02 / RF03 Formatos, extração e validação | [`processors/`](../app/processors/), [`ai/transcricao.py`](../app/ai/transcricao.py), [`services/processamento.py`](../app/services/processamento.py) |
+| RF04 Persistência | [`models/`](../app/models/), [`alembic/`](../alembic/) |
+| RF05 RAG | [`rag/`](../app/rag/), [`scripts/importar_acervo.py`](../scripts/importar_acervo.py) |
+| RF06 Chatbot | [`chat/conversas.py`](../app/chat/conversas.py), [`PreviaWidget.tsx`](../../frontend/src/components/PreviaWidget.tsx) |
+| RF07 Dashboard | [`services/dashboard.py`](../app/services/dashboard.py), [`painel-gestao.tsx`](../../frontend/src/pages/painel-gestao.tsx) |
+| RF08 / RF09 Relatório e revisão | [`services/relatorios.py`](../app/services/relatorios.py) |
+| RF10 Dicionário e entrega | [`domain/dicionario.py`](../app/domain/dicionario.py), [`services/revisao_individual.py`](../app/services/revisao_individual.py), [`atendimento-gestor.tsx`](../../frontend/src/pages/atendimento-gestor.tsx) |
+| RF11 Agente | [`agents/orquestrador.py`](../app/agents/orquestrador.py), [`tools/`](../app/tools/) |
+| RF12 Auditoria e falhas | [`services/auditoria.py`](../app/services/auditoria.py), [`tools/registry.py`](../app/tools/registry.py), [`workers/`](../app/workers/) |
 
 - [MTPREV.AI e Intelligence Command Center](11-mtprev-ai-command-center.md) — PEAS, contratos, SSE, segurança, memória e 13 workflows.
 - [Roteiro da banca](12-roteiro-banca-ai.md) — sete cenários, reprodução e evidências reais.
