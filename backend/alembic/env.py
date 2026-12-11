@@ -2,10 +2,10 @@
 
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 import app.models  # noqa: F401  (registra modelos)
+from alembic import context
 from app.core.config import get_settings
 from app.core.database import Base
 from app.models.base import SCHEMA_ACERVO, SCHEMA_AUD, SCHEMA_OP

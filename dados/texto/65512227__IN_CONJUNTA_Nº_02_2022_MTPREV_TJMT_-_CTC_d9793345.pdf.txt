@@ -1,4 +1,4 @@
-arquivo: documentos_originais/65512227/IN_CONJUNTA_Nº_02_2022_MTPREV_TJMT_-_CTC_d9793345.pdf
+arquivo: documentos_originais/[TELEFONE]/IN_CONJUNTA_Nº_02_2022_MTPREV_TJMT_-_CTC_d9793345.pdf
 
 [página 1]
 Página 49   
@@ -40,9 +40,9 @@ em razão do disposto na Súmula nº 340, do Superior Tribunal de Justiça, e
 tendo em vista o que consta no Processo Digital nº 2022.0.02434, do Mato 
 Grosso Previdência, resolve conceder pensão, a partir de 08/05/2022 , em 
 caráter vitalício, à a Sra. Evanise Portela de Brito Guimarães, RG n.º 
-0292464-1 SESP/MT e CPF n.º 328.806.931-87, em razão do falecimento 
+0292464-1 SESP/MT e CPF n.º [CPF], em razão do falecimento 
 do ex-servidor Atanaide Bastos Guimarães, RG n.º 0157358-6 SESP/MT 
-e CPF n.º 172.736.251-91, matrícula funcional nº 11767, aposentado no 
+e CPF n.º [CPF], matrícula funcional nº 11767, aposentado no 
 cargo de Técnico Administrativo Educacional Profissionalizado, Classe “A”, 
 Nível “008”, carga horária de 30 (trinta) horas semanais, pela Secretaria de 
 Estado de Educação, nesta Capital.
@@ -64,9 +64,9 @@ Constitucional nº 103, de 12 de novembro de 2019, e tendo em vista o
 que consta no Processo Digital n.º 2022.0.01875 (E-Turmalina), do Mato 
 Grosso Previdência, resolve conceder pensão a partir de 16.05.2022 , em 
 caráter vitalício, a Sra. MARIA AUGUSTA CHAVES XAVIER, RG n.º 
-0733634-9 SSP/MT e CPF n.º 537.322.781-15, em razão do falecimento do 
+0733634-9 SSP/MT e CPF n.º [CPF], em razão do falecimento do 
 ex-militar estadual, Sr. EDEZUEL SIQUEIRA XAVIER, matrícula funcional 
-n.º 73298, RG PMMT n.° 877.836 e CPF n.° 363.025.461-68, ocorrido em 
+n.º 73298, RG PMMT n.° 877.836 e CPF n.° [CPF], ocorrido em 
 16.05.2022, transferido para a inatividade mediante Reserva Remunerada, 
 pela Polícia Militar do Estado de Mato Grosso, na graduação de TERCEIRO 
 SARGENTO PM, enquadrado no Nível “03”, (art. 3º, inciso I, alínea “c”, da 
@@ -254,7 +254,7 @@ UNEMAT, matrícula nº. 131879, lotada na Universidade do Estado de
 Mato Grosso - UNEMAT. Homologo o Parecer nº 4237 /MTPREV/2022 
 para deferir a averbação, de acordo com a Certidão Original de Tempo 
 de Contribuição expedida pelo INSS em 23/03/2022 sob o Protocolo nº. 
-10021010.1.00409/21-8; NIT: 1138485541-0.
+[TELEFONE].1.00409/21-8; NIT: [TELEFONE]-0.
 Averbem-se: 18 anos, 06 meses e 29 dias de contribuição para o 
 Regime Geral de Previdência Social - RGPS, conforme períodos a seguir 
 discriminados, todos para efeito de aposentadoria, nos termos do artigo 

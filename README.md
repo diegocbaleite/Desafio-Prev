@@ -151,32 +151,40 @@ scripts/
   crawl_mtprev.py     # percorre o portal, salva as páginas e baixa os anexos
   extrair_texto.py    # converte PDFs/DOCX/XLSX em texto para o agente (RAG)
   classificar_documentos.py  # agrupa os documentos por tema/tipo -> dados/classificacao_documentos.xlsx
-documentos_mtp/       # acervo curado ligado aos serviços MTP01–MTP05, em alta/ media/ baixa/
-                      # (manifesto.csv guarda o caminho original e os serviços de cada arquivo)
+documentos_mtp/       # manifesto.csv — mapeamento (serviço, tema, caminho original) do conjunto curado
+                      # (os PDFs foram removidos do versionamento; ver nota LGPD abaixo)
 dados/
-  paginas/            # texto de cada página do portal (Markdown, com URL de origem)
-  indice.jsonl        # índice: cada página/documento com URL, página de origem e arquivo local
-  texto/              # texto extraído dos documentos coletados
-  classificacao_documentos.xlsx  # grupos, subgrupos e inventário usados para curar o acervo
+  indice.jsonl        # índice da coleta: cada página/documento com URL, página de origem e arquivo local
+  paginas/ texto/     # subconjunto CURADO que o importador usa (o dump bruto foi removido; ver nota LGPD)
+  classificacao_documentos.(csv|xlsx)  # grupos, subgrupos e inventário usados para curar o acervo
 ```
 
-> O acervo bruto (`documentos_originais/`, ~3,6 GB) **não** faz parte do repositório: o
-> RAG usa a pasta curada `documentos_mtp/`. A coleta completa pode ser reproduzida com os
-> scripts de `scripts/` (ver [Acervo e indexação](docs/05-acervo-e-indexacao.md)).
+> **O RAG usa a pasta `dados/` pelo perfil curado** ([`backend/scripts/importar_acervo.py`](backend/scripts/importar_acervo.py),
+> `ACERVO_DIR=../dados`), e não `documentos_mtp/` (esta guardava os PDFs já classificados, usados só como etapa
+> intermediária da curadoria).
+>
+> **Nota LGPD (dez/2026).** O dump bruto da coleta e os PDFs originais continham CPFs de pessoas reais. Como não
+> são lidos pela importação, foram **removidos do versionamento**, mantendo `dados/indice.jsonl`, os
+> `classificacao_documentos.*`, o `documentos_mtp/manifesto.csv` e o subconjunto curado que o importador usa
+> (três normativos tiveram CPFs mascarados). A coleta completa é reproduzível com os `scripts/`. O histórico Git
+> **não** foi reescrito. Detalhes em [Acervo e indexação](docs/05-acervo-e-indexacao.md) e
+> [Auditoria de segurança e LGPD](docs/14-auditoria-seguranca-lgpd.md).
 
 ## Resultado da coleta (dezembro de 2026)
 
-| Item | Quantidade | Onde |
+Números **originais** da coleta (histórico da metodologia; o material bruto não é versionado):
+
+| Item | Quantidade | Observação |
 | --- | --- | --- |
-| Páginas do portal | **4.272** | `dados/paginas/` |
-| Documentos coletados do portal | **3.861** (3,6 GB, fora do repositório) | reproduzível com `scripts/` |
-| Textos extraídos | **3.472** (189 MB) | `dados/texto/` |
-| Acervo curado para o RAG | ligado aos serviços MTP01–MTP05 | `documentos_mtp/` (alta/ media/ baixa/) |
-| Documentos sem texto (escaneados / imagem) | **334** | lista em `dados/texto/_sem_texto.txt` — precisam de OCR |
+| Páginas do portal | **4.272** | reproduzível com `scripts/crawl_mtprev.py` |
+| Documentos coletados do portal | **3.861** (3,6 GB) | fora do repositório |
+| Textos extraídos | **3.472** | dump bruto removido do versionamento (LGPD) |
+| Documentos sem texto (escaneados / imagem) | **334** | precisam de OCR |
 | Documentos com erro de leitura | **55** | PDFs protegidos por senha (extratos bancários de investimentos) |
+| **Acervo curado efetivamente indexado** | **138 documentos / 1.410 trechos** | `dados/` (perfil curado) → [inventário](docs/inventario_acervo.csv) |
 
 Tipos de documento: majoritariamente PDF, além de XLSX, DOCX e DOC. Do acervo bruto foi
-selecionado e classificado o conjunto curado (`documentos_mtp/`) que alimenta o assistente.
+selecionado e classificado o conjunto curado que alimenta o assistente (ver inventário).
 
 ## Como executar a plataforma (MTPrev Digital)
 

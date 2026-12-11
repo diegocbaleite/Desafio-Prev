@@ -1,4 +1,4 @@
-arquivo: documentos_originais/65512031/PORTARIA_Nº_080.2020.MTPREV_-_Censo_Cadastral_obrigatório_23746ff6.pdf
+arquivo: documentos_originais/[TELEFONE]/PORTARIA_Nº_080.2020.MTPREV_-_Censo_Cadastral_obrigatório_23746ff6.pdf
 
 [página 1]
 Página 33   
@@ -25,14 +25,14 @@ Grosso Previdência -
 MTPREV.
 Wylker Mariano Santos 
 da Silva
-CPF: 003.837.571-00
+CPF: [CPF]
 Matrícula: 289291
 Clayton Celestino Batista
-CPF: 009.323.791-09
+CPF: [CPF]
 Matrícula: 142744
 Érika Pinheiro 
 Bittencourt
-CPF: 989.263.069-68
+CPF: [CPF]
 Matrícula: 243790
 R$: 6.161,33
 Art. 2º Esta portaria entra em vigor na data de sua publicação.

@@ -11,7 +11,7 @@ coordena o processamento por meio de ferramentas com contrato, com auditoria com
 | Indicador do projeto | Valor |
 | --- | --- |
 | Requisitos funcionais atendidos | RF01 a RF12 (ver a [matriz de testes](06-matriz-de-testes.md) e a [matriz de conformidade](10-matriz-conformidade.md)) |
-| Base de testes da entrega anterior | 178 no backend (89% de cobertura) e 19 no frontend, aprovados; [evidências](06-matriz-de-testes.md). A evolução incremental deve ser validada novamente antes de atualizar os totais |
+| Base de testes | 310 no backend (92% de cobertura) e 31 no frontend, aprovados; [evidências](06-matriz-de-testes.md). A evolução incremental deve ser validada novamente antes de atualizar os totais |
 | Acervo | Fontes institucionais autorizadas, versionadas e ligadas aos serviços; quantidades dependem do lote importado, filtros e versão indexada |
 | Serviços modelados | 5 (MTP01–MTP05) — ver o [mapeamento](08-mapeamento-servicos-mtp01-mtp05.md) |
 | Rotas da API | mais de 60 (OpenAPI em `/docs`) |
@@ -43,6 +43,7 @@ coordena o processamento por meio de ferramentas com contrato, com auditoria com
 **Técnicas**
 
 - A entrega usa *embeddings* da OpenAI (`text-embedding-3-small`). Os modos alternativos — `nomic-embed-text` (Ollama) ou hash local — têm qualidade semântica menor; ao trocar o provedor, é preciso reindexar o acervo.
+- **Portão de suficiência do RAG (achado da avaliação, dez/2026).** A pontuação de recuperação é *Reciprocal Rank Fusion* (depende do *rank*, não da distância): o melhor trecho pontua sempre ≈ `1/(60+1)=0,0164`, acima de `rag_score_minimo=0,015`. A busca vetorial sempre retorna os vizinhos mais próximos, então o portão **não reprova por baixa similaridade semântica** — a rejeição de perguntas fora do acervo recai apenas no piso léxico `cobertura_termos < 0,2`, que perguntas curtas ultrapassam por coincidência de uma palavra comum. Na [avaliação](avaliacao_rag/README.md), 8/8 perguntas fora de escopo foram dadas como suficientes (com embeddings `hash` offline). Melhoria pendente: usar a **distância de cosseno real** do melhor trecho no portão. Mitigação atual: revisão humana obrigatória antes de qualquer entrega ao cidadão.
 - O planejamento pode usar saída estruturada do modelo e o AI Agent do n8n; palavras-chave do catálogo mantêm uma alternativa determinística. Textos ambíguos podem ser classificados errado; o serviço principal escolhido pelo cidadão e as permissões do backend continuam obrigatórios.
 - O detector de *prompt injection* é baseado em padrões. Ataques novos podem passar, mas o dano fica limitado porque o modelo não tem ferramentas de decisão.
 - Transcrição de áudio e OCR dependem de componentes opcionais (Whisper e Tesseract). Sem eles, o anexo gera pendência e o serviço continua funcionando.

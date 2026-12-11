@@ -55,6 +55,9 @@ ignore = ["S101", "S311", "B008", "S105", "S106", "E501", "UP042", "UP046"]
 # SQL montado apenas com fragmentos constantes; todos os valores entram como parâmetros vinculados.
 "app/services/dashboard.py" = ["S608"]
 "app/rag/recuperacao.py" = ["S608"]
+# Migração de dados única: o SQL é montado só com códigos de serviço de mapas constantes internos
+# (TODOS/ARQUIVAR), nunca com entrada de usuário — não há vetor de injeção.
+"alembic/versions/0003_catalogo_5_servicos.py" = ["S608"]
 
 [tool.mypy]
 python_version = "3.12"
