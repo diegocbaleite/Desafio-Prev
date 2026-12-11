@@ -1,4 +1,4 @@
-"""Relatórios gerenciais (RF08/RF09): snapshot congelado → minuta → revisão humana independente → publicação.
+"""Relatórios gerenciais (RF08/RF09): snapshot congelado → minuta → aprovação humana do gestor → publicação.
 
 A minuta usa exclusivamente números do snapshot. No modo LLM, todo número presente no texto gerado
 é conferido contra o conjunto de valores do snapshot; qualquer número estranho descarta o texto
@@ -176,7 +176,7 @@ def criar(db: Session, ator: Ator, filtros: dashboard.Filtros, titulo: str | Non
     auditoria.registrar(db, "relatorio.gerado", "relatorio", rel.id, usuario_id=ator.usuario_id, perfil=ator.perfil_principal,
                         versao_artefato=1, detalhes={"snapshot": str(snap.id), "hash_snapshot": snap.hash, "modelo": red.modelo,
                                                      "filtros": filtros.to_dict()})
-    notificacoes.notificar_perfil(db, "REVISOR", "Relatório gerencial para revisão", rel.titulo, f"/painel/relatorios/{rel.id}")
+    notificacoes.notificar_perfil(db, "GESTOR", "Relatório gerencial para revisão", rel.titulo, f"/painel/relatorios/{rel.id}")
     return rel
 
 
@@ -213,6 +213,8 @@ def versoes(db: Session, ator: Ator, relatorio_id: uuid.UUID) -> list[RelatorioG
 def revisar(db: Session, ator: Ator, relatorio_id: uuid.UUID, decisao: str, justificativa: str, versao: int,
             texto_editado: str | None = None) -> RelatorioGerencial:
     ator.exigir(P.RELATORIO_REVISAR)
+    if decisao != "editar" and texto_editado:
+        raise ErroAplicacao("Salve a edição como uma nova versão antes de registrar a aprovação ou outra decisão.")
     justificativa = (justificativa or "").strip()
     if len(justificativa) < 5:
         raise ErroAplicacao("Registre uma justificativa (mínimo de 5 caracteres).")
@@ -226,8 +228,6 @@ def revisar(db: Session, ator: Ator, relatorio_id: uuid.UUID, decisao: str, just
         raise Conflito("Somente a versão mais recente pode ser revisada.")
     if rel.situacao not in ("aguardando_revisao", "em_correcao"):
         raise Conflito(f"Relatório na situação '{rel.situacao}' não pode ser revisado.")
-    if ator.usuario_id in (rel.solicitado_por_id, rel.editado_por_id) and decisao == "aprovar":
-        raise AcessoNegado("Revisão independente: quem solicitou ou editou esta versão não pode aprová-la.")
     db.add(RevisaoRelatorio(relatorio_id=rel.id, revisor_id=ator.usuario_id, decisao=decisao, justificativa=justificativa,
                             versao_relatorio=rel.versao, hash_conteudo_revisado=rel.hash_conteudo))
     aud = dict(usuario_id=ator.usuario_id, perfil=ator.perfil_principal, versao_artefato=rel.versao)

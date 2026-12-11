@@ -110,7 +110,7 @@ export function RoboBancos() {
         <>
           <section className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Resumo">
             {[
-              ["Data-base IF.data", ranking.data_base, `consultado em ${dataHora(ranking.gerado_em)}`],
+              ["Data-base IF.data", ranking.data_base, `consultado em ${dataHora(ranking.gerado_em)} (Cuiabá)`],
               ["Bancos analisados", numero(ranking.total_bancos), "segmentos S1 a S4"],
               ["Meta Selic", ranking.contexto.selic_meta ? `${numero(ranking.contexto.selic_meta.valor, 2)}% a.a.` : "—", "SGS 432"],
               ["IPCA 12 meses", ranking.contexto.ipca_12m ? `${numero(ranking.contexto.ipca_12m.valor, 2)}%` : "—", ranking.contexto.ipca_12m ? `até ${ranking.contexto.ipca_12m.data.slice(3)}` : "SGS 13522"],

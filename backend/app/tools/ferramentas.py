@@ -238,6 +238,7 @@ def calcular_indicadores(ctx: ContextoFerramenta, e: IndicadoresIn) -> Indicador
 class MinutaIn(BaseModel):
     solicitacao_id: uuid.UUID
     simulacao: dict | None = None
+    analises: list[dict] = Field(default_factory=list, max_length=5)
 
 
 class MinutaOut(BaseModel):
@@ -254,7 +255,8 @@ class MinutaOut(BaseModel):
 
 
 def gerar_minuta_individual(ctx: ContextoFerramenta, e: MinutaIn) -> MinutaOut:
-    r = MinutaOut(**processamento.gerar_minuta(ctx.db, _sol(ctx, e.solicitacao_id), ctx.execucao_id, simulacao=e.simulacao))
+    r = MinutaOut(**processamento.gerar_minuta(ctx.db, _sol(ctx, e.solicitacao_id), ctx.execucao_id,
+                                            simulacao=e.simulacao, analises=e.analises))
     ctx.tokens_entrada += r.tokens_entrada
     ctx.tokens_saida += r.tokens_saida
     ctx.custo_usd += r.custo_estimado_usd
@@ -299,8 +301,8 @@ def encaminhar_revisao(ctx: ContextoFerramenta, e: EncaminharIn) -> EncaminharOu
     if e.destino == "revisao":
         svc.transitar(ctx.db, sol, Situacao.AGUARDANDO_REVISAO, "encaminhada_revisao",
                       "Análise preliminar concluída. Aguardando revisão por servidor responsável.", ctx.ator, detalhes={"motivo": e.motivo})
-        notificar_perfil(ctx.db, "REVISOR", "Nova minuta para revisão", f"Protocolo {sol.protocolo} aguarda revisão humana.",
-                         f"/painel/revisao/{sol.id}")
+        notificar_perfil(ctx.db, "GESTOR", "Nova minuta para revisão", f"Protocolo {sol.protocolo} aguarda revisão humana.",
+                         f"/painel/solicitacoes/{sol.id}")
     else:
         svc.transitar(ctx.db, sol, Situacao.AGUARDANDO_COMPLEMENTACAO, "pendencias_identificadas",
                       "Identificamos pendências. Consulte a lista e envie a complementação.", ctx.ator, detalhes={"motivo": e.motivo})

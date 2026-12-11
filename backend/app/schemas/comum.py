@@ -6,6 +6,8 @@ from typing import Annotated, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.security.rbac import Perfil
+
 T = TypeVar("T")
 
 
@@ -82,11 +84,11 @@ class UsuarioAdminIn(BaseModel):
     nome: str = Field(min_length=3, max_length=160)
     email: EmailStr
     senha: str = Field(min_length=10, max_length=200)
-    perfis: list[str]
+    perfis: list[Perfil] = Field(min_length=1, max_length=1)
 
 
 class UsuarioAdminUpdate(BaseModel):
-    perfis: list[str] | None = None
+    perfis: list[Perfil] | None = Field(default=None, min_length=1, max_length=1)
     ativo: bool | None = None
 
 

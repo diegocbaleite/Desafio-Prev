@@ -41,7 +41,7 @@ flowchart LR
 
 | Camada | Pasta | Responsabilidade |
 | --- | --- | --- |
-| Frontend | [`frontend/src/`](../frontend/src/) | Portal público, área do cidadão, painel de atendimento (analista/revisor), painel de gestão (dashboard, relatórios, atuarial, robô de bancos) e administração |
+| Frontend | [`frontend/src/`](../frontend/src/) | Portal público, área do Cidadão e painel completo do Gestor (solicitações, aprovações, dashboard, relatórios, atuarial, robô de bancos e administração) |
 | API | [`backend/app/api/v1/`](../backend/app/api/v1/) | Rotas REST. A documentação OpenAPI fica em `/docs` |
 | Domínio | [`backend/app/domain/`](../backend/app/domain/) | Máquina de estados e contrato do dicionário de resposta |
 | Regras | [`backend/app/rules/`](../backend/app/rules/) | Catálogo de serviços e motor de simulação |
@@ -55,6 +55,25 @@ flowchart LR
 | Workers | [`backend/app/workers/`](../backend/app/workers/) | Tarefas Celery: processamento, retomada (a cada 60 s), retenção (a cada hora) e robô de bancos (diário, 06:30) |
 
 ## Persistência (RF04)
+
+### Atendimento com dois perfis
+
+O **Cidadão** abre e acompanha seus próprios pedidos. O **Gestor (painel)** acessa todas as operações internas.
+O atendimento do gestor usa uma única tela por pedido em `/painel/solicitacoes/:id`, com consulta, edição,
+aprovação, correção, reprocessamento e histórico. `/painel/aprovacoes` reúne solicitações e relatórios pendentes.
+O início do painel (`/painel/dashboard`) mostra atalhos para essa central, mesmo quando não há itens pendentes.
+
+O backend calcula as ações disponíveis em `services/atendimento.py` e as devolve em `GET /solicitacoes/{id}/analise`.
+As regras de estado ficam em `domain/estados.py` e também são exigidas pelos endpoints e serviços de mutação.
+Corrigir um dado extraído bloqueia edição/aprovação da minuta antiga até o reprocessamento.
+Retificar uma resposta publicada invalida a versão disponível e exige outra aprovação explícita.
+Os componentes em `frontend/src/features/atendimento/` compartilham o fluxo e atualizam filas, indicadores,
+histórico e notificações após as mudanças. URLs antigas de fila/revisão são redirecionadas para a tela única.
+
+A tela pública do simulador foi removida. O motor determinístico continua disponível para o processamento
+do serviço MTP02, dentro do fluxo de solicitação e aprovação.
+
+### Esquemas e armazenamento
 
 O banco é dividido em três *schemas*, para separar os registros operacionais do acervo de conhecimento:
 
@@ -75,7 +94,7 @@ sequenceDiagram
     actor C as Cidadão
     participant API
     participant A as Agente (worker)
-    participant R as Revisor
+    participant R as Gestor
     C->>API: POST /solicitacoes (dados + anexos, Idempotency-Key)
     API->>API: valida arquivos, gera protocolo, situação RECEBIDA
     API-->>C: 201 + protocolo
@@ -126,7 +145,7 @@ código (`TransicaoInvalida`), e cada transição grava um evento no histórico 
 | Requisito | Implementação |
 | --- | --- |
 | Autenticação | JWT de acesso (15 min) em memória e *refresh* (7 dias) em cookie `HttpOnly`, com rotação e detecção de reuso. O *refresh* é guardado só como hash |
-| Autorização por perfil | Matriz RBAC única ([`security/rbac.py`](../backend/app/security/rbac.py)): Cidadão, Analista, Revisor, Gestor e Administrador. O administrador nunca decide revisões |
+| Autorização por perfil | Matriz RBAC única ([`security/rbac.py`](../backend/app/security/rbac.py)): somente Cidadão e Gestor (painel), com um perfil por usuário. O gestor reúne todas as permissões; o cidadão acessa seus próprios pedidos e conversas |
 | Isolamento de sessões e usuários | O cidadão só vê as próprias solicitações e conversas. O chat público (sem login) não grava mensagens nem acessa protocolos |
 | Validação de entradas | Pydantic com `extra="forbid"`, tipo real do arquivo pelo conteúdo, PDF protegido rejeitado, nome de arquivo sanitizado e limite de 15 MB |
 | Credenciais | Configuração em `.env` (fora do git). O [`.env.example`](../.env.example) tem só valores de exemplo |

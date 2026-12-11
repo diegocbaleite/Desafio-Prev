@@ -138,6 +138,13 @@ def processar_mensagem(db: Session, ator: Ator, conversa: Conversa, texto: str, 
     msg_u = Mensagem(conversa_id=conversa.id, papel="usuario", conteudo=texto, origem=origem,
                      alerta_seguranca=injecao.suspeito(texto))
     anteriores = [h.conteudo for h in _historico(db, conversa.id) if h.papel == "usuario"]
+    from app.agents.planejamento import memoria, planejar
+    mem = memoria(db, ator, conversa.id)
+    principal, _ = catalogo.classificar_servico(texto + " " + " ".join(anteriores[-1:]))
+    contexto_persistido = [catalogo.servico(c)["nome"] for c in (mem.contexto or {}).get("ferramentas", [])
+                          if c in {"MTP01", "MTP02", "MTP03", "MTP04", "MTP05"}]
+    plano, modo, _ = planejar(texto, principal or "MTP01", [*contexto_persistido, *anteriores])
+    mem.contexto = {"intencao": plano.intencao, "ferramentas": plano.ferramentas, "planejador": modo}
     db.add(msg_u)
     db.flush()
     r = responder(db, ator, texto, anteriores)

@@ -25,7 +25,7 @@ def _criar(s, servico="MTP03", dados=None, docs=DOCS_AVERB, chave=None):
 
 # ------------------------------------------------------------------ autenticação
 def test_login_refresh_rotacao_e_reuso(client):
-    r = client.post("/api/v1/auth/login", json={"email": "cidadao@demo.mtprev.example", "senha": "Teste@Senha2026"}, headers=H)
+    r = client.post("/api/v1/auth/login", json={"email": "diego@demo.mtprev.example", "senha": "Teste@Senha2026"}, headers=H)
     assert r.status_code == 200
     antigo = client.cookies.get("mtprev_refresh")
     assert antigo and "refresh" not in json.dumps(r.json()).replace("refresh_expira", "")
@@ -41,12 +41,12 @@ def test_login_refresh_rotacao_e_reuso(client):
 
 
 def test_refresh_exige_header_anti_csrf(client):
-    client.post("/api/v1/auth/login", json={"email": "cidadao@demo.mtprev.example", "senha": "Teste@Senha2026"}, headers=H)
+    client.post("/api/v1/auth/login", json={"email": "diego@demo.mtprev.example", "senha": "Teste@Senha2026"}, headers=H)
     assert client.post("/api/v1/auth/refresh").status_code in (401, 403)
 
 
 def test_login_invalido_e_token_ausente(client):
-    assert client.post("/api/v1/auth/login", json={"email": "cidadao@demo.mtprev.example", "senha": "Errada12345"}, headers=H).status_code == 401
+    assert client.post("/api/v1/auth/login", json={"email": "diego@demo.mtprev.example", "senha": "Errada12345"}, headers=H).status_code == 401
     assert client.get("/api/v1/solicitacoes").status_code == 401
     assert client.get("/api/v1/solicitacoes", headers={"Authorization": "Bearer invalido"}).status_code == 401
 
@@ -71,16 +71,16 @@ def test_recuperacao_de_senha(client):
 
 # ------------------------------------------------------------------ permissões e isolamento
 @pytest.mark.parametrize("papel,rota,esperado", [
-    ("cidadao", "/dashboard/indicadores", 403), ("cidadao", "/auditoria/eventos", 403), ("cidadao", "/admin/usuarios", 403),
-    ("analista", "/dashboard/indicadores", 403), ("gestor", "/admin/usuarios", 403), ("gestor", "/dashboard/indicadores", 200),
-    ("admin", "/auditoria/eventos", 200), ("revisor", "/revisoes/individuais", 200), ("cidadao", "/revisoes/individuais", 403),
+    ("diego", "/dashboard/indicadores", 403), ("diego", "/auditoria/eventos", 403), ("diego", "/admin/usuarios", 403),
+    ("gestor", "/admin/usuarios", 200), ("gestor", "/dashboard/indicadores", 200),
+    ("gestor", "/auditoria/eventos", 200), ("gestor", "/revisoes/individuais", 200), ("diego", "/revisoes/individuais", 403),
 ])
 def test_matriz_de_acesso(como, papel, rota, esperado):
     assert como(papel).get(rota).status_code == esperado
 
 
 def test_isolamento_entre_cidadaos(como):
-    a, b = como("cidadao"), como("cidadao2")
+    a, b = como("diego"), como("cidadao2")
     sol = _criar(a)
     assert b.get(f"/solicitacoes/{sol['id']}").status_code == 404
     assert all(x["id"] != sol["id"] for x in b.get("/solicitacoes").json()["itens"])
@@ -88,7 +88,7 @@ def test_isolamento_entre_cidadaos(como):
 
 
 def test_idempotency_key_nao_duplica(como):
-    s = como("cidadao")
+    s = como("diego")
     chave = str(uuid.uuid4())
     a = _criar(s, chave=chave)
     b = _criar(s, chave=chave)
@@ -96,20 +96,20 @@ def test_idempotency_key_nao_duplica(como):
 
 
 def test_servico_de_consulta_nao_gera_protocolo(como):
-    r = como("cidadao").post("/solicitacoes", data={"servico": "MTP05", "descricao": "Quero saber o andamento do meu pedido.",
+    r = como("diego").post("/solicitacoes", data={"servico": "MTP05", "descricao": "Quero saber o andamento do meu pedido.",
                                                     "dados": "{}"})
     assert r.status_code == 409
 
 
 def test_campos_invalidos_rejeitados(como):
-    r = como("cidadao").post("/solicitacoes", data={"servico": "MTP03", "descricao": "Averbação com data inválida informada.",
+    r = como("diego").post("/solicitacoes", data={"servico": "MTP03", "descricao": "Averbação com data inválida informada.",
                                                     "dados": json.dumps({"regime_origem": "INSS", "periodo_inicio": "2999-01-01"})})
     assert r.status_code == 400 and "campos" in r.text
 
 
 # ------------------------------------------------------------------ fluxo completo com revisão humana
 def test_fluxo_completo_aprovacao(como):
-    cid, rev, adm = como("cidadao"), como("revisor"), como("admin")
+    cid, rev = como("diego"), como("gestor")
     sol = _criar(cid)
     det = cid.get(f"/solicitacoes/{sol['id']}").json()
     assert det["situacao"] == "AGUARDANDO_REVISAO", det
@@ -120,7 +120,7 @@ def test_fluxo_completo_aprovacao(como):
     dic = next(x for x in an["minutas"] if x["versao"] == m["versao"])["dicionario"]
     assert dic["protocolo"] == sol["protocolo"] and dic["fontes"] and dic["resultado_proposto"]["tipo"]
     corpo = {"justificativa": "Conferido com as fontes institucionais.", "versao": m["versao"], "hash_conteudo": m["hash_conteudo"]}
-    assert adm.post(f"/revisoes/individuais/{sol['id']}/aprovar", json=corpo).status_code == 403
+    assert cid.post(f"/revisoes/individuais/{sol['id']}/aprovar", json=corpo).status_code == 403
     assert rev.post(f"/revisoes/individuais/{sol['id']}/aprovar", json={**corpo, "hash_conteudo": "f" * 64}).status_code == 409
     assert rev.post(f"/revisoes/individuais/{sol['id']}/aprovar", json=corpo).status_code == 200
 
@@ -133,7 +133,7 @@ def test_fluxo_completo_aprovacao(como):
 
 
 def test_pendencias_complementacao_e_reprocessamento(como):
-    cid = como("cidadao")
+    cid = como("diego")
     sol = _criar(cid, docs=DOCS_AVERB[:2])
     det = cid.get(f"/solicitacoes/{sol['id']}").json()
     assert det["situacao"] == "AGUARDANDO_COMPLEMENTACAO"
@@ -146,7 +146,7 @@ def test_pendencias_complementacao_e_reprocessamento(como):
 
 
 def test_reprovacao_bloqueia_resposta(como):
-    cid, rev = como("cidadao"), como("revisor")
+    cid, rev = como("diego"), como("gestor")
     sol = _criar(cid)
     m = rev.get(f"/revisoes/individuais/{sol['id']}").json()["minuta_vigente"]
     r = rev.post(f"/revisoes/individuais/{sol['id']}/reprovar",
@@ -156,8 +156,8 @@ def test_reprovacao_bloqueia_resposta(como):
     assert cid.get(f"/solicitacoes/{sol['id']}/resposta").status_code in (404, 409)
 
 
-def test_edicao_exige_aprovacao_por_outro_revisor(como):
-    cid, rev, rev2 = como("cidadao"), como("revisor"), como("revisor2")
+def test_edicao_exige_nova_aprovacao_do_gestor(como):
+    cid, rev = como("diego"), como("gestor")
     sol = _criar(cid)
     m = rev.get(f"/revisoes/individuais/{sol['id']}").json()["minuta_vigente"]
     r = rev.post(f"/revisoes/individuais/{sol['id']}/minuta",
@@ -167,12 +167,13 @@ def test_edicao_exige_aprovacao_por_outro_revisor(como):
     nova = rev.get(f"/revisoes/individuais/{sol['id']}").json()["minuta_vigente"]
     assert nova["versao"] == m["versao"] + 1
     corpo = {"justificativa": "Aprovação.", "versao": nova["versao"], "hash_conteudo": nova["hash_conteudo"]}
-    assert rev.post(f"/revisoes/individuais/{sol['id']}/aprovar", json=corpo).status_code == 403  # autor não aprova
-    assert rev2.post(f"/revisoes/individuais/{sol['id']}/aprovar", json=corpo).status_code == 200
+    assert cid.get(f"/solicitacoes/{sol['id']}/resposta").status_code in (404, 409)
+    assert rev.post(f"/revisoes/individuais/{sol['id']}/aprovar", json={**corpo, "versao": m["versao"]}).status_code == 409
+    assert rev.post(f"/revisoes/individuais/{sol['id']}/aprovar", json=corpo).status_code == 200
 
 
 def test_upload_invalido_gera_pendencia_sem_armazenar(como):
-    cid = como("cidadao")
+    cid = como("diego")
     sol = _criar(cid, docs=DOCS_AVERB[:2])  # em complementação: aceita novos anexos
     r = cid.post(f"/solicitacoes/{sol['id']}/documentos", files=[("arquivos", ("falso.pdf", b"nao sou pdf", "application/pdf"))])
     assert r.status_code in (200, 201) and r.json()[0]["status"] == "rejeitado"
@@ -183,7 +184,7 @@ def test_upload_invalido_gera_pendencia_sem_armazenar(como):
 
 # ------------------------------------------------------------------ chat
 def test_chat_com_fontes_injecao_protocolo_e_isolamento(como):
-    cid, outro = como("cidadao"), como("cidadao2")
+    cid, outro = como("diego"), como("cidadao2")
     conv = cid.post("/chat/conversas").json()
     r = cid.post(f"/chat/conversas/{conv['id']}/mensagens", json={"conteudo": "Quais documentos para averbação de tempo de contribuição?"}).json()
     assert r["resposta"]["fontes"]
@@ -207,7 +208,7 @@ def test_chat_encerrar_e_audio(como, client, monkeypatch):
     from app.ai import transcricao
     from app.processors.extracao import ResultadoExtracao, Trecho
 
-    cid = como("cidadao")
+    cid = como("diego")
     conv = cid.post("/chat/conversas").json()
     # áudio: transcrição simulada (o provedor real é desligado nos testes)
     def falso(conteudo, nome="audio"):
@@ -240,7 +241,7 @@ def test_chat_publico_sem_login_orienta_mas_nao_expoe_protocolos(client, como):
     r = client.post(url, json={"conteudo": "e para averbação?", "anteriores": ["Quais documentos para averbação de tempo de contribuição?"]}, headers=h)
     assert r.status_code == 200
     # protocolos e atendimento humano exigem login, mesmo com protocolo real
-    sol = _criar(como("cidadao"))
+    sol = _criar(como("diego"))
     r = client.post(url, json={"conteudo": f"Andamento do protocolo {sol['protocolo']}"}, headers=h).json()
     assert sol["protocolo"] not in r["conteudo"] and "entre com sua conta" in r["conteudo"]
     assert {"rotulo": "Entrar", "link": "/entrar"} in r["acoes"]
@@ -268,21 +269,23 @@ def test_dashboard_coerente_com_banco(como, db):
     assert g.get("/dashboard/indicadores?inicio=2026-05-01&fim=2026-01-01").status_code == 400
 
 
-def test_relatorio_snapshot_e_revisao_independente(como):
-    g, rev = como("gestor"), como("revisor")
+def test_relatorio_snapshot_edicao_e_aprovacao_do_gestor(como):
+    g = rev = como("gestor")
     rel = g.post("/relatorios", json={"titulo": "Relatório de teste"}).json()
     det = g.get(f"/relatorios/{rel['id']}").json()
     assert det["snapshot"]["hash"] and det["numeros_fora_do_snapshot"] == []
     assert g.get(f"/relatorios/{rel['id']}/download").status_code == 409
-    assert g.post(f"/relatorios/{rel['id']}/revisoes", json={"decisao": "aprovar", "justificativa": "auto", "versao": 1}).status_code == 403
+    assert g.post(f"/relatorios/{rel['id']}/revisoes", json={"decisao": "aprovar", "justificativa": "auto", "versao": 1}).status_code == 422
     r = rev.post(f"/relatorios/{rel['id']}/revisoes", json={"decisao": "editar", "justificativa": "Ajuste textual.", "versao": 1,
                                                             "texto_editado": det["relatorio"]["texto"] + "\nObservação do revisor."})
     assert r.status_code == 200 and r.json()["versao"] == 2
     v2 = r.json()["id"]
-    # quem editou a versão não pode aprová-la; versão antiga não pode mais ser revisada
-    assert rev.post(f"/relatorios/{v2}/revisoes", json={"decisao": "aprovar", "justificativa": "ok ok", "versao": 2}).status_code == 403
+    # A edição exige nova aprovação; a versão anterior continua bloqueada.
+    assert g.get(f"/relatorios/{v2}/download").status_code == 409
     assert rev.post(f"/relatorios/{rel['id']}/revisoes", json={"decisao": "aprovar", "justificativa": "ok ok", "versao": 1}).status_code == 409
     assert len(g.get(f"/relatorios/{v2}/versoes").json()) == 2
+    assert rev.post(f"/relatorios/{v2}/revisoes", json={"decisao": "aprovar", "justificativa": "Conferido pelo gestor.", "versao": 2}).status_code == 200
+    assert g.get(f"/relatorios/{v2}/download").content.startswith(b"%PDF")
 
 
 def test_simulacao_publica(client):

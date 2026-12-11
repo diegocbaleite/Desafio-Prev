@@ -1,7 +1,7 @@
 """Revisão humana de minutas individuais e liberação da resposta (RF10).
 
 Garantias por código + banco:
-- só REVISOR decide (RBAC); o autor humano de uma versão não pode aprová-la (segregação);
+- só o GESTOR decide (RBAC), inclusive após editar, mediante nova aprovação explícita;
 - a decisão referencia versão e hash vistos pelo revisor → conteúdo alterado depois não é aprovado;
 - só versão aprovada gera RespostaAprovada (índice único: uma vigente por solicitação);
 - qualquer edição posterior invalida a aprovação/resposta e exige nova revisão.
@@ -17,16 +17,16 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import AcessoNegado, Conflito, ErroAplicacao, NaoEncontrado
+from app.core.errors import Conflito, ErroAplicacao, NaoEncontrado
 from app.domain.dicionario import DadoVerificado, DicionarioResposta, Revisao, projetar_publica
-from app.domain.estados import Situacao
+from app.domain.estados import PERMITE_EDITAR_MINUTA, Situacao
 from app.models.operacional import Solicitacao
 from app.models.revisao import MinutaIndividual, RespostaAprovada, RevisaoIndividual
 from app.repositories import solicitacoes as repo
 from app.rules import catalogo
 from app.security.contexto import Ator
 from app.security.rbac import P
-from app.services import auditoria, notificacoes
+from app.services import atendimento, auditoria, notificacoes
 from app.services import solicitacoes as svc
 
 DECISOES = {"aprovar", "reprovar", "solicitar_correcao"}
@@ -56,11 +56,10 @@ def decidir(db: Session, ator: Ator, solicitacao_id: uuid.UUID, decisao: str, ju
     m = minuta_vigente(db, sol.id)
     if m is None or m.situacao != "aguardando_revisao":
         raise Conflito("Não há minuta pendente de revisão.")
+    atendimento.exigir_dados_atualizados(db, sol, m)
     if m.versao != versao or m.hash_conteudo != hash_conteudo:
         raise Conflito("A minuta foi alterada desde que você a abriu. Recarregue e revise a versão atual.",
                        {"versao_atual": m.versao})
-    if m.autor_id and m.autor_id == ator.usuario_id:
-        raise AcessoNegado("Segregação de funções: o autor de uma versão não pode decidir sobre ela.")
     rev = RevisaoIndividual(minuta_id=m.id, revisor_id=ator.usuario_id, decisao=decisao, justificativa=justificativa,
                             versao_minuta=m.versao, hash_conteudo_revisado=m.hash_conteudo)
     db.add(rev)
@@ -87,8 +86,8 @@ def decidir(db: Session, ator: Ator, solicitacao_id: uuid.UUID, decisao: str, ju
                       detalhes={"versao": m.versao})
         auditoria.registrar(db, "revisao_individual.reprovar", "minuta", m.id, etapa="REPROVADA",
                             detalhes={"justificativa": justificativa}, **base_aud)
-        notificacoes.notificar_perfil(db, "ANALISTA", "Minuta reprovada", f"Protocolo {sol.protocolo}: minuta reprovada; reprocessar.",
-                                      f"/painel/fila/{sol.id}")
+        notificacoes.notificar_perfil(db, "GESTOR", "Minuta reprovada", f"Protocolo {sol.protocolo}: minuta reprovada; reprocessar.",
+                                      f"/painel/solicitacoes/{sol.id}")
     else:
         dic.situacao = "em_correcao"
         m.situacao = "em_correcao"
@@ -97,8 +96,8 @@ def decidir(db: Session, ator: Ator, solicitacao_id: uuid.UUID, decisao: str, ju
                       detalhes={"versao": m.versao})
         auditoria.registrar(db, "revisao_individual.solicitar_correcao", "minuta", m.id, etapa="EM_CORRECAO",
                             detalhes={"justificativa": justificativa}, **base_aud)
-        notificacoes.notificar_perfil(db, "ANALISTA", "Correção solicitada", f"Protocolo {sol.protocolo}: corrigir minuta v{m.versao}.",
-                                      f"/painel/fila/{sol.id}")
+        notificacoes.notificar_perfil(db, "GESTOR", "Correção solicitada", f"Protocolo {sol.protocolo}: corrigir minuta v{m.versao}.",
+                                      f"/painel/solicitacoes/{sol.id}")
     return {"decisao": decisao, "situacao": sol.situacao, "versao": m.versao, "revisao_id": str(rev.id)}
 
 
@@ -133,9 +132,11 @@ def editar(db: Session, ator: Ator, solicitacao_id: uuid.UUID, minuta_texto: str
         raise NaoEncontrado("Não há minuta para editar.")
     if atual.versao != versao_base:
         raise Conflito("Existe uma versão mais recente da minuta. Recarregue antes de editar.", {"versao_atual": atual.versao})
-    editaveis = {Situacao.AGUARDANDO_REVISAO.value, Situacao.EM_CORRECAO.value, Situacao.APROVADA.value, Situacao.RESPONDIDA.value}
-    if sol.situacao not in editaveis:
+    if sol.situacao not in PERMITE_EDITAR_MINUTA:
         raise Conflito("A minuta não pode ser editada nesta situação.")
+    atendimento.exigir_dados_atualizados(db, sol, atual)
+    if len((justificativa or "").strip()) < 5:
+        raise ErroAplicacao("Registre uma justificativa (mínimo de 5 caracteres).")
     if sol.situacao in (Situacao.APROVADA.value, Situacao.RESPONDIDA.value):
         vigente = db.scalar(select(RespostaAprovada).where(RespostaAprovada.solicitacao_id == sol.id,
                                                            RespostaAprovada.invalidada_em.is_(None)))
@@ -146,7 +147,7 @@ def editar(db: Session, ator: Ator, solicitacao_id: uuid.UUID, minuta_texto: str
                       "A resposta anterior foi retificada e passará por nova revisão.", ator)
     dic = DicionarioResposta.model_validate(atual.dicionario)
     numero = (db.scalar(select(func.max(MinutaIndividual.versao)).where(MinutaIndividual.solicitacao_id == sol.id)) or 0) + 1
-    autoria = "revisor" if ator.tem(P.REVISAO_INDIVIDUAL_DECIDIR) else "analista"
+    autoria = "gestor"
     dic.minuta_resposta = texto
     dic.versao = numero
     dic.situacao = "aguardando_revisao"
@@ -157,7 +158,7 @@ def editar(db: Session, ator: Ator, solicitacao_id: uuid.UUID, minuta_texto: str
         permitidos = {c["nome"] for c in (catalogo.servico(sol.categoria) or {"campos": []})["campos"]}
         for k, v in dados_corrigidos.items():
             if k in permitidos:
-                dic.dados_extraidos[k] = DadoVerificado(valor=v, origem="correcao_analista")
+                dic.dados_extraidos[k] = DadoVerificado(valor=v, origem="correcao_gestor")
     for antiga in db.scalars(select(MinutaIndividual).where(MinutaIndividual.solicitacao_id == sol.id,
                                                             MinutaIndividual.situacao.in_(["aguardando_revisao", "em_correcao", "aprovada"]))):
         antiga.situacao = "substituida" if antiga.situacao != "aprovada" else "invalidada"

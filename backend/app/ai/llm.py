@@ -49,10 +49,10 @@ def criar_modelo():
         from agno.models.openai import OpenAIChat
 
         return OpenAIChat(id=s.llm_modelo, api_key=s.openai_api_key, temperature=0.1, max_retries=1,
-                          timeout=s.agente_timeout_ferramenta_s)
+                          timeout=s.agente_timeout_ferramenta_s, max_tokens=2500)
     from agno.models.ollama import Ollama
 
-    return Ollama(id=s.llm_modelo, host=s.ollama_host, options={"temperature": 0.1})
+    return Ollama(id=s.llm_modelo, host=s.ollama_host, options={"temperature": 0.1, "num_predict": 2500})
 
 
 def executar_agente(nome: str, instrucoes: list[str], entrada: str, schema: type[BaseModel] | None = None,

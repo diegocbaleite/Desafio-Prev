@@ -1,13 +1,10 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BadgeCheck, Calculator, ChevronDown, ExternalLink, FileCheck2, Landmark, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router";
-import { z } from "zod";
 import { RoboMascote } from "@/components/RoboMascote";
 import { Pagina } from "@/components/layout";
-import { Alerta, Badge, Button, Campo, Card, CardContent, CardDescription, CardHeader, CardTitle, Carregando, Input, Select, Tabela, Td, Th, Vazio } from "@/components/ui";
+import { Alerta, Badge, Button, Campo, Card, CardContent, CardDescription, CardHeader, CardTitle, Carregando, Input, Vazio } from "@/components/ui";
 import { api, mensagemErro } from "@/lib/api";
 import type { Servico } from "@/lib/tipos";
 
@@ -127,7 +124,7 @@ export function Inicio() {
         <div className="mb-6"><TituloCategoria id="orientacoes-titulo">Orientações</TituloCategoria></div>
         <div className="grid gap-5 md:grid-cols-3">
           {[
-            { t: "Como funciona", d: "Você registra o pedido e envia documentos. O agente TchapIA organiza as informações, verifica pendências e prepara uma minuta — que só é liberada após aprovação de um servidor revisor." },
+            { t: "Como funciona", d: "Você registra o pedido e envia documentos. O agente TchapIA organiza as informações, verifica pendências e prepara uma minuta — que só é liberada após aprovação do gestor." },
             { t: "Documentos aceitos", d: "PDF (inclusive digitalizado), DOCX, XLSX, CSV, JSON, imagens e áudio. Cada arquivo é validado e recebe um código de integridade (SHA-256)." },
             { t: "Seus dados", d: "Use somente dados fictícios neste ambiente acadêmico. Consulte a política de privacidade para saber como as informações são tratadas." },
           ].map((o) => (
@@ -174,9 +171,7 @@ export function ServicoDetalhe() {
       titulo={s.nome}
       descricao={<span className="flex flex-wrap items-center gap-2">{s.codigo} · {s.categoria} {s.disponibilidade !== "disponivel" && <Badge tom="amarelo">{s.disponibilidade}</Badge>}</span>}
       acoes={
-        s.codigo === "MTP02" ? (
-          <Button asChild variante="destaque"><Link to="/simulador">Abrir simulador</Link></Button>
-        ) : s.gera_protocolo && s.disponibilidade !== "indisponivel" ? (
+        s.gera_protocolo && s.disponibilidade !== "indisponivel" ? (
           <Button asChild variante="destaque"><Link to={`/solicitacoes/nova?servico=${s.codigo}`}>Solicitar este serviço</Link></Button>
         ) : (
           <Button asChild variante="contorno"><Link to="/minhas-solicitacoes">Minhas solicitações</Link></Button>
@@ -238,134 +233,11 @@ export function ServicoDetalhe() {
   );
 }
 
-// ------------------------------------------------------------------ simulador
-const esquemaSim = z
-  .object({
-    sexo: z.enum(["feminino", "masculino"]),
-    categoria_servidor: z.enum(["geral", "professor", "policial", "agentes_nocivos", "pessoa_com_deficiencia"]),
-    data_nascimento: z.string().min(1, "Informe a data de nascimento."),
-    data_ingresso_servico_publico: z.string().min(1, "Informe a data de ingresso."),
-    tempo_contribuicao_anos: z.coerce.number().min(0).max(60),
-    tempo_servico_publico_anos: z.coerce.number().min(0).max(60),
-    tempo_cargo_anos: z.coerce.number().min(0).max(60),
-    tempo_contribuicao_em_21_08_2020_anos: z.union([z.literal(""), z.coerce.number().min(0).max(60)]).optional(),
-  })
-  .refine((d) => d.tempo_cargo_anos <= d.tempo_servico_publico_anos, { path: ["tempo_cargo_anos"], message: "Não pode exceder o tempo de serviço público." })
-  .refine((d) => d.tempo_servico_publico_anos <= d.tempo_contribuicao_anos, { path: ["tempo_servico_publico_anos"], message: "Não pode exceder o tempo total de contribuição." });
-type EntradaSim = z.input<typeof esquemaSim>;
-
-interface ResultadoSim {
-  situacao: string;
-  data_referencia: string;
-  grupo_regras: string;
-  regras: { codigo: string; nome: string; fundamento: string; atende: boolean | null; projecao_data: string | null; observacoes: string[]; requisitos: { nome: string; exigido: string; informado: string; atende: boolean | null; pagina: number; observacao: string | null }[] }[];
-  premissas: string[];
-  limitacoes: string[];
-  fonte: { id: string; titulo: string };
-  versao_regras: string;
-  aviso: string;
-}
-
-function Atende({ v }: { v: boolean | null }) {
-  return v === null ? <Badge tom="amarelo">inconclusivo</Badge> : v ? <Badge tom="verde">atende</Badge> : <Badge tom="vermelho">não atende</Badge>;
-}
-
-export function Simulador() {
-  const f = useForm<EntradaSim>({ resolver: zodResolver(esquemaSim), defaultValues: { sexo: "feminino", categoria_servidor: "geral" } });
-  const sim = useMutation({
-    mutationFn: (d: z.output<typeof esquemaSim>) =>
-      api<ResultadoSim>("/simulacao/aposentadoria", {
-        method: "POST",
-        json: { ...d, tempo_contribuicao_em_21_08_2020_anos: d.tempo_contribuicao_em_21_08_2020_anos === "" ? null : d.tempo_contribuicao_em_21_08_2020_anos },
-      }),
-  });
-  const e = f.formState.errors;
-  const r = sim.data;
-  return (
-    <Pagina titulo="Simulador de aposentadoria" descricao="Simulação orientativa e determinística baseada na Cartilha MTPrev (fev/2026). Não usa IA e não constitui reconhecimento de direito.">
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>Seus dados (fictícios)</CardTitle></CardHeader>
-          <CardContent>
-            <form className="grid gap-3" onSubmit={f.handleSubmit((d) => sim.mutate(d as z.output<typeof esquemaSim>))} noValidate>
-              <Campo id="sexo" rotulo="Sexo (regras constitucionais)" obrigatorio>
-                <Select id="sexo" {...f.register("sexo")}><option value="feminino">Feminino</option><option value="masculino">Masculino</option></Select>
-              </Campo>
-              <Campo id="categoria" rotulo="Categoria" obrigatorio>
-                <Select id="categoria" {...f.register("categoria_servidor")}>
-                  <option value="geral">Servidor em geral</option><option value="professor">Professor(a)</option><option value="policial">Policial</option>
-                  <option value="agentes_nocivos">Exposição a agentes nocivos</option><option value="pessoa_com_deficiencia">Pessoa com deficiência</option>
-                </Select>
-              </Campo>
-              <Campo id="nasc" rotulo="Data de nascimento" obrigatorio erro={e.data_nascimento?.message}>
-                <Input id="nasc" type="date" {...f.register("data_nascimento")} aria-invalid={!!e.data_nascimento} />
-              </Campo>
-              <Campo id="ingresso" rotulo="Ingresso no serviço público" obrigatorio erro={e.data_ingresso_servico_publico?.message}>
-                <Input id="ingresso" type="date" {...f.register("data_ingresso_servico_publico")} aria-invalid={!!e.data_ingresso_servico_publico} />
-              </Campo>
-              <div className="grid grid-cols-3 gap-2">
-                <Campo id="tc" rotulo="Contribuição (anos)" obrigatorio erro={e.tempo_contribuicao_anos?.message}>
-                  <Input id="tc" type="number" step="0.1" {...f.register("tempo_contribuicao_anos")} />
-                </Campo>
-                <Campo id="tsp" rotulo="Serviço público" obrigatorio erro={e.tempo_servico_publico_anos?.message}>
-                  <Input id="tsp" type="number" step="0.1" {...f.register("tempo_servico_publico_anos")} />
-                </Campo>
-                <Campo id="tcargo" rotulo="No cargo" obrigatorio erro={e.tempo_cargo_anos?.message}>
-                  <Input id="tcargo" type="number" step="0.1" {...f.register("tempo_cargo_anos")} />
-                </Campo>
-              </div>
-              <Campo id="tc2020" rotulo="Contribuição em 21/08/2020 (anos)" ajuda="Opcional; usado no cálculo do pedágio. Se vazio, é estimado e a premissa é registrada.">
-                <Input id="tc2020" type="number" step="0.1" {...f.register("tempo_contribuicao_em_21_08_2020_anos")} />
-              </Campo>
-              <Button type="submit" variante="destaque" carregando={sim.isPending}>Simular</Button>
-              {sim.isError && <Alerta tipo="erro">{mensagemErro(sim.error)}</Alerta>}
-            </form>
-          </CardContent>
-        </Card>
-        <div className="space-y-4 lg:col-span-3" aria-live="polite">
-          {!r && <Vazio titulo="Preencha os dados para ver a simulação.">O resultado mostra cada requisito, o valor exigido, o informado e a página da Cartilha.</Vazio>}
-          {r && (
-            <>
-              <Alerta tipo={r.situacao === "concluida" ? "info" : "aviso"} titulo={r.situacao === "concluida" ? `Regras avaliadas: ${r.grupo_regras.replaceAll("_", " ")}` : "Simulação não concluída"}>
-                {r.aviso}
-              </Alerta>
-              {r.regras.map((g) => (
-                <Card key={g.codigo}>
-                  <CardHeader>
-                    <CardTitle className="flex flex-wrap items-center gap-2 text-base">{g.nome} <Atende v={g.atende} /></CardTitle>
-                    <CardDescription>{g.fundamento}{g.projecao_data && ` · projeção estimada: ${new Date(`${g.projecao_data}T12:00:00`).toLocaleDateString("pt-BR")}`}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Tabela legenda={`Requisitos — ${g.nome}`}>
-                      <thead><tr><Th>Requisito</Th><Th>Exigido</Th><Th>Informado</Th><Th>Resultado</Th><Th>Fonte</Th></tr></thead>
-                      <tbody>
-                        {g.requisitos.map((q) => (
-                          <tr key={q.nome}><Td>{q.nome}</Td><Td>{q.exigido}</Td><Td>{q.informado}</Td><Td><Atende v={q.atende} />{q.observacao && <p className="mt-1 text-xs">{q.observacao}</p>}</Td><Td>Cartilha, p. {q.pagina}</Td></tr>
-                        ))}
-                      </tbody>
-                    </Tabela>
-                    {g.observacoes.map((o) => <p key={o} className="mt-2 text-xs text-mt-suave">{o}</p>)}
-                  </CardContent>
-                </Card>
-              ))}
-              <Card>
-                <CardContent className="space-y-2 pt-5 text-sm">
-                  <p><strong>Premissas:</strong></p><ul className="list-disc pl-5">{r.premissas.map((p) => <li key={p}>{p}</li>)}</ul>
-                  <p><strong>Limitações:</strong></p><ul className="list-disc pl-5">{r.limitacoes.map((p) => <li key={p}>{p}</li>)}</ul>
-                  <p className="text-xs text-mt-suave">Fonte: {r.fonte.titulo} · regras {r.versao_regras} · referência {r.data_referencia}</p>
-                </CardContent>
-              </Card>
-            </>
-          )}
-        </div>
-      </div>
-    </Pagina>
-  );
-}
-
 // ------------------------------------------------------------------ institucionais
 const FAQ = [
-  { p: "O TchapIA decide meu pedido?", r: "Não. O TchapIA organiza informações e prepara uma minuta. Toda resposta sobre um caso individual só é liberada após aprovação de um servidor revisor, com registro na auditoria." },
+  { p: "Onde o gestor aprova os pedidos?", r: "Entre com a conta de Gestor e acesse Painel → Aprovações → Solicitações. Clique em Revisar e aprovar, confira os documentos e a resposta, preencha a justificativa e clique em Aprovar e enviar ao cidadão. Os relatórios ficam na aba Relatórios da mesma central." },
+  { p: "Como cadastro outros cidadãos?", r: "Cada pessoa pode usar Criar conta na página de entrada. O gestor também pode acessar Painel → Usuários → Novo usuário e escolher Cidadão. Cada cidadão acompanha somente seus próprios pedidos." },
+  { p: "O TchapIA decide meu pedido?", r: "Não. O TchapIA organiza informações e prepara uma minuta. Toda resposta sobre um caso individual só é liberada após aprovação do gestor, com registro na auditoria." },
   { p: "De onde vêm as respostas do assistente?", r: "De documentos institucionais públicos do portal do MTPrev indexados no acervo (páginas de serviço, cartilhas, checklists e requerimentos), com a página citada. Sem evidência suficiente, o assistente informa que não pode responder e oferece encaminhamento humano." },
   { p: "Quais arquivos posso enviar?", r: "PDF textual ou digitalizado (com OCR), DOCX, XLSX, CSV, JSON, TXT, imagens (PNG/JPG) e áudio (MP3, WAV, OGG, WEBM, M4A), até 15 MB cada." },
   { p: "O que significa 'Aguardando complementação'?", r: "Faltam documentos ou informações. Abra o protocolo, veja a lista de pendências e envie a complementação — o processamento é retomado automaticamente." },

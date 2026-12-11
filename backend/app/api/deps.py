@@ -9,7 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.errors import NaoAutorizado
+from app.core.errors import AcessoNegado, NaoAutorizado
 from app.models.usuarios import Usuario
 from app.security.contexto import Ator
 from app.security.rbac import P
@@ -31,6 +31,8 @@ def ator_atual(request: Request, cred: HTTPAuthorizationCredentials | None = Dep
     except jwt.ExpiredSignatureError as e:
         raise NaoAutorizado("Sessão expirada.", {"motivo": "token_expirado"}) from e
     except jwt.PyJWTError as e:
+        from app.services.telemetria import emitir
+        emitir("SECURITY_ALERT", {"categoria": "autenticacao", "motivo": "token_invalido", "estado": "bloqueado"})
         raise NaoAutorizado("Token inválido.") from e
     usuario = db.get(Usuario, uuid.UUID(dados["sub"]))
     if usuario is None or not usuario.ativo:
@@ -41,6 +43,11 @@ def ator_atual(request: Request, cred: HTTPAuthorizationCredentials | None = Dep
 
 def exigir(permissao: P) -> Callable[[Ator], Ator]:
     def _dep(ator: Ator = Depends(ator_atual)) -> Ator:
-        ator.exigir(permissao)
+        try:
+            ator.exigir(permissao)
+        except AcessoNegado:
+            from app.services.telemetria import emitir
+            emitir("SECURITY_ALERT", {"categoria": "acesso_indevido", "motivo": "acesso_negado", "estado": "bloqueado"})
+            raise
         return ator
     return _dep

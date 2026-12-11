@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, ExternalLink, FileText, MessageSquarePlus, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { NOMES_PERFIS } from "@/lib/tipos";
 import { useAuth } from "@/auth/AuthContext";
 import { ChatPrevia } from "@/components/PreviaWidget";
-import { LinhaDoTempo, ListaDocumentos, SeletorArquivos, SituacaoBadge } from "@/components/dominio";
+import { EtapasSolicitacao, LinhaDoTempo, ListaDocumentos, SeletorArquivos, SituacaoBadge } from "@/components/dominio";
 import { Pagina } from "@/components/layout";
 import { Alerta, Badge, Button, Campo, Card, CardContent, CardDescription, CardHeader, CardTitle, Carregando, Input, Paginacao, Select, Tabela, Td, Textarea, Th, Vazio } from "@/components/ui";
 import { useServicos } from "@/pages/publico";
@@ -119,12 +120,15 @@ export function NovaSolicitacao() {
   const servicos = useServicos();
   const [codigo, setCodigo] = useState(params.get("servico") ?? "");
   const [valores, setValores] = useState<Record<string, string>>({});
+  const [adicionais, setAdicionais] = useState<string[]>([]);
   const [descricao, setDescricao] = useState("");
   const [arquivos, setArquivos] = useState<File[]>([]);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [chave] = useState(() => crypto.randomUUID()); // Idempotency-Key: reenvio não duplica o protocolo
-  const elegiveis = (servicos.data ?? []).filter((s) => s.gera_protocolo && s.disponibilidade !== "indisponivel" && s.codigo !== "MTP02");
+  const elegiveis = (servicos.data ?? []).filter((s) => s.gera_protocolo && s.disponibilidade !== "indisponivel");
   const servico: Servico | undefined = elegiveis.find((s) => s.codigo === codigo);
+  const camposIntegrados = [...new Map((servicos.data ?? []).filter((s) => s.codigo === codigo || adicionais.includes(s.codigo))
+    .flatMap((s) => s.campos).map((c) => [c.nome, c])).values()];
 
   const criar = useMutation({
     mutationFn: async () => {
@@ -132,7 +136,7 @@ export function NovaSolicitacao() {
       fd.append("servico", codigo);
       fd.append("descricao", descricao);
       const dados = Object.fromEntries(Object.entries(valores).filter(([, v]) => v !== ""));
-      fd.append("dados", JSON.stringify(dados));
+      fd.append("dados", JSON.stringify({ ...dados, servicos_adicionais: adicionais }));
       arquivos.forEach((a) => fd.append("arquivos", a));
       return api<{ solicitacao: SolicitacaoDetalhe; anexos: AnexoResultado[] }>("/solicitacoes", { method: "POST", form: fd, headers: { "Idempotency-Key": chave } });
     },
@@ -147,7 +151,7 @@ export function NovaSolicitacao() {
     const novos: Record<string, string> = {};
     if (!servico) novos.servico = "Selecione o serviço.";
     if (descricao.trim().length < 10) novos.descricao = "Descreva o pedido com pelo menos 10 caracteres.";
-    servico?.campos.forEach((c) => {
+    camposIntegrados.forEach((c) => {
       const m = validarCampo(c, valores[c.nome] ?? "");
       if (m) novos[c.nome] = m;
     });
@@ -162,10 +166,11 @@ export function NovaSolicitacao() {
           <CardHeader><CardTitle>1. Serviço</CardTitle></CardHeader>
           <CardContent>
             <Campo id="servico" rotulo="Serviço desejado" erro={erros.servico} obrigatorio>
-              <Select id="servico" value={codigo} onChange={(e) => { setCodigo(e.target.value); setValores({}); setErros({}); }} aria-invalid={!!erros.servico}>
+              <Select id="servico" value={codigo} onChange={(e) => { setCodigo(e.target.value); setAdicionais([]); setValores({}); setErros({}); }} aria-invalid={!!erros.servico}>
                 <option value="">Selecione…</option>
                 {elegiveis.map((s) => <option key={s.codigo} value={s.codigo}>{s.nome}</option>)}
               </Select>
+              {servico && <fieldset className="mt-4 rounded-lg border border-mt-borda p-3"><legend className="px-1 text-sm font-semibold">Necessidades adicionais (opcional)</legend><p className="mb-2 text-xs text-mt-suave">O MTPREV.AI também identifica necessidades na descrição e no áudio. Marque os serviços para informar os dados desde já.</p><div className="grid gap-2 sm:grid-cols-2">{(servicos.data ?? []).filter((s) => s.codigo !== codigo).map((s) => <label key={s.codigo} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={adicionais.includes(s.codigo)} onChange={(e) => setAdicionais((a) => e.target.checked ? [...a, s.codigo] : a.filter((c) => c !== s.codigo))} />{s.nome}</label>)}</div></fieldset>}
             </Campo>
             {servico?.disponibilidade === "orientativo" && <Alerta tipo="aviso" className="mt-3">Serviço em modo orientativo: o pedido recebe orientação, mas o procedimento oficial segue os canais do MTPrev.</Alerta>}
           </CardContent>
@@ -175,7 +180,7 @@ export function NovaSolicitacao() {
             <Card>
               <CardHeader><CardTitle>2. Dados do pedido</CardTitle><CardDescription>Use somente dados fictícios.</CardDescription></CardHeader>
               <CardContent className="grid gap-4 md:grid-cols-2">
-                {servico.campos.map((c) => (
+                {camposIntegrados.map((c) => (
                   <CampoDinamico key={c.nome} c={c} valor={valores[c.nome] ?? ""} erro={erros[c.nome]} onChange={(v) => setValores({ ...valores, [c.nome]: v })} />
                 ))}
                 <div className="md:col-span-2">
@@ -243,14 +248,15 @@ export function SolicitacaoDetalhePagina() {
   const abertas = s.pendencias.filter((p) => p.situacao === "aberta");
   return (
     <Pagina titulo={`Protocolo ${s.protocolo}`} descricao={<span className="flex flex-wrap items-center gap-2">{s.servico_nome} · aberto em {dataHora(s.criado_em)} <SituacaoBadge situacao={s.situacao} rotulo={s.situacao_rotulo} /></span>}>
+      <EtapasSolicitacao situacao={s.situacao} />
       {estado.novo && <Alerta tipo="sucesso" className="mb-4" titulo="Solicitação registrada">Guarde o número do protocolo: <strong>{s.protocolo}</strong>.</Alerta>}
       {estado.anexos && <div className="mb-4"><ResultadoAnexos anexos={estado.anexos} /></div>}
       {s.resposta_disponivel && (
         <Alerta tipo="sucesso" className="mb-4" titulo="Resposta disponível">
-          A resposta foi revisada e aprovada por servidor responsável. <Link className="font-bold underline" to={`/solicitacoes/${s.id}/resposta`}>Ver resposta</Link>
+          A resposta foi conferida e aprovada pelo gestor. <Link className="font-bold underline" to={`/solicitacoes/${s.id}/resposta`}>Ver resposta</Link>
         </Alerta>
       )}
-      {s.situacao === "AGUARDANDO_REVISAO" && <Alerta tipo="info" className="mb-4">Seu pedido foi analisado pelo agente e aguarda revisão humana. Nenhuma decisão é comunicada antes dessa aprovação.</Alerta>}
+      {s.situacao === "AGUARDANDO_REVISAO" && <Alerta tipo="info" className="mb-4">O TchapIA preparou uma resposta para seu pedido, que aguarda aprovação do gestor. Você será avisado quando ela estiver disponível.</Alerta>}
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           {!!abertas.length && (
@@ -338,13 +344,15 @@ export function Complementacao() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const q = useSolicitacao(id);
+  const catalogo = useServicos();
+  const [dadosExtras, setDadosExtras] = useState<Record<string, string>>({});
   const [texto, setTexto] = useState("");
   const [arquivos, setArquivos] = useState<File[]>([]);
   const m = useMutation({
     mutationFn: () => {
       const fd = new FormData();
       fd.append("texto", texto);
-      fd.append("dados", "{}");
+      fd.append("dados", JSON.stringify(dadosExtras));
       arquivos.forEach((a) => fd.append("arquivos", a));
       return api<SolicitacaoDetalhe>(`/solicitacoes/${id}/complementacoes`, { method: "POST", form: fd });
     },
@@ -356,6 +364,9 @@ export function Complementacao() {
   if (q.isLoading) return <Carregando />;
   const s = q.data;
   const abertas = s?.pendencias.filter((p) => p.situacao === "aberta") ?? [];
+  const codigos = [s?.categoria, ...((s?.dados_informados.servicos_adicionais as string[] | undefined) ?? [])];
+  const campos = [...new Map((catalogo.data ?? []).filter((x) => codigos.includes(x.codigo)).flatMap((x) => x.campos)
+    .map((c) => [c.nome, c])).values()];
   return (
     <Pagina titulo="Complementação de informações" descricao={s && <>Protocolo <Link to={`/solicitacoes/${id}`} className="underline">{s.protocolo}</Link></>} largura="max-w-3xl">
       {s && !s.pode_complementar ? (
@@ -370,10 +381,11 @@ export function Complementacao() {
           <Campo id="compl" rotulo="Informações complementares" ajuda="Explique o que está enviando ou corrigindo.">
             <Textarea id="compl" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={5000} />
           </Campo>
+          <details className="rounded-xl border border-mt-borda bg-white p-4"><summary className="cursor-pointer font-semibold text-mt-azul">Completar ou corrigir os dados necessários às análises</summary><div className="mt-4 grid gap-3 sm:grid-cols-2">{campos.map((c) => <CampoDinamico key={c.nome} c={{ ...c, obrigatorio: false }} valor={dadosExtras[c.nome] ?? ""} onChange={(v) => setDadosExtras((d) => ({ ...d, [c.nome]: v }))} />)}</div></details>
           <SeletorArquivos arquivos={arquivos} onChange={setArquivos} />
           {m.isError && <Alerta tipo="erro">{mensagemErro(m.error)}</Alerta>}
           <div className="flex justify-end">
-            <Button type="submit" variante="destaque" carregando={m.isPending} disabled={!texto.trim() && !arquivos.length}>Enviar complementação</Button>
+            <Button type="submit" variante="destaque" carregando={m.isPending} disabled={!texto.trim() && !arquivos.length && !Object.values(dadosExtras).some(Boolean)}>Enviar complementação</Button>
           </div>
         </form>
       )}
@@ -449,7 +461,7 @@ export function Perfil() {
         <CardContent className="grid gap-2 text-sm">
           <p><strong>Nome:</strong> {usuario.nome}</p>
           <p><strong>E-mail:</strong> {usuario.email}</p>
-          <p><strong>Perfis:</strong> {usuario.perfis.join(", ")}</p>
+          <p><strong>Perfil:</strong> {usuario.perfis.map((p) => NOMES_PERFIS[p]).join(", ")}</p>
         </CardContent>
       </Card>
       <Card className="mt-5">

@@ -17,6 +17,7 @@ from concurrent.futures import TimeoutError as FuturoTimeout
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ValidationError
+from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -48,12 +49,15 @@ class ContextoFerramenta:
     ator: Ator  # usuário em nome de quem a ferramenta age (autorização por objeto) ou sistema
     papel: str  # orquestrador | chat | gerencial
     execucao_id: uuid.UUID | None = None
+    telemetria_execucao_id: uuid.UUID | None = None
     max_chamadas: int = field(default_factory=lambda: get_settings().agente_max_chamadas)
     chamadas: int = 0
     tokens_entrada: int = 0
     tokens_saida: int = 0
     custo_usd: float = 0.0
     fontes: list[dict] = field(default_factory=list)
+    solicitacao_id: uuid.UUID | None = None
+    monitorar: bool = False
 
 
 @dataclass(frozen=True)
@@ -87,7 +91,13 @@ class Registro:
 
     def executar(self, ctx: ContextoFerramenta, nome: str, entrada: dict | BaseModel) -> BaseModel:
         s = get_settings()
+        evento_execucao_id = ctx.telemetria_execucao_id or ctx.execucao_id
         f = self._f.get(nome)
+        if (f is None or ctx.papel not in f.papeis) and ctx.monitorar:
+            from app.services.telemetria import emitir
+            emitir("SECURITY_ALERT", {"categoria": "ferramentas_bloqueadas", "motivo": "ferramenta_nao_permitida",
+                "ferramenta": nome if f else "desconhecida", "estado": "bloqueado"},
+                execucao_id=evento_execucao_id, solicitacao_id=ctx.solicitacao_id)
         if f is None:
             raise FerramentaNaoPermitida(f"Ferramenta desconhecida: {nome}")
         if ctx.papel not in f.papeis:
@@ -102,18 +112,41 @@ class Registro:
             self._registrar(ctx, f, entrada, None, False, f"entrada inválida: {e.errors()[:3]}", 1, 0)
             raise ErroAplicacao(f"Entrada inválida para {nome}.", {"erros": e.errors()[:5]}) from e
         tentativa, inicio = 0, time.perf_counter()
+        if ctx.monitorar:
+            from app.services.telemetria import emitir
+            emitir("ferramenta.iniciada", {"ferramenta": nome}, execucao_id=evento_execucao_id, solicitacao_id=ctx.solicitacao_id)
         while True:
             tentativa += 1
             try:
                 saida = self._com_timeout(f, ctx, dados, s.agente_timeout_ferramenta_s)
                 saida = f.saida.model_validate(saida.model_dump() if isinstance(saida, BaseModel) else saida)
                 self._registrar(ctx, f, dados, saida, True, None, tentativa, inicio)
+                if ctx.monitorar:
+                    from app.services.telemetria import resultado_publicavel
+                    emitir("ferramenta.concluida", {"ferramenta": nome, "tentativas": tentativa,
+                        "duracao_ms": int((time.perf_counter() - inicio) * 1000), "resultado": resultado_publicavel(saida)},
+                        execucao_id=evento_execucao_id, solicitacao_id=ctx.solicitacao_id)
+                    extra = {"extrair_documento": "DOCUMENT_EXTRACTED", "transcrever_audio": "DOCUMENT_EXTRACTED",
+                        "buscar_acervo": "RAG_RETRIEVAL_COMPLETED", "validar_dados": "VALIDATION_COMPLETED",
+                        "gerar_minuta_individual": "DRAFT_GENERATED"}.get(nome)
+                    if extra:
+                        emitir(extra, {"ferramenta": nome, "resultado": resultado_publicavel(saida)},
+                            execucao_id=evento_execucao_id, solicitacao_id=ctx.solicitacao_id)
+                    if getattr(saida, "suspeita_injecao", False):
+                        emitir("SECURITY_ALERT", {"ferramenta": nome, "motivo": "documento_nao_confiavel", "categoria": "prompt_injection"},
+                            execucao_id=evento_execucao_id, solicitacao_id=ctx.solicitacao_id)
                 return saida
             except f.transitorias as e:
                 if tentativa >= s.agente_max_tentativas:
                     self._registrar(ctx, f, dados, None, False, f"{type(e).__name__}: {str(e)[:300]}", tentativa, inicio)
+                    if ctx.monitorar:
+                        emitir("ferramenta.falha", {"ferramenta": nome, "tentativas": tentativa, "erro": type(e).__name__},
+                               execucao_id=evento_execucao_id, solicitacao_id=ctx.solicitacao_id)
                     raise ErroTransitorio(f"Ferramenta {nome} falhou após {tentativa} tentativas.") from e
                 espera = s.agente_backoff_base_s * (2 ** (tentativa - 1))
+                if ctx.monitorar:
+                    emitir("ferramenta.recuperacao", {"ferramenta": nome, "tentativa": tentativa, "erro": type(e).__name__},
+                           execucao_id=evento_execucao_id, solicitacao_id=ctx.solicitacao_id)
                 log.warning("retry ferramenta=%s tentativa=%s espera=%.2fs", nome, tentativa, espera)
                 if isinstance(e, OperationalError):
                     try:
@@ -123,13 +156,17 @@ class Registro:
                 time.sleep(espera)
             except Exception as e:
                 self._registrar(ctx, f, dados, None, False, f"{type(e).__name__}: {str(e)[:300]}", tentativa, inicio)
+                if ctx.monitorar:
+                    emitir("ferramenta.falha", {"ferramenta": nome, "erro": type(e).__name__},
+                           execucao_id=evento_execucao_id, solicitacao_id=ctx.solicitacao_id)
                 raise
 
     @staticmethod
     def _com_timeout(f: Ferramenta, ctx: ContextoFerramenta, dados: BaseModel, timeout: int) -> BaseModel:
         if not f.usa_banco_em_thread:
             # Ferramentas que usam a sessão do banco executam na thread atual (Session não é thread-safe);
-            # o timeout delas é garantido por statement_timeout/limites dos provedores.
+            # O limite SQL é local à transação; as chamadas externas têm timeout próprio.
+            ctx.db.execute(text("SELECT set_config('statement_timeout', :ms, true)"), {"ms": str(timeout * 1000)})
             return f.funcao(ctx, dados)
         with ThreadPoolExecutor(max_workers=1) as ex:
             fut = ex.submit(f.funcao, ctx, dados)

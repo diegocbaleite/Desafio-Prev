@@ -23,7 +23,7 @@ export const ROTULOS_SITUACAO: Record<string, string> = {
   EM_PROCESSAMENTO: "Em processamento",
   AGUARDANDO_COMPLEMENTACAO: "Aguardando complementação",
   ERRO_PROCESSAMENTO: "Erro de processamento",
-  AGUARDANDO_REVISAO: "Aguardando revisão humana",
+  AGUARDANDO_REVISAO: "Aguardando aprovação do gestor",
   APROVADA: "Aprovada",
   REPROVADA: "Reprovada",
   EM_CORRECAO: "Em correção",
@@ -32,6 +32,14 @@ export const ROTULOS_SITUACAO: Record<string, string> = {
 
 export function SituacaoBadge({ situacao, rotulo }: { situacao: string; rotulo?: string }) {
   return <Badge tom={TONS[situacao] ?? "neutro"}>{rotulo ?? ROTULOS_SITUACAO[situacao] ?? situacao}</Badge>;
+}
+
+export function EtapasSolicitacao({ situacao }: { situacao: string }) {
+  const atual = ({ RECEBIDA: 0, EM_PROCESSAMENTO: 1, AGUARDANDO_COMPLEMENTACAO: 1, ERRO_PROCESSAMENTO: 1,
+    AGUARDANDO_REVISAO: 2, EM_CORRECAO: 2, REPROVADA: 2, APROVADA: 3, RESPONDIDA: 3 } as Record<string, number>)[situacao] ?? 0;
+  return <ol aria-label="Etapas da solicitação" className="mb-5 grid gap-2 rounded-xl border border-mt-borda bg-white p-3 text-xs sm:grid-cols-4">
+    {["Pedido recebido", "Análise do TchapIA", "Aprovação do gestor", "Resposta ao cidadão"].map((etapa, i) => <li key={etapa} aria-current={i === atual ? "step" : undefined} className={`flex items-center gap-2 rounded-lg p-2 ${i === atual ? "bg-emerald-50 font-bold text-mt-petroleo" : "text-mt-suave"}`}><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${i <= atual ? "bg-mt-verde-escuro text-white" : "bg-slate-100"}`}>{i < atual ? <CheckCircle2 className="h-4 w-4" aria-label="Concluída" /> : i + 1}</span>{etapa}</li>)}
+  </ol>;
 }
 
 export function LinhaDoTempo({ itens }: { itens: Historico[] }) {

@@ -12,6 +12,7 @@ x-backend-env: &backend-env
     REDIS_URL: redis://redis:6379/0
     STORAGE_DIR: /data/storage
     ACERVO_DIR: /acervo
+    TZ: America/Cuiaba
     OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
     N8N_WEBHOOK_BASE: ${N8N_WEBHOOK_BASE:-http://n8n:5678/webhook}
 
@@ -58,6 +59,7 @@ services:
       - storage:/data/storage
       - modelos:/data/modelos
       - ./dados:/acervo:ro
+      - ./docs/demonstracao:/data/demonstracao:ro
     ports:
       - "8000:8000"
     extra_hosts:
@@ -80,6 +82,7 @@ services:
       - storage:/data/storage
       - modelos:/data/modelos
       - ./dados:/acervo:ro
+      - ./docs/demonstracao:/data/demonstracao:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
@@ -99,7 +102,8 @@ services:
   # Automações (RF): n8n recebe eventos do backend (webhooks) e chama de volta as rotas
   # /api/v1/integracoes/n8n/* com o segredo compartilhado. Workflows versionados em ./n8n/workflows.
   n8n:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:3.5.6
+    entrypoint: ["/bin/sh", "/bootstrap/entrypoint.sh"]
     restart: unless-stopped
     environment:
       N8N_PORT: 5678
@@ -107,6 +111,7 @@ services:
       N8N_HOST: localhost
       WEBHOOK_URL: http://localhost:5678/
       GENERIC_TIMEZONE: America/Cuiaba
+      TZ: America/Cuiaba
       N8N_SECURE_COOKIE: "false"
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_RUNNERS_ENABLED: "true"
@@ -114,11 +119,15 @@ services:
       # Base do backend e segredo compartilhado, lidos pelos workflows via {{$env...}} (fora do JSON versionado).
       MTPREV_API_BASE: http://api:8000/api/v1
       MTPREV_SECRET: ${N8N_SECRET:-}
+      MTPREV_OPENAI_KEY: ${OPENAI_API_KEY:-}
+      MTPREV_MODEL: ${LLM_MODELO:-gpt-4.1}
+      MTPREV_USE_MODEL: ${AI_N8N_USE_MODEL:-false}
     ports:
       - "5678:5678"
     volumes:
       - n8ndata:/home/node/.n8n
       - ./n8n/workflows:/workflows:ro
+      - ./n8n/bootstrap:/bootstrap:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
 

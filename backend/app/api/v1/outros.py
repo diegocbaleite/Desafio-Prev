@@ -203,7 +203,7 @@ def sugestoes():
 
 
 # ------------------------------------------------------------------ revisão individual
-revisoes = APIRouter(prefix="/revisoes/individuais", tags=["Revisão individual"])
+revisoes = APIRouter(prefix="/revisoes/individuais", tags=["Aprovações do gestor"])
 
 
 @revisoes.get("", response_model=Pagina[SolicitacaoResumo], summary="Fila de revisão")
@@ -227,6 +227,11 @@ def _decidir(decisao: str):
                  db: Session = Depends(get_db)):
         r = rev.decidir(db, ator, solicitacao_id, decisao, dados.justificativa, dados.versao, dados.hash_conteudo)
         db.commit()
+        from app.services.telemetria import emitir
+        emitir("HUMAN_REVIEW_APPROVED" if decisao == "aprovar" else "HUMAN_REVIEW_REJECTED" if decisao == "reprovar" else "MISSING_INFORMATION",
+            {"decisao": decisao, "versao": dados.versao, "estado": r["situacao"]}, solicitacao_id=solicitacao_id)
+        if decisao == "aprovar":
+            emitir("RESPONSE_RELEASED", {"versao": dados.versao, "estado": "RESPONDIDA"}, solicitacao_id=solicitacao_id)
         return r
     return endpoint
 

@@ -46,16 +46,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, [recarregar]);
 
+  useEffect(() => {
+    if (!usuario) return;
+    const atualizar = () => { void recarregar().catch(() => undefined); };
+    window.addEventListener("focus", atualizar);
+    return () => window.removeEventListener("focus", atualizar);
+  }, [!!usuario, recarregar]);
+
   const entrar = useCallback(
     async (email: string, senha: string) => {
       const r = await api<{ access_token: string }>("/auth/login", { method: "POST", json: { email, senha } });
+      qc.clear();
       definirToken(r.access_token);
       const me = await api<Usuario>("/auth/me");
       setUsuario(me);
       aplicarPreferencias(me.preferencias);
       return me;
     },
-    [],
+    [qc],
   );
 
   const sair = useCallback(async () => {
@@ -91,9 +99,6 @@ export function useAuth(): Contexto {
 
 /** Destino inicial conforme o perfil principal. */
 export function inicioDoPerfil(u: Usuario): string {
-  if (u.perfis.includes("REVISOR")) return "/painel/revisao";
-  if (u.perfis.includes("ANALISTA")) return "/painel/fila";
   if (u.perfis.includes("GESTOR")) return "/painel/dashboard";
-  if (u.perfis.includes("ADMINISTRADOR")) return "/painel/agente";
   return "/minhas-solicitacoes";
 }

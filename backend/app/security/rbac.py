@@ -1,7 +1,7 @@
 """Perfis e permissões (RBAC). A matriz é a fonte única de verdade; o banco é semeado a partir dela.
 
-Regra de projeto: nenhuma permissão é decidida pelo modelo de linguagem; o ADMINISTRADOR não
-recebe permissões de aprovação individual nem gerencial (não pode contornar a revisão humana).
+O protótipo acadêmico tem apenas Cidadão e Gestor (painel). O gestor reúne as operações
+internas, mas toda publicação continua exigindo uma decisão humana explícita sobre a versão atual.
 """
 
 from __future__ import annotations
@@ -11,10 +11,7 @@ from enum import StrEnum
 
 class Perfil(StrEnum):
     CIDADAO = "CIDADAO"
-    ANALISTA = "ANALISTA"
-    REVISOR = "REVISOR"
     GESTOR = "GESTOR"
-    ADMINISTRADOR = "ADMINISTRADOR"
 
 
 class P(StrEnum):
@@ -46,27 +43,13 @@ class P(StrEnum):
 
 MATRIZ: dict[Perfil, set[P]] = {
     Perfil.CIDADAO: {P.SOLICITACAO_CRIAR, P.SOLICITACAO_LER_PROPRIA, P.SOLICITACAO_COMPLEMENTAR, P.CHAT_USAR},
-    Perfil.ANALISTA: {P.SOLICITACAO_LER_ATRIBUIDA, P.SOLICITACAO_REPROCESSAR, P.DADOS_CORRIGIR, P.MINUTA_EDITAR,
-                      P.MINUTA_LER, P.ACERVO_LER, P.CHAT_USAR, P.SOLICITACAO_ATRIBUIR},
-    Perfil.REVISOR: {P.SOLICITACAO_LER_TODAS, P.MINUTA_LER, P.MINUTA_EDITAR, P.REVISAO_INDIVIDUAL_DECIDIR,
-                     P.ACERVO_LER, P.RELATORIO_LER, P.RELATORIO_REVISAR, P.CHAT_USAR},
-    Perfil.GESTOR: {P.DASHBOARD_VER, P.RELATORIO_SOLICITAR, P.RELATORIO_LER, P.CHAT_USAR},
-    Perfil.ADMINISTRADOR: {P.USUARIO_GERENCIAR, P.SERVICO_CONFIGURAR, P.ACERVO_GERENCIAR, P.ACERVO_LER,
-                           P.IA_ADMINISTRAR, P.AUDITORIA_LER, P.PROCESSAMENTO_MONITORAR, P.PARAMETROS_CONFIGURAR,
-                           P.DASHBOARD_VER},
+    Perfil.GESTOR: set(P),
 }
 
 DESCRICOES_PERFIS = {
     Perfil.CIDADAO: "Cidadão (servidor, aposentado, pensionista, dependente ou responsável legal)",
-    Perfil.ANALISTA: "Analista previdenciário",
-    Perfil.REVISOR: "Revisor responsável pela decisão humana",
-    Perfil.GESTOR: "Gestor (indicadores e relatórios)",
-    Perfil.ADMINISTRADOR: "Administrador da plataforma",
+    Perfil.GESTOR: "Gestor (painel)",
 }
-
-# Permissões que JAMAIS podem ser concedidas ao administrador (segregação de funções).
-PROIBIDAS_ADMIN = {P.REVISAO_INDIVIDUAL_DECIDIR, P.RELATORIO_REVISAR}
-assert not (MATRIZ[Perfil.ADMINISTRADOR] & PROIBIDAS_ADMIN)
 
 
 def permissoes_de(perfis: list[str] | set[str]) -> set[str]:

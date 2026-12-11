@@ -33,7 +33,7 @@ class MinutaIndividual(UUIDPk, Base):
         UniqueConstraint("solicitacao_id", "versao", name="uq_minuta_versao"),
         CheckConstraint("situacao IN ('aguardando_revisao','aprovada','reprovada','em_correcao','substituida','invalidada')",
                         name="situacao_minuta"),
-        CheckConstraint("autoria IN ('agente','analista','revisor')", name="autoria_minuta"),
+        CheckConstraint("autoria IN ('agente','gestor','analista','revisor')", name="autoria_minuta"),
         {"schema": SCHEMA_OP},
     )
 

@@ -28,6 +28,7 @@
             "formulario",
             "documento",
             "complementacao",
+            "correcao_gestor",
             "correcao_analista",
             "transcricao"
           ],
@@ -452,6 +453,7 @@
       "default": "agente",
       "enum": [
         "agente",
+        "gestor",
         "analista",
         "revisor"
       ],

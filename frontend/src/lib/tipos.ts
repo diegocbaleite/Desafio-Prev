@@ -1,4 +1,6 @@
-export type Perfil = "CIDADAO" | "ANALISTA" | "REVISOR" | "GESTOR" | "ADMINISTRADOR";
+export type Perfil = "CIDADAO" | "GESTOR";
+
+export const NOMES_PERFIS: Record<Perfil, string> = { CIDADAO: "Cidadão", GESTOR: "Gestor (painel)" };
 
 export interface Usuario {
   id: string;
@@ -206,6 +208,14 @@ export interface Dicionario {
 }
 
 export interface Analise {
+  acoes: {
+    decidir: boolean;
+    editar_minuta: boolean;
+    corrigir_dados: boolean;
+    reprocessar: boolean;
+    assumir: boolean;
+    orientacao: string;
+  };
   solicitacao: SolicitacaoDetalhe;
   minuta_vigente: { id: string; versao: number; situacao: string; hash_conteudo: string } | null;
   dados_extraidos: {
@@ -224,6 +234,16 @@ export interface Analise {
   }[];
   verificacoes: { codigo: string; descricao: string; resultado: string; detalhe: string | null; fonte: string | null }[];
   minutas: MinutaInfo[];
+}
+
+export interface ResumoGestao {
+  total: number;
+  aguardando_aprovacao: number;
+  relatorios_pendentes: number;
+  em_correcao: number;
+  aguardando_cidadao: number;
+  respondidas: number;
+  por_situacao: Record<string, number>;
 }
 
 export interface Relatorio {

@@ -17,6 +17,9 @@
 | Exemplos de dashboard, minutas, decisões e respostas | [`exemplos/`](exemplos/) (descrição em [exemplos/README.md](exemplos/README.md)) |
 | Logs | [`exemplos/16`–`19`](exemplos/) (trilha de auditoria, integridade, monitoramento e execução do agente) |
 | Relatório técnico com limitações, custos e riscos | [07-relatorio-tecnico.md](07-relatorio-tecnico.md) |
+| Mapeamento dos serviços MTP01–MTP05 | [08-mapeamento-servicos-mtp01-mtp05.md](08-mapeamento-servicos-mtp01-mtp05.md) |
+| Integração n8n (automações, extra) | [09-integracao-n8n.md](09-integracao-n8n.md), [`n8n/workflows/`](../n8n/workflows/) |
+| Matriz de conformidade (RF01–RF12 × evidências) | [10-matriz-conformidade.md](10-matriz-conformidade.md) |
 
 ## Requisitos funcionais → onde estão implementados
 
@@ -29,6 +32,10 @@
 | RF06 Chatbot | [`agents/previa_chat.py`](../backend/app/agents/previa_chat.py), [`PreviaWidget.tsx`](../frontend/src/components/PreviaWidget.tsx) |
 | RF07 Dashboard | [`services/dashboard.py`](../backend/app/services/dashboard.py), [`painel-gestao.tsx`](../frontend/src/pages/painel-gestao.tsx) |
 | RF08 / RF09 Relatório e revisão | [`services/relatorios.py`](../backend/app/services/relatorios.py) |
-| RF10 Dicionário e entrega | [`domain/dicionario.py`](../backend/app/domain/dicionario.py), [`services/revisao_individual.py`](../backend/app/services/revisao_individual.py), [`painel-atendimento.tsx`](../frontend/src/pages/painel-atendimento.tsx) |
+| RF10 Dicionário e entrega | [`domain/dicionario.py`](../backend/app/domain/dicionario.py), [`services/revisao_individual.py`](../backend/app/services/revisao_individual.py), [`atendimento-gestor.tsx`](../frontend/src/pages/atendimento-gestor.tsx) |
 | RF11 Agente | [`agents/orquestrador.py`](../backend/app/agents/orquestrador.py), [`tools/`](../backend/app/tools/) |
 | RF12 Auditoria e falhas | [`services/auditoria.py`](../backend/app/services/auditoria.py), [`tools/registry.py`](../backend/app/tools/registry.py), [`workers/`](../backend/app/workers/) |
+
+- [MTPREV.AI e Intelligence Command Center](11-mtprev-ai-command-center.md) — PEAS, contratos, SSE, segurança, memória e 13 workflows.
+- [Roteiro da banca](12-roteiro-banca-ai.md) — sete cenários, reprodução e evidências reais.
+- [Consulta do Banco Central](13-recuperacao-consulta-bcb.md) — canal oficial do portal IF.data, recuperação da API e horário de Cuiabá.

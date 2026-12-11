@@ -1,17 +1,19 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { AuthProvider, useAuth } from "@/auth/AuthContext";
 import { LayoutPainel, LayoutPortal } from "@/components/layout";
 import { Alerta, Carregando } from "@/components/ui";
 import { ErroApi } from "@/lib/api";
 import { Assistente, Complementacao, EnvioDocumentos, MinhasSolicitacoes, Notificacoes, NovaSolicitacao, Perfil, RespostaAprovada, SolicitacaoDetalhePagina } from "@/pages/cidadao";
 import { Cadastro, Entrar, RecuperarSenha } from "@/pages/conta";
-import { AnaliseSolicitacao, FilaAnalista, FilaRevisao } from "@/pages/painel-atendimento";
-import { Acervo, Agente, Auditoria, Configuracoes, Dashboard, RelatorioDetalhe, Relatorios, Usuarios } from "@/pages/painel-gestao";
+import { CentralAprovacoes, PedidoGestor, SolicitacoesGestor } from "@/pages/atendimento-gestor";
+import { Acervo, Agente, Auditoria, Configuracoes, Dashboard, Usuarios } from "@/pages/painel-gestao";
+import { RelatorioDetalhe, Relatorios } from "@/pages/relatorios-gestor";
+import { IntelligenceCommandCenter } from "@/pages/intelligence-command-center";
 import { GestaoAtuarial } from "@/pages/gestao-atuarial";
 import { RoboBancos } from "@/pages/robo-bancos";
-import { Acessibilidade, Ajuda, Inicio, NaoEncontrado, Privacidade, Servicos, ServicoDetalhe, Simulador } from "@/pages/publico";
+import { Acessibilidade, Ajuda, Inicio, NaoEncontrado, Privacidade, Servicos, ServicoDetalhe } from "@/pages/publico";
 
 export function criarQueryClient() {
   return new QueryClient({
@@ -33,8 +35,14 @@ export function Protegida({ permissao, children }: { permissao?: string; childre
   if (carregando) return <Carregando texto="Verificando sessão…" />;
   if (!usuario) return <Navigate to={`/entrar?proximo=${encodeURIComponent(local.pathname + local.search)}`} replace />;
   if (permissao && !pode(permissao))
-    return <div className="mx-auto max-w-xl p-6"><Alerta tipo="erro" titulo="Acesso negado">Seu perfil não tem a permissão necessária ({permissao}).</Alerta></div>;
+    return <div className="mx-auto max-w-xl p-6"><Alerta tipo="erro" titulo="Acesso exclusivo do gestor">Entre com uma conta de Gestor para acessar o painel. Cidadãos acompanham seus pedidos em Minhas solicitações.</Alerta></div>;
   return <>{children}</>;
+}
+
+function AtendimentoLegado({ aprovacoes = false }: { aprovacoes?: boolean }) {
+  const { id } = useParams();
+  const local = useLocation();
+  return <Navigate replace to={`${id ? `/painel/solicitacoes/${id}` : aprovacoes ? "/painel/aprovacoes" : "/painel/solicitacoes"}${local.search}`} />;
 }
 
 export function Rotas() {
@@ -46,7 +54,7 @@ export function Rotas() {
         <Route index element={<Inicio />} />
         <Route path="servicos" element={<Servicos />} />
         <Route path="servicos/:codigo" element={<ServicoDetalhe />} />
-        <Route path="simulador" element={<Simulador />} />
+        <Route path="simulador" element={<Navigate to="/servicos" replace />} />
         <Route path="ajuda" element={<Ajuda />} />
         <Route path="privacidade" element={<Privacidade />} />
         <Route path="acessibilidade" element={<Acessibilidade />} />
@@ -64,12 +72,15 @@ export function Rotas() {
         <Route path="notificacoes" element={s(<Notificacoes />)} />
         <Route path="*" element={<NaoEncontrado />} />
       </Route>
-      <Route path="painel" element={s(<LayoutPainel />)}>
-        <Route index element={<Navigate to="/painel/fila" replace />} />
-        <Route path="fila" element={p("solicitacao:ler_atribuida", <FilaAnalista />)} />
-        <Route path="fila/:id" element={p("solicitacao:ler_atribuida", <AnaliseSolicitacao modo="analista" />)} />
-        <Route path="revisao" element={p("revisao_individual:decidir", <FilaRevisao />)} />
-        <Route path="revisao/:id" element={p("revisao_individual:decidir", <AnaliseSolicitacao modo="revisor" />)} />
+      <Route path="painel" element={p("dashboard:ver", <LayoutPainel />)}>
+        <Route index element={<Navigate to="/painel/dashboard" replace />} />
+        <Route path="solicitacoes" element={p("solicitacao:ler_todas", <SolicitacoesGestor />)} />
+        <Route path="solicitacoes/:id" element={p("minuta:ler", <PedidoGestor />)} />
+        <Route path="aprovacoes" element={p("revisao_individual:decidir", <CentralAprovacoes />)} />
+        <Route path="fila" element={<AtendimentoLegado />} />
+        <Route path="fila/:id" element={<AtendimentoLegado />} />
+        <Route path="revisao" element={<AtendimentoLegado aprovacoes />} />
+        <Route path="revisao/:id" element={<AtendimentoLegado aprovacoes />} />
         <Route path="dashboard" element={p("dashboard:ver", <Dashboard />)} />
         <Route path="atuarial" element={p("dashboard:ver", <GestaoAtuarial />)} />
         <Route path="bancos" element={p("dashboard:ver", <RoboBancos />)} />
@@ -77,6 +88,7 @@ export function Rotas() {
         <Route path="relatorios/:id" element={p("relatorio:ler", <RelatorioDetalhe />)} />
         <Route path="acervo" element={p("acervo:ler", <Acervo />)} />
         <Route path="agente" element={p("processamento:monitorar", <Agente />)} />
+        <Route path="inteligencia" element={p("processamento:monitorar", <IntelligenceCommandCenter />)} />
         <Route path="auditoria" element={p("auditoria:ler", <Auditoria />)} />
         <Route path="usuarios" element={p("usuario:gerenciar", <Usuarios />)} />
         <Route path="configuracoes" element={p("parametros:configurar", <Configuracoes />)} />

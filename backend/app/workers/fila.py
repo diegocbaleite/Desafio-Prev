@@ -63,6 +63,8 @@ def executar(tarefa_id: uuid.UUID) -> dict:
             return {"ignorada": True, "motivo": "em execução por outro worker ou inexistente"}
         if t.situacao in ("concluida", "cancelada"):
             return {"ignorada": True, "motivo": f"tarefa {t.situacao}"}
+        if t.situacao == "executando" and t.iniciada_em and t.iniciada_em > datetime.now(UTC) - timedelta(minutes=15):
+            return {"ignorada": True, "motivo": "tarefa com lease de execução vigente"}
         if t.tentativas >= t.max_tentativas:
             t.situacao = "falha"
             db.commit()

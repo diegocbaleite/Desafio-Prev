@@ -154,6 +154,9 @@ def revisar_relatorio(relatorio_id: uuid.UUID, dados: RevisaoRelatorioIn, ator: 
                       db: Session = Depends(get_db)):
     r = relatorios.revisar(db, ator, relatorio_id, dados.decisao, dados.justificativa, dados.versao, dados.texto_editado)
     db.commit()
+    from app.services.telemetria import emitir
+    emitir("HUMAN_REVIEW_APPROVED" if dados.decisao == "aprovar" else "HUMAN_REVIEW_REJECTED" if dados.decisao == "reprovar" else "DRAFT_GENERATED",
+        {"relatorio_id": str(r.id), "versao": r.versao, "estado": r.situacao, "decisao": dados.decisao})
     return r
 
 
@@ -305,7 +308,10 @@ agente = APIRouter(prefix="/agente", tags=["Agente TchapIA Orchestrator"])
 
 @agente.get("/especificacao", summary="Quadro PEAS, limites de autonomia e contratos das ferramentas")
 def especificacao(_: Ator = Depends(exigir(P.PROCESSAMENTO_MONITORAR))):
+    from app.tools.especializadas import REGISTRO_MTP
     return {"nome": NOME, "peas": PEAS, "limites_autonomia": LIMITES_AUTONOMIA,
+            "ferramentas_especializadas": [{"nome": f.nome, "descricao": f.descricao,
+                "entrada": f.entrada.model_json_schema(), "saida": f.saida.model_json_schema()} for f in REGISTRO_MTP.listar()],
             "ferramentas": [{"nome": f.nome, "descricao": f.descricao, "papeis": sorted(f.papeis),
                              "entrada": f.entrada.model_json_schema(), "saida": f.saida.model_json_schema()} for f in REGISTRO.listar()]}
 
@@ -366,9 +372,12 @@ def criar_usuario(dados: UsuarioAdminIn, ator: Ator = Depends(exigir(P.USUARIO_G
 
 def _perfis(db: Session, codigos: list[str]) -> list[Perfil]:
     validos = {p.value for p in PerfilEnum}
-    if not codigos or any(c not in validos for c in codigos):
-        raise ErroAplicacao(f"Perfis válidos: {sorted(validos)}.")
-    return list(db.scalars(select(Perfil).where(Perfil.codigo.in_(codigos))).all())
+    if len(codigos) != 1 or any(c not in validos for c in codigos):
+        raise ErroAplicacao(f"Selecione um perfil: {sorted(validos)}.")
+    perfis = list(db.scalars(select(Perfil).where(Perfil.codigo.in_(codigos))).all())
+    if len(perfis) != 1:
+        raise ErroAplicacao("Perfil não configurado no banco. Execute a carga inicial.")
+    return perfis
 
 
 @admin.patch("/usuarios/{usuario_id}", response_model=UsuarioOut)
@@ -379,6 +388,8 @@ def atualizar_usuario(usuario_id: uuid.UUID, dados: UsuarioAdminUpdate, ator: At
         raise NaoEncontrado("Usuário não encontrado.")
     if u.id == ator.usuario_id and dados.ativo is False:
         raise Conflito("Você não pode desativar o próprio usuário.")
+    if u.id == ator.usuario_id and dados.perfis is not None and dados.perfis != [PerfilEnum.GESTOR]:
+        raise Conflito("Você não pode remover seu próprio acesso de gestor.")
     if dados.perfis is not None:
         u.perfis = _perfis(db, dados.perfis)
     if dados.ativo is not None:

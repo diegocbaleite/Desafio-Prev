@@ -62,6 +62,26 @@ def test_datas_base_candidatas():
     assert robo_bancos._datas_base_candidatas(date(2027, 1, 5), 2) == ["202703", "202612"]
 
 
+def test_ultima_data_nao_consulta_trimestre_aberto_e_recupera_500():
+    import httpx
+    consultadas = []
+    def responder(request):
+        am = request.url.params["@AnoMes"]
+        consultadas.append(am)
+        return httpx.Response(500 if am == "202609" else 200, json={"value": [{"ok": True}]}, request=request)
+    with httpx.Client(transport=httpx.MockTransport(responder)) as c:
+        assert robo_bancos._ultima_data_base(c, date(2026, 12, 11)) == "202606"
+    assert consultadas == ["202609", "202606"]
+
+
+def test_indisponibilidade_total_e_http_nao_sao_apresentados_como_sucesso():
+    import httpx
+    import pytest
+    with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(500, request=request))) as c:
+        with pytest.raises(httpx.HTTPStatusError):
+            robo_bancos._ultima_data_base(c, date(2026, 12, 11))
+
+
 def test_ultimo_usa_retrato_inicial_quando_nao_ha_consulta(tmp_path, monkeypatch):
     monkeypatch.setattr(robo_bancos, "_arquivo", lambda: tmp_path / "ranking.json")
     r = robo_bancos.ultimo()

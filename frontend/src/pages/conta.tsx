@@ -55,7 +55,9 @@ export function Entrar() {
         </CardContent>
       </Card>
       <Alerta tipo="info" className="mt-4" titulo="Contas de demonstração (fictícias)">
-        <p>cidadao@, analista@, revisor@, revisor2@, gestor@ e admin@demo.mtprev.example — senha definida em SEED_SENHA_DEMO (padrão do .env.example).</p>
+        <p><strong>Cidadão:</strong> diego@demo.mtprev.example</p>
+        <p><strong>Gestor (painel):</strong> gestor@demo.mtprev.example</p>
+        <p className="mt-2">Senha definida na configuração da demonstração. Você também pode criar outras contas de cidadão.</p>
       </Alerta>
     </Pagina>
   );

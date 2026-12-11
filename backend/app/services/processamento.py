@@ -83,6 +83,8 @@ def consolidar_dados(db: Session, sol: Solicitacao) -> dict[str, DadoVerificado]
     """Formulário + complementações + campos extraídos de arquivos estruturados (com origem). Nada é inferido."""
     cfg = catalogo.servico(sol.categoria) or {"campos": []}
     nomes = {c["nome"] for c in cfg["campos"]}
+    for cod in (sol.dados_informados or {}).get("servicos_adicionais", []):
+        nomes.update(c["nome"] for c in (catalogo.servico(cod) or {"campos": []})["campos"])
     dados: dict[str, DadoVerificado] = {}
     for k, v in (sol.dados_informados or {}).items():
         if k in nomes and v not in (None, ""):
@@ -97,7 +99,7 @@ def consolidar_dados(db: Session, sol: Solicitacao) -> dict[str, DadoVerificado]
     for de, nome_doc in extraidos:
         if de.campo not in dados or de.corrigido_por_id:
             dados[de.campo] = DadoVerificado(valor=de.valor_normalizado or de.valor,
-                                             origem="correcao_analista" if de.corrigido_por_id else "documento",
+                                             origem="correcao_gestor" if de.corrigido_por_id else "documento",
                                              documento=nome_doc, pagina=de.pagina, linha=de.linha, trecho=(de.trecho or "")[:300])
     return dados
 
@@ -126,7 +128,7 @@ def validar_dados(db: Session, sol: Solicitacao, execucao_id: uuid.UUID | None =
     textos_por_tipo: dict[str, str] = {}
     for doc in db.scalars(select(SolicitacaoDocumento).where(SolicitacaoDocumento.solicitacao_id == sol.id,
                                                               SolicitacaoDocumento.status == "processado")):
-        texto = " ".join(db.scalars(select(DadoExtraido.trecho).where(DadoExtraido.documento_id == doc.id)).all())
+        texto = " ".join(t for t in db.scalars(select(DadoExtraido.trecho).where(DadoExtraido.documento_id == doc.id)) if t)
         textos_por_tipo[doc.tipo_documental or "?"] = textos_por_tipo.get(doc.tipo_documental or "?", "") + " " + texto
     for r in cfg.get("regras", []):
         termos = r.get("verificacao_texto")
@@ -229,7 +231,7 @@ def _consulta_rag(sol: Solicitacao, cfg: dict) -> str:
 
 
 def gerar_minuta(db: Session, sol: Solicitacao, execucao_id: uuid.UUID | None = None, *, evidencias: recuperacao.ResultadoBusca | None = None,
-                 simulacao: dict | None = None) -> dict:
+                 simulacao: dict | None = None, analises: list[dict] | None = None) -> dict:
     """Monta o dicionário RF10 e a minuta. Idempotente pelo hash das entradas (não duplica em retomadas)."""
     s = get_settings()
     cfg = catalogo.servico(sol.categoria) or {}
@@ -244,7 +246,7 @@ def gerar_minuta(db: Session, sol: Solicitacao, execucao_id: uuid.UUID | None = 
     entrada_hash = hashlib.sha256(json.dumps({
         "dados": {k: v.model_dump() for k, v in dados.items()}, "verifs": [v.model_dump() for v in verifs],
         "pend": [p.model_dump() for p in pend], "fontes": [f.identificador + str(f.pagina) for f in fontes],
-        "sim": simulacao, "modelo": llm.nome_modelo(), "prompt": s.versao_prompt}, sort_keys=True, default=str).encode()).hexdigest()
+        "sim": simulacao, "analises": analises or [], "modelo": llm.nome_modelo(), "prompt": s.versao_prompt}, sort_keys=True, default=str).encode()).hexdigest()
     existente = db.scalar(select(MinutaIndividual).where(MinutaIndividual.solicitacao_id == sol.id,
                                                          MinutaIndividual.hash_entrada == entrada_hash,
                                                          MinutaIndividual.situacao == "aguardando_revisao"))
@@ -268,6 +270,9 @@ def gerar_minuta(db: Session, sol: Solicitacao, execucao_id: uuid.UUID | None = 
                         else "orientacao_fundamentada"), "Documentação exigida identificada e orientação fundamentada nas fontes."
     resp = geracao.gerar(_consulta_rag(sol, cfg), busca, contexto_extra=resumo, formal=True)
     texto = _redigir_minuta(sol, servico_nome, tipo, resumo, pend, resp, simulacao)
+    if analises:
+        texto += "\n\nAnálises coordenadas pelo MTPREV.AI (sujeitas à aprovação humana):\n" + "\n".join(
+            f"{a['servico']}: {a['resumo']}" for a in analises)
     numero = (db.scalar(select(func.max(MinutaIndividual.versao)).where(MinutaIndividual.solicitacao_id == sol.id)) or 0) + 1
     dic = DicionarioResposta(
         protocolo=sol.protocolo, categoria=sol.categoria, servico_nome=servico_nome, dados_extraidos=dados, verificacoes=verifs,
@@ -278,6 +283,8 @@ def gerar_minuta(db: Session, sol: Solicitacao, execucao_id: uuid.UUID | None = 
         minuta_resposta=texto, versao=numero, gerado_em=datetime.now(UTC), modelo=resp.modelo, versao_prompt=s.versao_prompt,
         execucao_id=str(execucao_id) if execucao_id else None,
         limitacoes=[x for x in [cfg.get("limitacoes"), "Protótipo acadêmico sem integração com sistemas oficiais."] if x])
+    if analises and dic.resultado_proposto:
+        dic.resultado_proposto.detalhes = {**(dic.resultado_proposto.detalhes or {}), "analises": analises}
     for antiga in db.scalars(select(MinutaIndividual).where(MinutaIndividual.solicitacao_id == sol.id,
                                                             MinutaIndividual.situacao == "aguardando_revisao")):
         antiga.situacao = "substituida"

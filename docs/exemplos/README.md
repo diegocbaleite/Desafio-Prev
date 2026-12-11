@@ -3,6 +3,12 @@
 Arquivos gerados pela própria plataforma, executando os fluxos pela API sobre o **acervo real** importado do portal
 MTPrev. Os usuários e as solicitações são **fictícios**. Para regenerar (com o PostgreSQL de desenvolvimento ligado):
 
+Os arquivos desta pasta registram execuções anteriores, com a antiga separação entre analista, revisor e administrador.
+Na versão acadêmica atual existem apenas **Cidadão** e **Gestor (painel)**. O gestor pode editar e aprovar em ações
+separadas, sempre exigindo nova aprovação da versão atual. A antiga evidência `08-edicao-exige-segundo-revisor.json`
+é histórica; o gerador atualizado produz `08-edicao-exige-nova-aprovacao.json`. O roteiro atual está na
+[matriz de testes](../06-matriz-de-testes.md).
+
 ```bash
 cd backend && ../.venv/Scripts/python -m pytest tests/gerar_exemplos.py --no-cov
 ```

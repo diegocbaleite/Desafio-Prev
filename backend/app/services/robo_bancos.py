@@ -102,11 +102,24 @@ def _datas_base_candidatas(hoje: date, quantas: int = 6) -> list[str]:
 
 
 def _ultima_data_base(cliente: httpx.Client, hoje: date) -> str:
+    ultima_falha = None
     for am in _datas_base_candidatas(hoje):
+        # Um trimestre ainda em curso não tem demonstrativo fechado/publicado.
+        if am >= hoje.strftime("%Y%m"):
+            continue
         url = (f"{OLINDA}/IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)"
                f"?@AnoMes={am}&@TipoInstituicao=1&@Relatorio='1'&$top=1&$format=json")
-        if _get_json(cliente, url)["value"]:
-            return am
+        try:
+            if _get_json(cliente, url)["value"]:
+                return am
+        except httpx.HTTPStatusError as e:
+            # IF.data também responde 500 para datas sem publicação; tente a anterior.
+            if e.response.status_code not in (400, 404, 500):
+                raise
+            ultima_falha = e
+            log.warning("ifdata_data_base_indisponivel data_base=%s http=%s", am, e.response.status_code)
+    if ultima_falha is not None:
+        raise ultima_falha
     raise RuntimeError("Nenhuma data-base do IF.data encontrada nos últimos trimestres.")
 
 
@@ -123,16 +136,16 @@ def coletar(hoje: date | None = None) -> dict:
     """Baixa os dados brutos do BCB (rede). Separado de `ranquear` para permitir teste sem rede."""
     hoje = hoje or date.today()
     with httpx.Client(timeout=TIMEOUT, headers={"Accept": "application/json"}, follow_redirects=True) as c:
-        anomes = _ultima_data_base(c, hoje)
-        cadastro = _get_json(c, f"{OLINDA}/IfDataCadastro(AnoMes=@AnoMes)?@AnoMes={anomes}&$format=json")["value"]
-        return {
-            "anomes": anomes,
-            "cadastro": cadastro,
-            "resumo": _valores(c, anomes, "1"),
-            "capital": _valores(c, anomes, "5"),
-            "selic_meta": _serie_sgs(c, 432),
-            "ipca_12m": _serie_sgs(c, 13522),
-        }
+        from app.services import ifdata_portal
+        try:
+            bruto = ifdata_portal.coletar(c, _get_json, hoje, COLUNAS)
+        except (httpx.HTTPError, ValueError, KeyError, StopIteration, TypeError):
+            log.warning("ifdata_portal_indisponivel_tentando_olinda")
+            anomes = _ultima_data_base(c, hoje)
+            cadastro = _get_json(c, f"{OLINDA}/IfDataCadastro(AnoMes=@AnoMes)?@AnoMes={anomes}&$format=json")["value"]
+            bruto = {"anomes": anomes, "cadastro": cadastro, "resumo": _valores(c, anomes, "1"),
+                     "capital": _valores(c, anomes, "5"), "canal_coleta": "olinda"}
+        return {**bruto, "selic_meta": _serie_sgs(c, 432), "ipca_12m": _serie_sgs(c, 13522)}
 
 
 # ------------------------------------------------------------------ cálculo
@@ -253,6 +266,7 @@ def ranquear(bruto: dict, segmentos: tuple[str, ...] = SEGMENTOS_PADRAO) -> dict
             {"nome": "SGS — Banco Central do Brasil", "url": "https://www3.bcb.gov.br/sgspub/"},
         ],
         "bancos": elegiveis,
+        "canal_coleta": bruto.get("canal_coleta", "olinda"),
     }
 
 
@@ -299,8 +313,14 @@ def _rodar() -> None:
         atualizar()
     except Exception as e:  # falha do BCB: mantém o último ranking salvo e informa o erro na tela
         log.warning("robo_bancos_falhou", extra={"erro": f"{type(e).__name__}: {e}"})
-        erro = (str(e) if isinstance(e, PrazoEsgotado)
-                else "O Banco Central não respondeu (serviço IF.data lento ou fora do ar). Tente novamente mais tarde.")
+        if isinstance(e, (PrazoEsgotado, httpx.TimeoutException)):
+            erro = "A consulta ao Banco Central excedeu o tempo de espera. Tente novamente mais tarde."
+        elif isinstance(e, httpx.HTTPStatusError):
+            erro = f"O serviço IF.data retornou HTTP {e.response.status_code}. A atualização não foi concluída."
+        elif isinstance(e, httpx.RequestError):
+            erro = "Não foi possível conectar ao Banco Central. Tente novamente mais tarde."
+        else:
+            erro = "Falha no processamento da atualização. Consulte o registro técnico da operação."
     with _trava:
         _execucao.update(executando=False, terminado_em=datetime.now(UTC).isoformat(), erro=erro)
 

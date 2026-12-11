@@ -31,7 +31,7 @@ class Ator:
 
     @property
     def perfil_principal(self) -> str:
-        ordem = [Perfil.ADMINISTRADOR, Perfil.GESTOR, Perfil.REVISOR, Perfil.ANALISTA, Perfil.CIDADAO]
+        ordem = [Perfil.GESTOR, Perfil.CIDADAO]
         for p in ordem:
             if p.value in self.perfis:
                 return p.value

@@ -28,6 +28,8 @@ def login(db: Session, email: str, senha: str, ip: str | None) -> tuple[Usuario,
         auditoria.registrar(db, "auth.login_falhou", "usuario", u.id if u else None, resultado="falha", ip=ip,
                             detalhes={"motivo": "credenciais" if not (u and not u.ativo) else "inativo"})
         db.commit()
+        from app.services.telemetria import emitir
+        emitir("SECURITY_ALERT", {"categoria": "autenticacao", "motivo": "credenciais_invalidas", "estado": "bloqueado"})
         raise NaoAutorizado("E-mail ou senha inválidos.")
     if senhas.precisa_rehash(u.senha_hash):
         u.senha_hash = senhas.gerar_hash(senha)
@@ -82,7 +84,7 @@ def logout(db: Session, valor: str | None, ip: str | None) -> None:
 
 
 def cadastrar(db: Session, nome: str, email: str, senha: str, aceite: bool, ip: str | None) -> Usuario:
-    """Cadastro acadêmico: sempre perfil CIDADAO (elevação de perfil só por administrador)."""
+    """Cadastro acadêmico: sempre Cidadão; somente o gestor pode alterar o perfil pelo painel."""
     ratelimit.verificar(f"cadastro:{ip}", 5)
     if not aceite:
         raise ErroAplicacao("É necessário aceitar a política de privacidade.")

@@ -32,13 +32,8 @@ log = logging.getLogger("mtprev.seed")
 
 DOMINIO = "demo.mtprev.example"
 USUARIOS_DEMO = [
-    ("Maria Fictícia da Silva", f"cidadao@{DOMINIO}", ["CIDADAO"]),
-    ("João Exemplo Pereira", f"cidadao2@{DOMINIO}", ["CIDADAO"]),
-    ("Ana Analista (fictícia)", f"analista@{DOMINIO}", ["ANALISTA"]),
-    ("Rui Revisor (fictício)", f"revisor@{DOMINIO}", ["REVISOR"]),
-    ("Rita Revisora (fictícia)", f"revisor2@{DOMINIO}", ["REVISOR"]),
+    ("Diego Exemplo (fictício)", f"diego@{DOMINIO}", ["CIDADAO"]),
     ("Gil Gestor (fictício)", f"gestor@{DOMINIO}", ["GESTOR"]),
-    ("Ada Administradora (fictícia)", f"admin@{DOMINIO}", ["ADMINISTRADOR"]),
 ]
 
 PARAMETROS = {
@@ -46,7 +41,7 @@ PARAMETROS = {
     "chat.retencao_dias": ({"valor": get_settings().retencao_conversas_dias}, "Retenção das conversas do assistente (dias)."),
     "rag.top_k": ({"valor": get_settings().rag_top_k}, "Trechos recuperados por consulta."),
     "rag.cobertura_minima": ({"valor": 0.4}, "Cobertura mínima de termos para considerar a evidência suficiente."),
-    "revisao.segregacao_funcoes": ({"valor": True}, "O autor de uma versão não pode aprová-la (não editável pela interface)."),
+    "revisao.aprovacao_humana": ({"valor": True}, "Cada versão exige aprovação explícita do gestor antes da publicação (controle por código)."),
     "aviso.prototipo": ({"valor": "Protótipo acadêmico não oficial. Não substitui o atendimento do MTPrev."},
                         "Aviso exibido no portal."),
 }
@@ -128,12 +123,12 @@ def demo() -> dict:
 
     with sessao() as db:
         us = {u.email: u for u in db.scalars(select(Usuario).where(Usuario.email.like(f"%@{DOMINIO}")))}
-    cidadaos = [us[f"cidadao@{DOMINIO}"], us[f"cidadao2@{DOMINIO}"]]
-    revisor = us[f"revisor@{DOMINIO}"]
+    cidadaos = [us[f"diego@{DOMINIO}"]]
+    revisor = us[f"gestor@{DOMINIO}"]
     res = {"criadas": 0, "decisoes": 0, "situacoes": {}}
     for i, (cod, completo, decisao) in enumerate(ROTEIRO):
         cfg = catalogo.servico(cod)
-        c = cidadaos[i % 2]
+        c = cidadaos[i % len(cidadaos)]
         ator = Ator.de(c.id, ["CIDADAO"], nome=c.nome)
         dados = {f["nome"]: _valor(f, i) for f in cfg["campos"]}
         if cod == "MTP04":  # Análise documental: confere contra a lista do serviço de referência
@@ -158,7 +153,7 @@ def demo() -> dict:
                 m = rev.minuta_vigente(db, sid)
                 s = db.get(Solicitacao, sid)
                 if m and s and s.situacao == "AGUARDANDO_REVISAO":
-                    rev.decidir(db, Ator.de(revisor.id, ["REVISOR"], nome=revisor.nome), sid, decisao,
+                    rev.decidir(db, Ator.de(revisor.id, ["GESTOR"], nome=revisor.nome), sid, decisao,
                                 "Decisão registrada no roteiro de demonstração (dados fictícios).", m.versao, m.hash_conteudo)
                     res["decisoes"] += 1
     with sessao() as db:

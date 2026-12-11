@@ -78,6 +78,18 @@ def banco():
 
     seed.estrutura()
     seed.usuarios_demo(SENHA)
+    # Contas extras apenas dos testes para verificar isolamento; a demonstração tem Diego e Gestor.
+    from sqlalchemy import select
+
+    from app.core.database import sessao
+    from app.models.usuarios import Perfil, Usuario
+    from app.security import senhas
+
+    with sessao() as db:
+        perfis = {p.codigo: p for p in db.scalars(select(Perfil))}
+        for email, codigo in ((f"cidadao2@{DOM}", "CIDADAO"), (f"gestor2@{DOM}", "GESTOR")):
+            db.add(Usuario(nome="Pessoa fictícia de teste", email=email, senha_hash=senhas.gerar_hash(SENHA),
+                           perfis=[perfis[codigo]]))
     _acervo_sintetico()
     yield
 

@@ -11,8 +11,15 @@ from sqlalchemy.orm import Session
 from app.api.deps import ator_atual, exigir
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.errors import ArquivoInvalido, ErroAplicacao, NaoEncontrado
-from app.domain.estados import PERMITE_COMPLEMENTACAO, ROTULOS, Situacao
+from app.core.errors import ArquivoInvalido, Conflito, ErroAplicacao, NaoEncontrado
+from app.domain.estados import (
+    PERMITE_COMPLEMENTACAO,
+    PERMITE_CORRIGIR_DADOS,
+    PERMITE_REPROCESSAR,
+    ROTULOS,
+    Situacao,
+)
+from app.models.gestao import RelatorioGerencial
 from app.models.operacional import (
     DadoExtraido,
     Pendencia,
@@ -35,7 +42,7 @@ from app.schemas.comum import (
 )
 from app.security.contexto import Ator
 from app.security.rbac import P
-from app.services import auditoria, storage
+from app.services import atendimento, auditoria, storage
 from app.services import revisao_individual as rev
 from app.services import solicitacoes as svc
 from app.workers import fila
@@ -121,6 +128,18 @@ def listar(situacao: str | None = None, categoria: str | None = None, busca: str
     return Pagina(itens=[_resumo(db, s, ator) for s in itens], total=total, pagina=pagina, tamanho=tamanho)
 
 
+@router.get("/resumo-gestao", summary="Contadores do atendimento e das aprovações do gestor")
+def resumo_gestao(_: Ator = Depends(exigir(P.SOLICITACAO_LER_TODAS)), db: Session = Depends(get_db)):
+    contagens = dict(db.execute(select(Solicitacao.situacao, func.count()).group_by(Solicitacao.situacao)).all())
+    relatorios = db.scalar(select(func.count()).select_from(RelatorioGerencial).where(
+        RelatorioGerencial.situacao.in_(["aguardando_revisao", "em_correcao"]))) or 0
+    return {"total": sum(contagens.values()), "por_situacao": contagens,
+            "aguardando_aprovacao": contagens.get(Situacao.AGUARDANDO_REVISAO, 0), "relatorios_pendentes": relatorios,
+            "em_correcao": contagens.get(Situacao.EM_CORRECAO, 0) + contagens.get(Situacao.REPROVADA, 0),
+            "aguardando_cidadao": contagens.get(Situacao.AGUARDANDO_COMPLEMENTACAO, 0),
+            "respondidas": contagens.get(Situacao.RESPONDIDA, 0)}
+
+
 @router.get("/{solicitacao_id}", response_model=SolicitacaoDetalhe)
 def detalhe(solicitacao_id: uuid.UUID, ator: Ator = Depends(ator_atual), db: Session = Depends(get_db)):
     return _detalhe(db, repo.obter(db, ator, solicitacao_id), ator)
@@ -181,7 +200,7 @@ def arquivo(solicitacao_id: uuid.UUID, documento_id: uuid.UUID, ator: Ator = Dep
                              "Content-Security-Policy": "sandbox", "Cache-Control": "no-store"})
 
 
-# ----------------------------------------------------------------- operações internas (analista/revisor)
+# ----------------------------------------------------------------- operações do gestor
 @router.get("/{solicitacao_id}/analise", summary="Dados internos: extrações, verificações, minutas, fontes")
 def analise(solicitacao_id: uuid.UUID, ator: Ator = Depends(exigir(P.MINUTA_LER)), db: Session = Depends(get_db)):
     sol = repo.obter(db, ator, solicitacao_id)
@@ -194,6 +213,7 @@ def analise(solicitacao_id: uuid.UUID, ator: Ator = Depends(exigir(P.MINUTA_LER)
     vig = minuta_vigente(db, sol.id)
     return {
         "solicitacao": _detalhe(db, sol, ator).model_dump(mode="json"),
+        "acoes": atendimento.acoes_disponiveis(db, ator, sol, vig),
         "minuta_vigente": ({"id": str(vig.id), "versao": vig.versao, "situacao": vig.situacao, "hash_conteudo": vig.hash_conteudo}
                            if vig else None),
         "dados_extraidos": [{"id": str(d.id), "documento": nome, "tipo": d.tipo, "campo": d.campo, "valor": d.valor,
@@ -215,13 +235,17 @@ def analise(solicitacao_id: uuid.UUID, ator: Ator = Depends(exigir(P.MINUTA_LER)
 def corrigir_dado(solicitacao_id: uuid.UUID, dado_id: uuid.UUID, dados: CorrecaoDadoIn,
                   ator: Ator = Depends(exigir(P.DADOS_CORRIGIR)), db: Session = Depends(get_db)):
     sol = repo.obter(db, ator, solicitacao_id, para_atualizar=True)
+    if sol.situacao not in PERMITE_CORRIGIR_DADOS:
+        raise Conflito("Não é possível corrigir dados nesta situação. Retifique a resposta antes de alterar um pedido já respondido.")
     d = db.scalar(select(DadoExtraido).where(DadoExtraido.id == dado_id, DadoExtraido.solicitacao_id == sol.id))
-    if d is None:
+    if d is None or d.tipo != "campo" or not d.campo:
         raise NaoEncontrado("Dado não encontrado.")
     d.valor_original = d.valor_original if d.valor_original is not None else d.valor
     d.valor, d.valor_normalizado = dados.valor, dados.valor
     d.corrigido_por_id, d.corrigido_em = ator.usuario_id, datetime.now(UTC)
-    svc.registrar_historico(db, sol, "dado_corrigido", f"Dado '{d.campo or d.tipo}' corrigido pelo analista.", ator, visivel=False)
+    if sol.situacao == Situacao.AGUARDANDO_REVISAO:
+        svc.transitar(db, sol, Situacao.EM_CORRECAO, "dados_corrigidos", "Dados corrigidos pelo gestor; aguardando nova análise.", ator)
+    svc.registrar_historico(db, sol, "dado_corrigido", f"Dado '{d.campo}' corrigido pelo gestor.", ator, visivel=False)
     auditoria.registrar(db, "dado_extraido.corrigido", "dado_extraido", d.id, usuario_id=ator.usuario_id, protocolo=sol.protocolo,
                         detalhes={"campo": d.campo, "justificativa": dados.justificativa})
     db.commit()
@@ -231,9 +255,7 @@ def corrigir_dado(solicitacao_id: uuid.UUID, dado_id: uuid.UUID, dados: Correcao
 @router.post("/{solicitacao_id}/reprocessar", summary="Reprocessa (após reprovação, correção ou erro)")
 def reprocessar(solicitacao_id: uuid.UUID, ator: Ator = Depends(exigir(P.SOLICITACAO_REPROCESSAR)), db: Session = Depends(get_db)):
     sol = repo.obter(db, ator, solicitacao_id)
-    permitidas = {Situacao.REPROVADA.value, Situacao.EM_CORRECAO.value, Situacao.ERRO_PROCESSAMENTO.value,
-                  Situacao.AGUARDANDO_COMPLEMENTACAO.value, Situacao.RECEBIDA.value}
-    if sol.situacao not in permitidas:
+    if sol.situacao not in PERMITE_REPROCESSAR:
         raise ErroAplicacao(f"Reprocessamento não permitido na situação {sol.situacao}.")
     tarefa = fila.enfileirar(db, "reprocessar_correcao", sol.id, uuid.uuid4())
     auditoria.registrar(db, "solicitacao.reprocessamento_solicitado", "solicitacao", sol.id, usuario_id=ator.usuario_id,
@@ -244,7 +266,7 @@ def reprocessar(solicitacao_id: uuid.UUID, ator: Ator = Depends(exigir(P.SOLICIT
     return {"situacao": repo.obter(db, ator, solicitacao_id).situacao, "tarefa_id": str(tarefa.id)}
 
 
-@router.post("/{solicitacao_id}/atribuir", summary="Atribui ao analista autenticado")
+@router.post("/{solicitacao_id}/atribuir", summary="Define o gestor autenticado como responsável")
 def atribuir(solicitacao_id: uuid.UUID, ator: Ator = Depends(exigir(P.SOLICITACAO_ATRIBUIR)), db: Session = Depends(get_db)):
     sol = svc.atribuir(db, ator, solicitacao_id, None)
     db.commit()

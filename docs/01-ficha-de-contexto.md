@@ -16,28 +16,23 @@ domínio ficam separados dos componentes comuns da plataforma:
 | --- | --- |
 | **Secretaria / órgão** | **MTPrev — Mato Grosso Previdência**, autarquia gestora do Regime Próprio de Previdência Social (RPPS) dos servidores do Estado de Mato Grosso. O protótipo representa o atendimento ao segurado (servidores, aposentados, pensionistas e dependentes) e a gestão desse atendimento. |
 | **Situação-problema** | O segurado precisa reunir informações espalhadas em mais de 4 mil páginas e cerca de 3,8 mil documentos do portal (cartilhas, checklists, manuais, formulários) para saber quais documentos apresentar e qual regra se aplica ao seu caso. Pedidos chegam incompletos, o que gera idas e vindas, e a equipe gasta tempo conferindo documentação e respondendo dúvidas repetidas. A aplicação organiza o pedido, confere a documentação com a lista oficial, fundamenta a orientação nos documentos do próprio MTPrev e deixa a decisão sempre com um servidor. |
-| **Serviços atendidos** | 10 serviços (MTP01–MTP10): aposentadoria, simulação previdenciária, pensão por morte, averbação de tempo de contribuição, Certidão de Tempo de Contribuição (CTC), prova de vida, censo previdenciário, revisão de benefício, conferência de documentação e andamento de solicitação. Detalhes na tabela abaixo. |
+| **Serviços atendidos** | 5 serviços do protótipo (MTP01–MTP05): aposentadoria, simulação previdenciária orientativa, averbação, análise documental e consulta de protocolo. O mapeamento com o catálogo original está em `docs/08-mapeamento-servicos-mtp01-mtp05.md`. |
 | **Limites de competência** | O protótipo **instrui e orienta**. Não concede, nega nem revisa benefícios. Não consulta sistemas internos (SEAP, SISPREV, Portal do Servidor) e não calcula proventos. Categorias de aposentadoria sem regra implementada (policiais, atividade especial, pessoa com deficiência) vão para análise humana. |
 | **Dados e documentos** | Campos obrigatórios e documentos exigidos por serviço vêm do catálogo. Formatos aceitos: texto digitado, áudio, PDF textual e digitalizado (OCR), imagem, DOCX, JSON, XLSX, CSV e TXT, até 15 MB por arquivo. O tipo real do arquivo é conferido pelo conteúdo, não pela extensão. **Fontes autorizadas:** somente páginas e documentos públicos de `mtprev.mt.gov.br`, coletados em dezembro de 2026. Documentos com dados pessoais de terceiros não entram no acervo. Os dados pessoais de simulação são fictícios. |
 | **Regras de negócio** | Ver a seção "Regras de negócio" abaixo. |
-| **Responsável humano** | **Revisor** (perfil `REVISOR`): decide aprovar, reprovar ou pedir correção da minuta individual e do relatório gerencial. O **analista** prepara (corrige dados extraídos, edita a minuta, reprocessa), mas não decide. O **administrador** não tem permissão de decisão (segregação de funções). Quem edita uma minuta não pode aprová-la: a aprovação fica com outro revisor. |
+| **Responsável humano** | **Gestor (painel)** (perfil `GESTOR`): concentra análise, correções, reprocessamento, aprovação de minutas individuais e relatórios e administração do sistema. Pode editar e aprovar em ações separadas, sempre sobre a versão atual. O outro perfil é **Cidadão** (`CIDADAO`), que registra e acompanha somente seus próprios pedidos. É possível cadastrar vários cidadãos. |
 | **Indicadores específicos** | Ver a seção "Indicadores" abaixo. |
 | **Resposta esperada** | Carta de orientação ao solicitante com: protocolo, serviço, resultado da análise preliminar, pendências (se houver), orientação com citação das fontes oficiais (título e página) e aviso de que a resposta não constitui concessão de benefício. **Canal:** área "Minhas solicitações" do portal, com notificação ao cidadão. Fica disponível **somente** depois da aprovação humana da mesma versão. |
 
-## Serviços (catálogo v1.0.0)
+## Serviços do protótipo
 
 | Código | Serviço | Gera protocolo | O que a plataforma faz | Principal limitação |
 | --- | --- | --- | --- | --- |
 | MTP01 | Aposentadoria | Sim | Instrui o pedido (contato, órgão de origem, documentos do órgão) | O pedido oficial é feito no Portal do Servidor; requisitos funcionais reais não são verificados |
 | MTP02 | Simulação previdenciária | Sim | Simulação determinística: regra geral, pontos (art. 4º EC 103/2019) e pedágio de 100% (art. 20) | Não calcula proventos; policiais, atividade especial e PcD não implementados |
-| MTP03 | Pensão por morte | Sim | Confere a lista documental (inclusive a condição de ex-cônjuge) | Checklist completo só existe no acervo para ex-cônjuge |
-| MTP04 | Averbação de tempo | Sim | Confere CTC: destinação ao MTPrev/Estado, remunerações desde 07/1994, período coerente | Não verifica a autenticidade digital da CTC |
-| MTP05 | CTC | Sim | Exige período, regime de destino e existência de outros vínculos | Segunda via exige conferência do analista |
-| MTP06 | Prova de vida | Sim | Orienta com base no Recadastramento MT-MS-União 2026 | Recadastramento encerrado (03/08 a 11/09/2026); serviço apenas orientativo |
-| MTP07 | Censo previdenciário | Sim | Lista documental do Censo; título de eleitor só de 18 a 69 anos | Vigência para o próximo censo deve ser confirmada |
-| MTP08 | Revisão de benefício | Sim | Instrui com o Requerimento Padrão | O mérito da revisão é humano |
-| MTP09 | Conferência de documentação | Sim | Compara os anexos com a lista de um serviço de referência | Herda as limitações do serviço de referência |
-| MTP10 | Andamento de solicitação | **Não** | Consulta situação e histórico do próprio protocolo | Só protocolos desta plataforma |
+| MTP03 | Averbação de tempo | Sim | Confere documentos e informações do período contributivo | A autenticidade dos documentos depende de conferência humana |
+| MTP04 | Análise documental | Sim | Compara os anexos com a lista de um serviço de referência | Herda as limitações do serviço de referência |
+| MTP05 | Consulta de protocolo | **Não** | Consulta situação e histórico do próprio protocolo | Só protocolos desta plataforma |
 
 ## Regras de negócio
 
@@ -66,7 +61,7 @@ As regras são aplicadas **por código**, nunca pelo modelo de linguagem.
 ### Encaminhamentos e liberação
 
 - **RN12.** O agente só leva a solicitação para `AGUARDANDO_REVISAO`, `AGUARDANDO_COMPLEMENTACAO` ou `ERRO_PROCESSAMENTO`. Não há ferramenta de aprovação.
-- **RN13.** A resposta ao cidadão só é liberada se a decisão for "aprovar" **sobre a mesma versão e o mesmo hash de conteúdo** apresentados ao revisor. Qualquer edição cria nova versão e exige nova aprovação, feita por outro revisor.
+- **RN13.** A resposta ao cidadão só é liberada se a decisão for "aprovar" **sobre a mesma versão e o mesmo hash de conteúdo** apresentados ao gestor. Qualquer edição cria nova versão e exige nova aprovação explícita; o mesmo gestor pode realizá-la.
 - **RN14.** A minuta não pode conter afirmações de garantia ou concessão ("benefício concedido", "sua aposentadoria está garantida"). Essas frases são rejeitadas pelo validador do esquema.
 
 ## Indicadores

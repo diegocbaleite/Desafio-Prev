@@ -77,15 +77,16 @@ def test_delimitacao_de_conteudo_nao_confiavel():
     assert "DOC" in d and "texto qualquer" in d
 
 
-def test_admin_nunca_decide_revisoes():
-    perms = rbac.permissoes_de(["ADMINISTRADOR"])
-    assert rbac.P.REVISAO_INDIVIDUAL_DECIDIR.value not in perms
-    assert rbac.P.RELATORIO_REVISAR.value not in perms
+def test_dois_perfis_gestor_opera_todo_painel():
+    assert {p.value for p in rbac.Perfil} == {"CIDADAO", "GESTOR"}
+    assert rbac.permissoes_de(["GESTOR"]) == {p.value for p in rbac.P}
+    for antigo in ("ANALISTA", "REVISOR", "ADMINISTRADOR"):
+        assert rbac.permissoes_de([antigo]) == set()
 
 
 def test_matriz_minimo_privilegio():
     assert rbac.permissoes_de(["CIDADAO"]) == {str(p) for p in rbac.MATRIZ[rbac.Perfil.CIDADAO]}
-    assert rbac.P.DASHBOARD_VER.value not in rbac.permissoes_de(["CIDADAO", "ANALISTA"])
+    assert rbac.P.DASHBOARD_VER.value not in rbac.permissoes_de(["CIDADAO"])
     assert rbac.permissoes_de(["PERFIL_INEXISTENTE"]) == set()
 
 

@@ -18,6 +18,8 @@ celery.conf.update(
     broker_connection_retry_on_startup=True,
     beat_schedule={
         "retomar-tarefas": {"task": "mtprev.retomar_tarefas", "schedule": 60.0},
+        "retomar-operacoes-ai": {"task": "mtprev.retomar_operacoes_ai", "schedule": 60.0},
+        "monitorar-institucional": {"task": "mtprev.monitorar_institucional", "schedule": 3600.0},
         "aplicar-retencao": {"task": "mtprev.aplicar_retencao", "schedule": 3600.0},
         # IF.data é trimestral; rodar 1x/dia basta para pegar a nova data-base logo que o BCB publicar.
         "robo-bancos": {"task": "mtprev.robo_bancos", "schedule": crontab(hour=6, minute=30)},

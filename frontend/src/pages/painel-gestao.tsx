@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, FileDown, Play, Plus, ShieldCheck } from "lucide-react";
+import { Download, Play, Plus, ShieldCheck } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "@/auth/AuthContext";
 import { ROTULOS_SITUACAO } from "@/components/dominio";
@@ -30,8 +30,9 @@ import {
   Vazio,
 } from "@/components/ui";
 import { api, baixar, mensagemErro } from "@/lib/api";
-import { diffLinhas } from "@/lib/diff";
-import type { DocumentoAcervo, Relatorio, Servico, Usuario } from "@/lib/tipos";
+import type { DocumentoAcervo, Servico, Usuario } from "@/lib/tipos";
+import { ResumoAtendimento } from "@/features/atendimento/fila";
+import { NOMES_PERFIS } from "@/lib/tipos";
 import { cn, dataHora, numero, percentual } from "@/lib/utils";
 
 // Paleta categórica validada (scripts/validate_palette.js da skill dataviz: lightness, croma, CVD, contraste).
@@ -189,8 +190,8 @@ export function Dashboard() {
   return (
     <>
       <TituloPainel
-        titulo="Dashboard gerencial"
-        descricao="Indicadores calculados por SQL determinístico sobre os dados reais da aplicação (sem IA)."
+        titulo="Painel do gestor"
+        descricao="Acompanhe o atendimento e abra as aprovações para decidir sobre pedidos e relatórios."
         acoes={
           <div className="flex gap-2">
             <Button variante="contorno" onClick={() => void baixar(`/dashboard/exportar?formato=csv&${qs}`, "mtprev_indicadores.csv")}><Download className="h-4 w-4" aria-hidden /> CSV</Button>
@@ -199,6 +200,7 @@ export function Dashboard() {
           </div>
         }
       />
+      <ResumoAtendimento />
       <div className="mb-5 grid gap-3 rounded-xl border border-mt-borda bg-white p-4 sm:grid-cols-2 lg:grid-cols-5" role="search" aria-label="Filtros do dashboard">
         <Campo id="d-ini" rotulo="Início"><Input id="d-ini" type="date" value={params.get("inicio") ?? ""} onChange={(e) => mudar("inicio", e.target.value)} /></Campo>
         <Campo id="d-fim" rotulo="Fim"><Input id="d-fim" type="date" value={params.get("fim") ?? ""} onChange={(e) => mudar("fim", e.target.value)} /></Campo>
@@ -291,180 +293,6 @@ export function Dashboard() {
   );
 }
 
-// ------------------------------------------------------------------ relatórios
-const TOM_REL: Record<string, "verde" | "vermelho" | "amarelo" | "roxo"> = { aprovado: "verde", reprovado: "vermelho", em_correcao: "amarelo", aguardando_revisao: "roxo" };
-
-export function Relatorios() {
-  const { pode } = useAuth();
-  const nav = useNavigate();
-  const qc = useQueryClient();
-  const [situacao, setSituacao] = useState("");
-  const q = useQuery({ queryKey: ["relatorios", situacao], queryFn: () => api<Relatorio[]>(`/relatorios${situacao ? `?situacao=${situacao}` : ""}`) });
-  const [form, setForm] = useState({ titulo: "", inicio: "", fim: "", categoria: "", situacao: "" });
-  const criar = useMutation({
-    mutationFn: () => api<Relatorio>("/relatorios", { method: "POST", json: Object.fromEntries(Object.entries(form).filter(([, v]) => v)) }),
-    onSuccess: (r) => {
-      void qc.invalidateQueries({ queryKey: ["relatorios"] });
-      nav(`/painel/relatorios/${r.id}`);
-    },
-  });
-  return (
-    <>
-      <TituloPainel
-        titulo="Relatórios gerenciais"
-        descricao="Minutas redigidas sobre um snapshot congelado dos indicadores; publicação somente após revisão independente."
-        acoes={pode("relatorio:solicitar") && (
-          <Dialog>
-            <DialogTrigger asChild><Button variante="destaque"><Plus className="h-4 w-4" aria-hidden /> Novo relatório</Button></DialogTrigger>
-            <DialogContent titulo="Gerar relatório sob demanda" descricao="Os números são congelados no momento da geração.">
-              <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); criar.mutate(); }}>
-                <Campo id="r-tit" rotulo="Título"><Input id="r-tit" value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} maxLength={200} /></Campo>
-                <div className="grid grid-cols-2 gap-2">
-                  <Campo id="r-ini" rotulo="Início"><Input id="r-ini" type="date" value={form.inicio} onChange={(e) => setForm({ ...form, inicio: e.target.value })} /></Campo>
-                  <Campo id="r-fim" rotulo="Fim"><Input id="r-fim" type="date" value={form.fim} onChange={(e) => setForm({ ...form, fim: e.target.value })} /></Campo>
-                </div>
-                <Campo id="r-cat" rotulo="Categoria"><Select id="r-cat" value={form.categoria} onChange={(e) => setForm({ ...form, categoria: e.target.value })}><option value="">Todas</option>{SERVICOS_COD.map((c) => <option key={c}>{c}</option>)}</Select></Campo>
-                {criar.isError && <Alerta tipo="erro">{mensagemErro(criar.error)}</Alerta>}
-                <Button type="submit" carregando={criar.isPending}>Gerar minuta</Button>
-              </form>
-            </DialogContent>
-          </Dialog>
-        )}
-      />
-      <div className="mb-4 max-w-xs">
-        <Campo id="rel-sit" rotulo="Situação">
-          <Select id="rel-sit" value={situacao} onChange={(e) => setSituacao(e.target.value)}>
-            <option value="">Todas</option><option value="aguardando_revisao">Aguardando revisão</option><option value="em_correcao">Em correção</option><option value="aprovado">Aprovado</option><option value="reprovado">Reprovado</option>
-          </Select>
-        </Campo>
-      </div>
-      {q.isLoading && <Carregando />}
-      {q.isError && <Alerta tipo="erro">{mensagemErro(q.error)}</Alerta>}
-      {q.data && !q.data.length && <Vazio titulo="Nenhum relatório." />}
-      {!!q.data?.length && (
-        <Tabela legenda="Relatórios">
-          <thead><tr><Th>Título</Th><Th>Versão</Th><Th>Situação</Th><Th>Período</Th><Th>Criado em</Th></tr></thead>
-          <tbody>
-            {q.data.map((r) => (
-              <tr key={r.id}>
-                <Td><Link to={`/painel/relatorios/${r.id}`} className="font-semibold text-mt-azul underline">{r.titulo}</Link></Td>
-                <Td>v{r.versao}</Td>
-                <Td><Badge tom={TOM_REL[r.situacao] ?? "neutro"}>{r.situacao.replaceAll("_", " ")}</Badge></Td>
-                <Td>{r.periodo_inicio ?? "início"} → {r.periodo_fim ?? "hoje"}</Td>
-                <Td>{dataHora(r.criado_em)}</Td>
-              </tr>
-            ))}
-          </tbody>
-        </Tabela>
-      )}
-    </>
-  );
-}
-
-interface RelatorioDet {
-  relatorio: Relatorio;
-  snapshot: { id: string; hash: string; versao_dados: string; versao_formulas: string; criado_em: string; dados: Record<string, unknown> };
-  revisoes: { decisao: string; justificativa: string; versao: number; revisor_id: string; criado_em: string }[];
-  numeros_fora_do_snapshot: string[];
-}
-
-export function RelatorioDetalhe() {
-  const { id = "" } = useParams();
-  const nav = useNavigate();
-  const { pode, usuario } = useAuth();
-  const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["relatorio", id], queryFn: () => api<RelatorioDet>(`/relatorios/${id}`) });
-  const versoes = useQuery({ queryKey: ["relatorio-versoes", id], queryFn: () => api<Relatorio[]>(`/relatorios/${id}/versoes`) });
-  const [just, setJust] = useState("");
-  const [editando, setEditando] = useState(false);
-  const [texto, setTexto] = useState("");
-  const [comparar, setComparar] = useState("");
-  const rev = useMutation({
-    mutationFn: (decisao: string) => api<Relatorio>(`/relatorios/${id}/revisoes`, { method: "POST", json: { decisao, justificativa: just, versao: q.data!.relatorio.versao, texto_editado: decisao === "editar" ? texto : null } }),
-    onSuccess: (r) => {
-      setJust("");
-      setEditando(false);
-      void qc.invalidateQueries({ queryKey: ["relatorio"] });
-      void qc.invalidateQueries({ queryKey: ["relatorios"] });
-      if (r.id !== id) nav(`/painel/relatorios/${r.id}`);
-    },
-  });
-  if (q.isLoading) return <Carregando />;
-  if (q.isError || !q.data) return <Alerta tipo="erro">{mensagemErro(q.error)}</Alerta>;
-  const { relatorio: r, snapshot, revisoes, numeros_fora_do_snapshot } = q.data;
-  const ehUltima = !versoes.data || Math.max(...versoes.data.map((v) => v.versao)) === r.versao;
-  const podeRevisar = pode("relatorio:revisar") && ["aguardando_revisao", "em_correcao"].includes(r.situacao) && ehUltima;
-  const autor = usuario?.id === r.solicitado_por_id || usuario?.id === r.editado_por_id;
-  const base = versoes.data?.find((v) => v.id === comparar);
-  return (
-    <>
-      <TituloPainel
-        titulo={r.titulo}
-        descricao={<span className="flex flex-wrap items-center gap-2">v{r.versao} <Badge tom={TOM_REL[r.situacao] ?? "neutro"}>{r.situacao.replaceAll("_", " ")}</Badge> modelo: {r.modelo}</span>}
-        acoes={r.situacao === "aprovado" && <Button variante="destaque" onClick={() => void baixar(`/relatorios/${r.id}/download`, `relatorio_v${r.versao}.pdf`)}><FileDown className="h-4 w-4" aria-hidden /> Baixar PDF</Button>}
-      />
-      {numeros_fora_do_snapshot.length > 0 && <Alerta tipo="erro" className="mb-4" titulo="Números fora do snapshot">{numeros_fora_do_snapshot.join(", ")} — revise antes de aprovar.</Alerta>}
-      <div className="grid gap-5 xl:grid-cols-3">
-        <div className="space-y-4 xl:col-span-2">
-          {versoes.data && versoes.data.length > 1 && (
-            <label className="flex items-center gap-2 text-sm">Comparar com
-              <Select className="h-8 w-32" value={comparar} onChange={(e) => setComparar(e.target.value)}>
-                <option value="">—</option>
-                {versoes.data.filter((v) => v.id !== r.id).map((v) => <option key={v.id} value={v.id}>v{v.versao}</option>)}
-              </Select>
-            </label>
-          )}
-          {editando ? (
-            <Textarea aria-label="Texto do relatório" value={texto} onChange={(e) => setTexto(e.target.value)} className="min-h-[28rem] font-mono text-xs" />
-          ) : base ? (
-            <pre className="max-h-[36rem] overflow-auto rounded-md border border-mt-borda bg-white p-3 text-xs">
-              {diffLinhas(base.texto, r.texto).map((l, i) => <div key={i} className={cn(l.tipo === "adicionada" && "bg-emerald-100", l.tipo === "removida" && "bg-red-100 line-through")}>{l.tipo === "adicionada" ? "+ " : l.tipo === "removida" ? "- " : "  "}{l.texto}</div>)}
-            </pre>
-          ) : (
-            <div className="whitespace-pre-line rounded-md border border-mt-borda bg-white p-5 text-sm leading-relaxed">{r.texto}</div>
-          )}
-          <Alerta tipo="aviso" titulo="Limitações">{r.limitacoes}</Alerta>
-        </div>
-        <div className="space-y-4">
-          {podeRevisar && (
-            <Card className="border-mt-azul">
-              <CardHeader><CardTitle>Revisão independente</CardTitle>{autor && <CardDescription>Você solicitou ou editou esta versão: pode editar ou devolver, mas não aprovar.</CardDescription>}</CardHeader>
-              <CardContent className="grid gap-3">
-                <Campo id="rel-just" rotulo="Justificativa" obrigatorio><Textarea id="rel-just" value={just} onChange={(e) => setJust(e.target.value)} /></Campo>
-                {rev.isError && <Alerta tipo="erro">{mensagemErro(rev.error)}</Alerta>}
-                <div className="flex flex-wrap gap-2">
-                  <Button variante="destaque" disabled={just.trim().length < 5 || autor} onClick={() => rev.mutate("aprovar")} carregando={rev.isPending && rev.variables === "aprovar"}>Aprovar</Button>
-                  {editando ? (
-                    <Button disabled={just.trim().length < 5} onClick={() => rev.mutate("editar")}>Salvar nova versão</Button>
-                  ) : (
-                    <Button variante="contorno" onClick={() => { setTexto(r.texto); setEditando(true); }}>Editar</Button>
-                  )}
-                  <Button variante="contorno" disabled={just.trim().length < 5} onClick={() => rev.mutate("solicitar_correcao")}>Solicitar correção</Button>
-                  <Button variante="perigo" disabled={just.trim().length < 5} onClick={() => rev.mutate("reprovar")}>Reprovar</Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-          <Card>
-            <CardHeader><CardTitle>Snapshot dos indicadores</CardTitle><CardDescription>Congelado em {dataHora(snapshot.criado_em)}</CardDescription></CardHeader>
-            <CardContent className="space-y-1 text-xs">
-              <p>Hash: <code className="break-all">{snapshot.hash}</code></p>
-              <p>Dados: {snapshot.versao_dados} · Fórmulas: {snapshot.versao_formulas}</p>
-              <details><summary className="cursor-pointer text-mt-azul">Ver dados congelados</summary><pre className="mt-2 max-h-72 overflow-auto">{JSON.stringify(snapshot.dados, null, 2)}</pre></details>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader><CardTitle>Revisões</CardTitle></CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              {revisoes.length ? revisoes.map((x) => <p key={x.criado_em}>{dataHora(x.criado_em)} · v{x.versao} · <strong>{x.decisao}</strong>: {x.justificativa}</p>) : <p className="text-mt-suave">Nenhuma revisão ainda.</p>}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </>
-  );
-}
-
 // ------------------------------------------------------------------ acervo
 interface ListaAcervo { itens: DocumentoAcervo[]; total: number; pagina: number; tamanho: number; resumo: { por_status: Record<string, number>; chunks: number } }
 interface Busca { suficiente: boolean; cobertura_termos: number; motivo: string | null; modo: string; modelo_embeddings: string; evidencias: { identificador: string; titulo: string; pagina: number | null; trecho: string; pontuacao: number; situacao_vigencia: string; url: string | null }[] }
@@ -481,10 +309,11 @@ export function Acervo() {
   const q = useQuery({ queryKey: ["acervo", busca, status, pagina], queryFn: () => api<ListaAcervo>(`/acervo/documentos?pagina=${pagina}&tamanho=20${busca ? `&busca=${encodeURIComponent(busca)}` : ""}${status ? `&status=${status}` : ""}`) });
   const teste = useMutation({ mutationFn: () => api<Busca>(`/acervo/busca?q=${encodeURIComponent(consulta)}&historico=${historico}`) });
   const acao = useMutation({
-    mutationFn: ({ doc, tipo }: { doc: DocumentoAcervo; tipo: "autorizar" | "indexar" | "desativar" }) =>
+    mutationFn: ({ doc, tipo }: { doc: DocumentoAcervo; tipo: "autorizar" | "indexar" | "desativar" | "monitorar" }) =>
       tipo === "autorizar" ? api(`/acervo/documentos/${doc.id}`, { method: "PATCH", json: { status_autorizacao: "autorizado" } })
         : tipo === "indexar" ? api(`/acervo/documentos/${doc.id}/indexar`, { method: "POST" })
-        : api(`/acervo/documentos/${doc.id}/desativar`, { method: "POST", json: { motivo: "Desativado pelo administrador no painel." } }),
+        : tipo === "monitorar" ? api(`/agente/command-center/monitorados/${doc.id}`, { method: "POST" })
+        : api(`/acervo/documentos/${doc.id}/desativar`, { method: "POST", json: { motivo: "Desativado pelo gestor no painel." } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["acervo"] }),
   });
   const [novo, setNovo] = useState({ identificador: "", titulo: "", tipo_documental: "orientacao", formato: "txt", url: "", texto: "" });
@@ -563,6 +392,7 @@ export function Acervo() {
                       <div className="flex flex-wrap gap-1">
                         {d.status_autorizacao === "pendente" && <Button tamanho="p" variante="contorno" onClick={() => acao.mutate({ doc: d, tipo: "autorizar" })}>Autorizar</Button>}
                         {d.status_autorizacao === "autorizado" && d.ativo && <Button tamanho="p" variante="contorno" onClick={() => acao.mutate({ doc: d, tipo: "indexar" })}>Indexar</Button>}
+                        {d.ativo && d.url?.startsWith("https://") && <Button tamanho="p" variante="contorno" onClick={() => acao.mutate({ doc: d, tipo: "monitorar" })}>Monitorar fonte</Button>}
                         {d.ativo && <Button tamanho="p" variante="fantasma" onClick={() => confirm(`Desativar "${d.titulo}"?`) && acao.mutate({ doc: d, tipo: "desativar" })}>Desativar</Button>}
                       </div>
                     </Td>
@@ -683,25 +513,29 @@ export function Auditoria() {
 }
 
 // ------------------------------------------------------------------ usuários
-const PERFIS = ["CIDADAO", "ANALISTA", "REVISOR", "GESTOR", "ADMINISTRADOR"];
+const PERFIS = ["CIDADAO", "GESTOR"] as const;
 
 export function Usuarios() {
+  const { usuario } = useAuth();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["usuarios"], queryFn: () => api<Usuario[]>("/admin/usuarios") });
-  const [novo, setNovo] = useState({ nome: "", email: "", senha: "", perfil: "ANALISTA" });
-  const criar = useMutation({ mutationFn: () => api("/admin/usuarios", { method: "POST", json: { nome: novo.nome, email: novo.email, senha: novo.senha, perfis: [novo.perfil] } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["usuarios"] }) });
+  const [novo, setNovo] = useState({ nome: "", email: "", senha: "", perfil: "CIDADAO" });
+  const criar = useMutation({ mutationFn: () => api("/admin/usuarios", { method: "POST", json: { nome: novo.nome, email: novo.email, senha: novo.senha, perfis: [novo.perfil] } }), onSuccess: () => {
+    setNovo({ nome: "", email: "", senha: "", perfil: "CIDADAO" });
+    return qc.invalidateQueries({ queryKey: ["usuarios"] });
+  } });
   const atualizar = useMutation({ mutationFn: ({ id, corpo }: { id: string; corpo: Record<string, unknown> }) => api(`/admin/usuarios/${id}`, { method: "PATCH", json: corpo }), onSuccess: () => qc.invalidateQueries({ queryKey: ["usuarios"] }) });
   return (
     <>
-      <TituloPainel titulo="Usuários e perfis" descricao="O perfil Administrador não pode aprovar decisões individuais nem relatórios (segregação de funções)." acoes={
+      <TituloPainel titulo="Usuários e perfis" descricao="Cadastre quantos cidadãos precisar. O gestor reúne todas as funções do painel e aprova solicitações e relatórios." acoes={
         <Dialog>
           <DialogTrigger asChild><Button variante="destaque"><Plus className="h-4 w-4" aria-hidden /> Novo usuário</Button></DialogTrigger>
-          <DialogContent titulo="Novo usuário interno" descricao="Use dados fictícios.">
+          <DialogContent titulo="Novo usuário" descricao="Escolha Cidadão ou Gestor (painel). Use dados fictícios.">
             <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); criar.mutate(); }}>
               <Campo id="u-n" rotulo="Nome" obrigatorio><Input id="u-n" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} /></Campo>
               <Campo id="u-e" rotulo="E-mail" obrigatorio><Input id="u-e" type="email" value={novo.email} onChange={(e) => setNovo({ ...novo, email: e.target.value })} /></Campo>
               <Campo id="u-s" rotulo="Senha inicial" obrigatorio ajuda="Mínimo de 10 caracteres com letras e números."><Input id="u-s" type="password" value={novo.senha} onChange={(e) => setNovo({ ...novo, senha: e.target.value })} /></Campo>
-              <Campo id="u-p" rotulo="Perfil"><Select id="u-p" value={novo.perfil} onChange={(e) => setNovo({ ...novo, perfil: e.target.value })}>{PERFIS.map((p) => <option key={p}>{p}</option>)}</Select></Campo>
+              <Campo id="u-p" rotulo="Perfil"><Select id="u-p" value={novo.perfil} onChange={(e) => setNovo({ ...novo, perfil: e.target.value })}>{PERFIS.map((p) => <option key={p} value={p}>{NOMES_PERFIS[p]}</option>)}</Select></Campo>
               {criar.isError && <Alerta tipo="erro">{mensagemErro(criar.error)}</Alerta>}
               {criar.isSuccess && <Alerta tipo="sucesso">Usuário criado.</Alerta>}
               <Button type="submit" carregando={criar.isPending}>Criar</Button>
@@ -711,14 +545,15 @@ export function Usuarios() {
       } />
       {atualizar.isError && <Alerta tipo="erro" className="mb-3">{mensagemErro(atualizar.error)}</Alerta>}
       {q.isLoading && <Carregando />}
+      {q.isError && <Alerta tipo="erro">{mensagemErro(q.error)}</Alerta>}
       {q.data && (
         <Tabela legenda="Usuários">
           <thead><tr><Th>Nome</Th><Th>E-mail</Th><Th>Perfil</Th><Th>Situação</Th></tr></thead>
           <tbody>{q.data.map((u) => (
             <tr key={u.id}>
-              <Td>{u.nome}</Td><Td>{u.email}</Td>
-              <Td><Select aria-label={`Perfil de ${u.nome}`} className="h-8" value={u.perfis[0] ?? ""} onChange={(e) => atualizar.mutate({ id: u.id, corpo: { perfis: [e.target.value] } })}>{PERFIS.map((p) => <option key={p}>{p}</option>)}</Select></Td>
-              <Td><Button tamanho="p" variante={u.ativo ? "contorno" : "destaque"} onClick={() => atualizar.mutate({ id: u.id, corpo: { ativo: !u.ativo } })}>{u.ativo ? "Desativar" : "Reativar"}</Button></Td>
+              <Td>{u.nome}{u.id === usuario?.id && <Badge className="ml-2">Você</Badge>}</Td><Td>{u.email}</Td>
+              <Td><Select aria-label={`Perfil de ${u.nome}`} disabled={atualizar.isPending || u.id === usuario?.id} className="h-8" value={u.perfis[0] ?? ""} onChange={(e) => atualizar.mutate({ id: u.id, corpo: { perfis: [e.target.value] } })}>{PERFIS.map((p) => <option key={p} value={p}>{NOMES_PERFIS[p]}</option>)}</Select></Td>
+              <Td><Button tamanho="p" disabled={atualizar.isPending || u.id === usuario?.id} variante={u.ativo ? "contorno" : "destaque"} onClick={() => atualizar.mutate({ id: u.id, corpo: { ativo: !u.ativo } })}>{u.ativo ? "Desativar" : "Reativar"}</Button></Td>
             </tr>
           ))}</tbody>
         </Tabela>

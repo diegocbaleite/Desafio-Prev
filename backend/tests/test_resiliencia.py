@@ -49,7 +49,7 @@ def test_protocolos_unicos_sob_concorrencia():
 
 def _sol_cidadao():
     with sessao() as db:
-        u = db.scalar(select(Usuario).where(Usuario.email == "cidadao@demo.mtprev.example"))
+        u = db.scalar(select(Usuario).where(Usuario.email == "diego@demo.mtprev.example"))
         ator = Ator.de(u.id, ["CIDADAO"], nome=u.nome)
         sol, _, _ = svc.criar(db, ator, "MTP03", "Pedido fictício para teste de resiliência.", AVERBACAO,
                               [_doc(t) for t in DOCS_AVERB], str(uuid.uuid4()))

@@ -10,20 +10,22 @@ coordena o processamento por meio de ferramentas com contrato, com auditoria com
 
 | Indicador do projeto | Valor |
 | --- | --- |
-| Requisitos funcionais atendidos | RF01 a RF12 (ver a [matriz de testes](06-matriz-de-testes.md)) |
-| Testes automatizados | 150 no backend (88% de cobertura) e 6 no frontend, todos aprovados |
-| Acervo indexado | 140 documentos oficiais, 135 autorizados, 1.361 trechos |
-| Serviços modelados | 10 (MTP01–MTP10) |
+| Requisitos funcionais atendidos | RF01 a RF12 (ver a [matriz de testes](06-matriz-de-testes.md) e a [matriz de conformidade](10-matriz-conformidade.md)) |
+| Base de testes da entrega anterior | 178 no backend (89% de cobertura) e 19 no frontend, aprovados; [evidências](06-matriz-de-testes.md). A evolução incremental deve ser validada novamente antes de atualizar os totais |
+| Acervo | Fontes institucionais autorizadas, versionadas e ligadas aos serviços; quantidades dependem do lote importado, filtros e versão indexada |
+| Serviços modelados | 5 (MTP01–MTP05) — ver o [mapeamento](08-mapeamento-servicos-mtp01-mtp05.md) |
 | Rotas da API | mais de 60 (OpenAPI em `/docs`) |
+| Automação externa | 13 workflows **n8n** do MTPREV.AI, com AI Agent e cinco ferramentas — ver [docs/11](11-mtprev-ai-command-center.md). Os seis exemplos antigos permanecem identificados como legados |
 
 ## 2. Decisões técnicas principais
 
 | Decisão | Motivo |
 | --- | --- |
-| Plano do agente determinístico, com o LLM só dentro das ferramentas de geração | O enunciado exige que cálculos, permissões, transições e liberação sejam controlados pela aplicação. Também deixa o comportamento testável e auditável |
-| Modo **extrativo** padrão, sem LLM | Roda sem chave de API, sem custo e de forma reprodutível. Nunca "inventa": só cita trechos literais |
+| Planejamento contextual e AI Agent n8n, com validação determinística no backend e alternativa sem LLM explícita | O modelo seleciona ferramentas autorizadas; contratos, cálculos, persistência, permissões, transições e liberação continuam controlados pela aplicação |
+| LLM **OpenAI `gpt-4.1`** com geração fundamentada só nos trechos do acervo | Entrega respostas naturais e acolhedoras sem abrir mão da fundamentação: o modelo redige, mas apenas a partir dos trechos recuperados, e o validador bloqueia frases de decisão ou garantia. Modos alternativos (Ollama local ou extrativo sem LLM) continuam suportados por configuração |
 | PostgreSQL + pgvector em vez de um banco vetorial separado | Um só banco para dados operacionais, acervo e auditoria. Os filtros de autorização e vigência ficam no mesmo SQL da busca |
-| Busca híbrida (vetor + texto em português) com RRF | Os *embeddings* locais por hash são fracos semanticamente; a busca textual compensa e acerta termos exatos (CTC, averbação) |
+| Busca híbrida (vetor + texto em português) com RRF | Combina *embeddings* semânticos (`text-embedding-3-small`, 768d) com a busca textual: a semântica entende sinônimos e paráfrases, e a textual acerta termos exatos (CTC, averbação). O RRF funde os dois rankings |
+| Integração externa por jobs/capacidades via **n8n**, com SSE pelo backend | O n8n coordena sub-workflows reais; capacidades curtas vinculam usuário/sessão/job/tool. O backend valida saídas e persiste eventos operacionais para a Central, sem prompts internos, credenciais ou raciocínio privado |
 | Aprovação vinculada a versão + hash | Impede aprovar um conteúdo diferente do que o revisor viu |
 | Auditoria somente inserção, com cadeia de hashes | Torna detectável qualquer adulteração do histórico |
 
@@ -33,57 +35,56 @@ coordena o processamento por meio de ferramentas com contrato, com auditoria com
 
 - Protótipo **não oficial**: não concede, nega nem revisa benefícios; não integra com SEAP, SISPREV ou Portal do Servidor; não verifica tempo de cargo nem averbações reais.
 - A simulação (MTP02) cobre a regra geral, os pontos e o pedágio de 100% para servidores em geral e professores. Policiais, atividade especial e pessoa com deficiência **não** estão implementados, e o cálculo de proventos não é feito.
-- O checklist completo de pensão por morte só existe no acervo para ex-cônjuge; para os demais vínculos foram usados os documentos comuns da página oficial.
-- O serviço de prova de vida (MTP06) se baseia no Recadastramento 2026, já encerrado. Por isso é só orientativo.
+- Dúvidas institucionais fora dos cinco serviços formais podem ser orientadas pelo chat quando há evidência; isso não cria automaticamente novos serviços, protocolos ou regras de decisão.
 - A **data de publicação** dos documentos não foi extraída automaticamente: o campo está vazio no [inventário](inventario_acervo.csv). Versão e ano aparecem no rótulo quando constam no nome do arquivo. A vigência foi classificada por regras de nome (ex.: versões antigas da Cartilha → `substituido`).
-- 334 documentos do portal são imagens sem texto (OCR não aplicado em massa) e 55 são PDFs com senha. Ficaram fora do RAG.
+- O inventário original registrou 334 documentos digitalizados e 55 PDFs protegidos por senha que não entraram no RAG. Esses números descrevem o lote coletado, não indicadores operacionais ao vivo. Não foi aplicado OCR em massa ao acervo.
 - Os dados de solicitações são **fictícios**; os indicadores não representam a demanda real do MTPrev.
 
 **Técnicas**
 
-- *Embeddings* por hash (padrão) têm qualidade semântica limitada. Para produção, use `text-embedding-3-small` ou `nomic-embed-text` e reindexe.
-- A classificação do serviço é feita por palavras-chave do catálogo. Textos ambíguos podem ser classificados errado; nesse caso vale o serviço escolhido pelo cidadão, e a divergência é registrada.
+- A entrega usa *embeddings* da OpenAI (`text-embedding-3-small`). Os modos alternativos — `nomic-embed-text` (Ollama) ou hash local — têm qualidade semântica menor; ao trocar o provedor, é preciso reindexar o acervo.
+- O planejamento pode usar saída estruturada do modelo e o AI Agent do n8n; palavras-chave do catálogo mantêm uma alternativa determinística. Textos ambíguos podem ser classificados errado; o serviço principal escolhido pelo cidadão e as permissões do backend continuam obrigatórios.
 - O detector de *prompt injection* é baseado em padrões. Ataques novos podem passar, mas o dano fica limitado porque o modelo não tem ferramentas de decisão.
 - Transcrição de áudio e OCR dependem de componentes opcionais (Whisper e Tesseract). Sem eles, o anexo gera pendência e o serviço continua funcionando.
 - O limite de tentativas usa memória local quando o Redis está fora do ar; com vários processos da API, cada um conta separadamente.
+- A Central usa eventos persistidos, mas uma tela/fluxo sem eventos anteriores não é reconstruído artificialmente. Testes de componente e transmissões HTTP não equivalem a uma inspeção visual completa em navegador/projetor.
+- Tokens e estimativas de custo conhecidos pelo backend não abrangem automaticamente o Agent n8n, áudio e embeddings. Ausência de métrica é exibida como indisponível; não há promessa de teto global de faturamento.
 
 ## 4. Custos
 
-**Modo padrão (extrativo, *embeddings* por hash, sem transcrição): custo de IA zero.** O único custo é a infraestrutura.
-
-Estimativa com LLM pago, usando os preços de referência que estão no código (USD por 1 milhão de tokens; **confirme na
-tabela oficial vigente do provedor**):
+A entrega usa a OpenAI (`gpt-4.1` + `text-embedding-3-small`). A estimativa abaixo usa os preços de referência que estão
+no código (USD por 1 milhão de tokens; **confirme na tabela oficial vigente do provedor**). São premissas ilustrativas da geração de texto, não medição do custo total do sistema com o Agent n8n. Como alternativa sem cobrança externa por token, o sistema roda em modo local (Ollama) ou extrativo, por configuração.
 
 | Item | Premissa | Custo estimado |
 | --- | --- | --- |
-| Minuta individual (`gpt-4.1-mini`: US$ 0,40 entrada / US$ 1,60 saída) | 6 trechos × ~275 tokens + ~600 de instruções ≈ 2.300 tokens de entrada; ~400 de saída | ≈ US$ 0,0016 por solicitação |
-| Resposta do chat com RAG | Mesma ordem de grandeza da minuta | ≈ US$ 0,0015 por pergunta |
-| 1.000 solicitações + 5.000 perguntas por mês | — | ≈ US$ 9 por mês |
+| Minuta individual (`gpt-4.1`: US$ 2,00 entrada / US$ 8,00 saída) | 8 trechos × ~275 tokens + ~600 de instruções ≈ 2.800 tokens de entrada; ~450 de saída | ≈ US$ 0,009 por solicitação |
+| Resposta do chat com RAG | Mesma ordem de grandeza da minuta | ≈ US$ 0,009 por pergunta |
+| 1.000 solicitações + 5.000 perguntas por mês | — | ≈ US$ 55 por mês |
 | Indexação do acervo (`text-embedding-3-small`, US$ 0,02 por 1M) | 1.361 trechos × ~275 tokens ≈ 375 mil tokens | ≈ US$ 0,01 por reindexação completa |
 | Alternativa local (Ollama `qwen2.5:7b` + `nomic-embed-text`) | Sem custo por token | Custo de hardware (≈ 8 GB de RAM; GPU recomendada) |
+| Alternativa extrativa (sem LLM, `EMBEDDINGS_PROVEDOR=hash`) | Sem chamada externa | Custo de IA zero (só infraestrutura) |
 
-O consumo real fica registrado por execução (`tokens_entrada`, `tokens_saida`, `custo_estimado_usd`) e aparece no
-painel de monitoramento do agente.
+O modelo é configurável, mas não foi publicada uma avaliação comparativa de qualidade/custo entre modelos. As métricas disponíveis do backend ficam registradas por execução (`tokens_entrada`, `tokens_saida`, `custo_estimado_usd`); o custo é estimado com preços de referência. Itens não informados pelo provedor não devem ser tratados como custo zero.
 
 ## 5. Riscos e mitigações
 
 | Risco | Prob. | Impacto | Mitigação implementada |
 | --- | --- | --- | --- |
-| Resposta errada chegar ao cidadão | Média | Alto | Revisão humana obrigatória imposta por código; versão + hash; outro revisor aprova edições |
+| Resposta errada chegar ao cidadão | Média | Alto | Revisão humana obrigatória imposta por código; versão + hash; edições exigem nova aprovação explícita do gestor |
 | Alucinação do LLM (fatos ou números) | Média | Alto | Geração só a partir dos trechos recuperados; validação da saída; números do relatório conferidos com o snapshot; volta ao modo extrativo |
 | Uso de norma revogada | Média | Alto | Filtro de vigência no SQL; documentos históricos só na consulta histórica, sinalizados |
 | Vazamento de dados pessoais | Baixa | Alto | Documentos com CPF ou listas nominais fora do acervo; mascaramento em logs e no texto enviado ao LLM; isolamento por usuário; dados de teste fictícios |
 | *Prompt injection* (chat ou documento) | Média | Médio | Detecção, delimitação do conteúdo não confiável, exclusão de trechos suspeitos e ausência de ferramentas de decisão |
-| Acesso indevido | Baixa | Alto | JWT curto + *refresh* rotativo, RBAC de menor privilégio, segregação de funções, limite de tentativas |
+| Acesso indevido | Baixa | Alto | JWT curto + *refresh* rotativo, perfis Cidadão e Gestor, isolamento dos pedidos do cidadão e limite de tentativas |
 | Falha do provedor ou do worker | Média | Médio | Novas tentativas com *backoff*, retomada automática, estado preservado, idempotência |
-| Desatualização do acervo | Alta | Médio | Versionamento por hash, reimportação idempotente, desativação com motivo; recomenda-se revisão periódica |
-| Viés da classificação por palavras-chave | Média | Baixo | Divergência registrada; serviço confirmado pelo cidadão; revisão humana |
+| Desatualização do acervo | Alta | Médio | Versionamento por hash, reimportação idempotente e monitoramento apenas das fontes cadastradas; nova versão depende de autorização humana antes da indexação |
+| Erro na classificação/seleção | Média | Baixo | Plano com catálogo fechado, serviço principal preservado, contratos e revisão humana |
 | Usuário entender a resposta como decisão oficial | Média | Médio | Aviso fixo em toda resposta; o validador bloqueia frases de garantia ou concessão |
 
 ## 6. Próximos passos sugeridos
 
 1. Integrar com os sistemas oficiais (consulta de vida funcional) mediante convênio e base legal.
-2. Adotar *embeddings* semânticos e avaliar a recuperação com um conjunto de perguntas e gabarito.
+2. Avaliar a recuperação (já semântica, com `text-embedding-3-small`) com um conjunto de perguntas e gabarito, medindo acurácia e cobertura.
 3. Aplicar OCR em lote nos 334 documentos digitalizados e extrair as datas de publicação.
 4. Implementar as regras de aposentadoria que faltam (policiais, especial, PcD) com validação de um atuário ou analista.
 5. Fazer testes de usabilidade e acessibilidade (WCAG) com usuários reais.
@@ -101,7 +102,7 @@ Desenvolvidas além dos requisitos mínimos, para o painel de gestão. Não subs
 ### 7.2 Robô de solidez bancária
 
 - **O que é:** serviço [`robo_bancos.py`](../backend/app/services/robo_bancos.py) e página [`robo-bancos.tsx`](../frontend/src/pages/robo-bancos.tsx) que ranqueiam bancos como **contraparte** de aplicações do RPPS. Os critérios são capital (Basileia 25%, Capital Principal 20%), alavancagem (15%), rentabilidade (ROE 15%), imobilização (5%) e porte (20%), com alertas prudenciais (Basileia abaixo de 10,5%, alavancagem abaixo de 3%, imobilização acima de 50%).
-- **Fonte:** APIs públicas do Banco Central, sem autenticação: IF.data (conglomerados prudenciais, data-base trimestral mais recente) e SGS (Selic e IPCA em 12 meses, como contexto).
-- **Operação:** roda uma vez por dia (06:30, Celery beat) e sob demanda no painel. Cada chamada tem tempo limite, e a execução inteira tem prazo de 5 minutos. Se o Banco Central estiver indisponível, o painel usa a cópia salva [`ranking_bancos_inicial.json`](../backend/app/services/dados/ranking_bancos_inicial.json).
+- **Fonte:** arquivos JSON oficiais usados pelo portal IF.data, com catálogo das datas publicadas e alternativa pela API Olinda; SGS fornece Selic/IPCA como contexto opcional. O escopo continua sendo conglomerados prudenciais e instituições independentes com líder bancária. Ver [diagnóstico da integração](13-recuperacao-consulta-bcb.md).
+- **Operação:** roda uma vez por dia (06:30 de Cuiabá, Celery beat) e sob demanda. Cada chamada tem tempo limite e a execução inteira tem prazo de 5 minutos. Em falha, preserva o último ranking salvo e informa o erro; a cópia inicial é usada apenas quando ainda não existe uma coleta salva. O horário de consulta é a conclusão real da coleta, convertido de UTC para Cuiabá.
 - **Limitações:** é **apoio à decisão** do Comitê de Investimentos. Mede solidez, não a taxa oferecida (o BCB não publica taxas de CDB/LF por banco). Não substitui o credenciamento, a Política de Investimentos nem a verificação de enquadramento na Resolução CMN nº 4.963/2021. Cooperativas ficam fora do ranking.
-- **Testes:** 4 testes independentes ([`test_robo_bancos.py`](../backend/tests/test_robo_bancos.py)).
+- **Testes:** [`test_robo_bancos.py`](../backend/tests/test_robo_bancos.py), [`test_ifdata_portal.py`](../backend/tests/test_ifdata_portal.py) e [evidência de consulta HTTP real](evidencias/bcb-consulta-real.json).

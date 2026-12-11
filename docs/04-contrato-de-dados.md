@@ -15,7 +15,7 @@ de metadados do sistema. Ele é definido em Pydantic, com `extra="forbid"`, em
 | `protocolo` | string | sim | Padrão `^MTP-\d{4}-\d{6}$` |
 | `categoria` | string | sim | `MTP01` … `MTP10` |
 | `servico_nome` | string | sim | Nome do serviço no catálogo |
-| `dados_extraidos` | objeto `{campo: DadoVerificado}` | sim (pode ser vazio) | Cada dado tem `valor` e `origem` (`formulario`, `documento`, `complementacao`, `correcao_analista` ou `transcricao`), além de `documento`, `pagina`, `linha` e `trecho` (até 600 caracteres), que **preservam a origem** |
+| `dados_extraidos` | objeto `{campo: DadoVerificado}` | sim (pode ser vazio) | Cada dado tem `valor` e `origem` (`formulario`, `documento`, `complementacao`, `correcao_gestor` ou `transcricao`), além de `documento`, `pagina`, `linha` e `trecho` (até 600 caracteres), que **preservam a origem**. `correcao_analista` permanece legível no histórico |
 | `verificacoes` | lista de `VerificacaoItem` | sim | `codigo`, `descricao`, `resultado` (`conforme`, `nao_conforme` ou `inconclusivo`), `detalhe`, `fonte` |
 | `fontes` | lista de `FonteItem` | sim | `documento_id`, `identificador`, `titulo`, `url`, `pagina`, `trecho` (até 1.200), `situacao_vigencia`, `pontuacao` (RRF; não é probabilidade) |
 | `pendencias` | lista de `PendenciaItem` | sim | `tipo`, `descricao`, `fonte`, `visivel_cidadao` |
@@ -24,7 +24,7 @@ de metadados do sistema. Ele é definido em Pydantic, com `extra="forbid"`, em
 | `versao` | inteiro ≥ 1 | sim | Toda edição cria nova versão |
 | `situacao` | string | sim | `aguardando_revisao`, `aprovada`, `reprovada` ou `em_correcao` |
 | `revisao` | `Revisao` ou `null` | não | `decisao` (`aprovar`, `reprovar` ou `solicitar_correcao`), `revisor_id`, `data`, `versao_aprovada`, `justificativa` |
-| `gerado_em`, `gerado_por` | data e hora; `agente`, `analista` ou `revisor` | sim | Rastreabilidade da autoria |
+| `gerado_em`, `gerado_por` | data e hora; `agente` ou `gestor` | sim | Rastreabilidade da autoria. Os valores antigos `analista` e `revisor` permanecem legíveis para preservar versões e hashes históricos |
 | `modelo`, `versao_prompt`, `execucao_id` | string | sim / sim / não | Modelo e versão do prompt usados; vínculo com `execucoes_agente` |
 | `limitacoes` | lista de strings | sim | Limitações do serviço (vindas do catálogo) |
 | `aviso` | string | sim | Aviso fixo de protótipo e de revisão humana |

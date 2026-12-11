@@ -52,7 +52,8 @@ def relatorio_resumo(db: Session = Depends(get_db)) -> dict:
 @router.post("/sincronizar-acervo", dependencies=[Depends(exigir_segredo)],
              summary="Sinaliza reindexação do acervo RAG (workflow de sincronização)")
 def sincronizar_acervo() -> dict:
-    # A reimportação/reindexação é pesada (gera embeddings) e roda no worker, fora do ciclo web,
-    # via `python -m scripts.importar_acervo`. Aqui apenas confirmamos o acionamento do workflow.
-    return {"status": "aceito",
-            "detalhe": "Acionamento registrado. A reindexação curada deve ser executada pelo worker (scripts.importar_acervo)."}
+    from app.workers.tasks import monitorar_institucional
+    tarefa = monitorar_institucional.delay()
+    return {"status": "enfileirado", "tarefa_id": str(tarefa.id),
+            "detalhe": "Monitoramento de fontes cadastradas enfileirado. Nova versão requer autorização humana antes de indexar.",
+            "indexacao_automatica": False}

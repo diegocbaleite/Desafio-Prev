@@ -24,7 +24,7 @@ class _Base(BaseModel):
 
 class DadoVerificado(_Base):
     valor: str | int | float | bool | None
-    origem: Literal["formulario", "documento", "complementacao", "correcao_analista", "transcricao"]
+    origem: Literal["formulario", "documento", "complementacao", "correcao_gestor", "correcao_analista", "transcricao"]
     documento: str | None = None
     pagina: int | None = None
     linha: int | None = None
@@ -89,7 +89,8 @@ class DicionarioResposta(_Base):
     revisao: Revisao | None = None
     # Extensões do domínio / rastreabilidade
     gerado_em: datetime
-    gerado_por: Literal["agente", "analista", "revisor"] = "agente"
+    # Valores antigos continuam legíveis para preservar hashes e aprovações do histórico.
+    gerado_por: Literal["agente", "gestor", "analista", "revisor"] = "agente"
     modelo: str
     versao_prompt: str
     execucao_id: str | None = None

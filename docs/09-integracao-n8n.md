@@ -1,5 +1,7 @@
 # Integração com n8n — automações de atendimento
 
+**Os seis fluxos desta página são os exemplos anteriores. A implementação atual usa 13 workflows MTPREV.AI em `n8n/workflows/ai`, instalados pelo bootstrap Docker. Veja [docs/11](11-mtprev-ai-command-center.md) e [roteiro da banca](12-roteiro-banca-ai.md).**
+
 O n8n orquestra automações em torno do MTPrev Digital. A integração é **bidirecional** e desacoplada:
 
 - **Saída (backend → n8n):** o backend emite eventos de domínio para *webhooks* do n8n, em thread
@@ -33,7 +35,7 @@ fica no JSON versionado.
 | 3 | `03-encaminhamento-humano.json` | Webhook `chat-encaminhamento` | Abre alerta/tarefa para a equipe quando o TchapIA encaminha a conversa a um humano. |
 | 4 | `04-lembrete-pendencias.json` | Cron diário | `GET /integracoes/n8n/pendencias-vencidas?dias=3` e desdobra um item por protocolo. |
 | 5 | `05-relatorio-gerencial.json` | Cron semanal | `GET /integracoes/n8n/relatorio-resumo` e prepara o envio aos gestores. |
-| 6 | `06-sincronizacao-acervo.json` | Cron diário | `POST /integracoes/n8n/sincronizar-acervo` (sinaliza reindexação do acervo RAG). |
+| 6 | `06-sincronizacao-acervo.json` | Cron diário | `POST /integracoes/n8n/sincronizar-acervo` enfileira a verificação real das fontes cadastradas. Não autoriza ou indexa novas versões automaticamente. |
 
 Os nós finais são `Set`/`SplitOut` (pontos de extensão): basta plugar um nó de e-mail, Slack, Telegram
 etc. conforme o canal desejado. Os workflows sobem **inativos** (`active: false`) — ative no editor.
@@ -52,7 +54,7 @@ Todas exigem `X-MTPrev-Secret: <N8N_SECRET>`.
 
 - `GET /api/v1/integracoes/n8n/pendencias-vencidas?dias=N` → protocolos com pendências abertas há ≥ N dias.
 - `GET /api/v1/integracoes/n8n/relatorio-resumo` → indicadores do dashboard.
-- `POST /api/v1/integracoes/n8n/sincronizar-acervo` → sinaliza reindexação (execução pesada roda no worker).
+- `POST /api/v1/integracoes/n8n/sincronizar-acervo` → enfileira uma tarefa real de monitoramento das fontes cadastradas e retorna o identificador da tarefa. O worker executa a verificação; versões alteradas aguardam autorização humana e uma indexação posterior explícita. A aceitação da tarefa não significa que uma fonte foi atualizada ou indexada.
 
 ## Subir e importar
 

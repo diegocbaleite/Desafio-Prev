@@ -3,7 +3,17 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Table, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKey,
+    String,
+    Table,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -15,6 +25,7 @@ usuario_perfis = Table(
     Column("usuario_id", UUID(as_uuid=True), ForeignKey(f"{SCHEMA_OP}.usuarios.id", ondelete="CASCADE"), primary_key=True),
     Column("perfil_id", UUID(as_uuid=True), ForeignKey(f"{SCHEMA_OP}.perfis.id", ondelete="RESTRICT"), primary_key=True),
     Column("atribuido_em", DateTime(timezone=True), server_default=func.now(), nullable=False),
+    UniqueConstraint("usuario_id", name="uq_usuario_perfis_usuario_id"),
     schema=SCHEMA_OP,
 )
 
@@ -47,7 +58,10 @@ class Usuario(UUIDPk, Timestamps, Base):
 
 class Perfil(UUIDPk, Base):
     __tablename__ = "perfis"
-    __table_args__ = {"schema": SCHEMA_OP}
+    __table_args__ = (
+        CheckConstraint("codigo IN ('CIDADAO', 'GESTOR')", name="perfil_academico"),
+        {"schema": SCHEMA_OP},
+    )
 
     codigo: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
     nome: Mapped[str] = mapped_column(String(120), nullable=False)

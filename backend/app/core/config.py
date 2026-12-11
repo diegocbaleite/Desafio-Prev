@@ -67,6 +67,13 @@ class Settings(BaseSettings):
     n8n_webhook_base: str | None = None  # ex.: http://n8n:5678/webhook
     n8n_secret: str | None = None
     n8n_timeout_s: float = 3.0
+    ai_workflows_n8n: bool = False
+    ai_workflow_timeout_s: int = 120
+    ai_fallback_local: bool = True
+    agente_max_duracao_s: int = 600
+    agente_orcamento_usd: float = 0.25
+    demonstracao_habilitada: bool = True
+    demonstracao_audio_dir: Path = Path("/data/demonstracao")
 
     # Retenção (dias)
     retencao_conversas_dias: int = 30

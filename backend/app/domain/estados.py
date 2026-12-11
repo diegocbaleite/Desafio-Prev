@@ -27,7 +27,7 @@ TRANSICOES: dict[Situacao, frozenset[Situacao]] = {
     S.AGUARDANDO_COMPLEMENTACAO: frozenset({S.EM_PROCESSAMENTO}),
     S.ERRO_PROCESSAMENTO: frozenset({S.EM_PROCESSAMENTO}),
     S.AGUARDANDO_REVISAO: frozenset({S.APROVADA, S.REPROVADA, S.EM_CORRECAO}),
-    S.REPROVADA: frozenset({S.EM_PROCESSAMENTO}),
+    S.REPROVADA: frozenset({S.EM_PROCESSAMENTO, S.AGUARDANDO_REVISAO}),
     S.EM_CORRECAO: frozenset({S.EM_PROCESSAMENTO, S.AGUARDANDO_REVISAO}),
     S.APROVADA: frozenset({S.RESPONDIDA, S.EM_CORRECAO}),
     S.RESPONDIDA: frozenset({S.EM_CORRECAO}),
@@ -38,15 +38,20 @@ ROTULOS = {
     S.EM_PROCESSAMENTO: "Em processamento",
     S.AGUARDANDO_COMPLEMENTACAO: "Aguardando complementação",
     S.ERRO_PROCESSAMENTO: "Erro de processamento",
-    S.AGUARDANDO_REVISAO: "Aguardando revisão humana",
-    S.APROVADA: "Aprovada pela revisão",
-    S.REPROVADA: "Reprovada pela revisão",
+    S.AGUARDANDO_REVISAO: "Aguardando aprovação do gestor",
+    S.APROVADA: "Aprovada pelo gestor",
+    S.REPROVADA: "Reprovada pelo gestor",
     S.EM_CORRECAO: "Em correção",
     S.RESPONDIDA: "Respondida",
 }
 
 # Estados em que o cidadão pode complementar informações.
 PERMITE_COMPLEMENTACAO = {S.AGUARDANDO_COMPLEMENTACAO, S.RECEBIDA, S.ERRO_PROCESSAMENTO, S.REPROVADA, S.EM_CORRECAO}
+
+# Regras compartilhadas entre os serviços e as ações apresentadas no painel do gestor.
+PERMITE_EDITAR_MINUTA = {S.AGUARDANDO_REVISAO, S.EM_CORRECAO, S.REPROVADA, S.APROVADA, S.RESPONDIDA}
+PERMITE_REPROCESSAR = {S.REPROVADA, S.EM_CORRECAO, S.ERRO_PROCESSAMENTO, S.AGUARDANDO_COMPLEMENTACAO, S.RECEBIDA}
+PERMITE_CORRIGIR_DADOS = {S.AGUARDANDO_REVISAO, S.EM_CORRECAO, S.REPROVADA, S.AGUARDANDO_COMPLEMENTACAO}
 
 
 def pode_transitar(de: Situacao | str, para: Situacao | str) -> bool:

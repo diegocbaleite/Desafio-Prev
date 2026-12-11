@@ -44,7 +44,7 @@ def test_gerar_exemplos(como):
     #    desativa os documentos sintéticos da suíte, então as fontes citadas abaixo são documentos oficiais.
     _salvar("00-importacao-acervo.json", importar("curado", base=Path(__file__).resolve().parents[2] / "dados"))
 
-    cid, rev, rev2, gestor, adm = como("cidadao"), como("revisor"), como("revisor2"), como("gestor"), como("admin")
+    cid, rev, gestor, adm = como("diego"), como("gestor"), como("gestor"), como("gestor")
 
     # 1) Atendimento individual completo: solicitação → agente → dicionário → revisão → resposta ao cidadão
     sol = _criar(cid)
@@ -74,7 +74,7 @@ def test_gerar_exemplos(como):
             {"status_http": cid.get(f"/solicitacoes/{repr_['id']}/resposta").status_code,
              "situacao": cid.get(f"/solicitacoes/{repr_['id']}").json()["situacao"]})
 
-    # 4) Edição pelo revisor exige aprovação por OUTRO revisor (nova versão)
+    # 4) Edição pelo gestor exige nova aprovação explícita da versão atual.
     ed = _criar(cid)
     me = rev.get(f"/revisoes/individuais/{ed['id']}").json()["minuta_vigente"]
     rev.post(f"/revisoes/individuais/{ed['id']}/minuta",
@@ -83,10 +83,10 @@ def test_gerar_exemplos(como):
                    "versao_base": me["versao"], "justificativa": "Ajuste de redação."})
     nova = rev.get(f"/revisoes/individuais/{ed['id']}").json()["minuta_vigente"]
     corpo = {"justificativa": "Redação revisada conferida.", "versao": nova["versao"], "hash_conteudo": nova["hash_conteudo"]}
-    _salvar("08-edicao-exige-segundo-revisor.json", {
+    _salvar("08-edicao-exige-nova-aprovacao.json", {
         "versao_original": me["versao"], "versao_editada": nova["versao"],
-        "autor_da_edicao_tenta_aprovar_status_http": rev.post(f"/revisoes/individuais/{ed['id']}/aprovar", json=corpo).status_code,
-        "segundo_revisor_aprova_status_http": rev2.post(f"/revisoes/individuais/{ed['id']}/aprovar", json=corpo).status_code})
+        "resposta_antes_da_nova_aprovacao_status_http": cid.get(f"/solicitacoes/{ed['id']}/resposta").status_code,
+        "gestor_aprova_nova_versao_status_http": rev.post(f"/revisoes/individuais/{ed['id']}/aprovar", json=corpo).status_code})
 
     # 5) Simulação previdenciária (MTP02) — regras determinísticas da Cartilha
     _salvar("09-simulacao-previdenciaria.json", cid.c.post("/api/v1/simulacao/aposentadoria", json=SIMULACAO).json())
@@ -108,14 +108,14 @@ def test_gerar_exemplos(como):
     _salvar("12-dashboard-tabelas.json", gestor.get("/dashboard/tabelas").json())
     _salvar("13-dashboard-series-graficos.json", gestor.get("/dashboard/series").json())
 
-    # 8) Relatório gerencial: minuta (snapshot) → edição → aprovação por revisor independente
+    # 8) Relatório gerencial: minuta (snapshot) → edição → aprovação do gestor
     rel = gestor.post("/relatorios", json={"titulo": "Relatório gerencial de atendimento — exemplo"}).json()
     det = gestor.get(f"/relatorios/{rel['id']}").json()
     _salvar("14-minuta-relatorio-gerencial.json", det)
     v2 = rev.post(f"/relatorios/{rel['id']}/revisoes",
                   json={"decisao": "editar", "justificativa": "Inclusão de observação sobre a amostra.", "versao": 1,
                         "texto_editado": det["relatorio"]["texto"] + "\n\nObservação do revisor: amostra de demonstração."}).json()
-    aprov = rev2.post(f"/relatorios/{v2['id']}/revisoes",
+    aprov = rev.post(f"/relatorios/{v2['id']}/revisoes",
                       json={"decisao": "aprovar", "justificativa": "Números conferidos com o snapshot.", "versao": 2}).json()
     _salvar("15-decisoes-relatorio-gerencial.json", {"edicao": v2, "aprovacao": aprov,
                                                      "versoes": gestor.get(f"/relatorios/{v2['id']}/versoes").json()})

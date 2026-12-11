@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import NaoEncontrado
 from app.models.operacional import Solicitacao
+from app.models.usuarios import Usuario
 from app.security.contexto import Ator
 from app.security.rbac import P
 
@@ -57,7 +58,8 @@ def listar(db: Session, ator: Ator, *, situacao: str | None = None, categoria: s
         stmt = stmt.where(Solicitacao.categoria.in_(categoria.split(",")))
     if busca:
         termo = f"%{busca.strip()}%"
-        stmt = stmt.where(or_(Solicitacao.protocolo.ilike(termo), Solicitacao.descricao.ilike(termo)))
+        stmt = stmt.where(or_(Solicitacao.protocolo.ilike(termo), Solicitacao.descricao.ilike(termo),
+                              Solicitacao.solicitante.has(Usuario.nome.ilike(termo))))
     if inicio:
         stmt = stmt.where(Solicitacao.criado_em >= datetime.combine(inicio, time.min))
     if fim:

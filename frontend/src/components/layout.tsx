@@ -25,6 +25,7 @@ import { QrCadastro } from "@/components/QrCadastro";
 import { VLibras } from "@/components/VLibras";
 import { api } from "@/lib/api";
 import type { Notificacao } from "@/lib/tipos";
+import { NOMES_PERFIS } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 export function AvisoAcademico() {
@@ -103,7 +104,6 @@ export function Cabecalho() {
   const interno = usuario && !usuario.perfis.includes("CIDADAO");
   const links = [
     { to: "/servicos", r: "Serviços" },
-    { to: "/simulador", r: "Simulador" },
     { to: "/assistente", r: "Assistente TchapIA" },
     { to: "/ajuda", r: "Ajuda" },
   ];
@@ -242,9 +242,10 @@ export function Pagina({ titulo, descricao, acoes, children, largura = "max-w-6x
 
 // ------------------------------------------------------------------ painel interno
 const ITENS_PAINEL = [
-  { to: "/painel/fila", r: "Fila de análise", icone: Inbox, perm: "solicitacao:ler_atribuida" },
-  { to: "/painel/revisao", r: "Revisão individual", icone: ClipboardCheck, perm: "revisao_individual:decidir" },
-  { to: "/painel/dashboard", r: "Dashboard", icone: LayoutDashboard, perm: "dashboard:ver" },
+  { to: "/painel/dashboard", r: "Visão geral", icone: LayoutDashboard, perm: "dashboard:ver" },
+  { to: "/painel/aprovacoes", r: "Aprovações", icone: ClipboardCheck, perm: "revisao_individual:decidir" },
+  { to: "/painel/inteligencia", r: "Central de IA · ao vivo", icone: Bot, perm: "processamento:monitorar" },
+  { to: "/painel/solicitacoes", r: "Solicitações", icone: Inbox, perm: "solicitacao:ler_todas" },
   { to: "/painel/atuarial", r: "Gestão atuarial", icone: Scale, perm: "dashboard:ver" },
   { to: "/painel/bancos", r: "Banco Central — Robô de Investimento", icone: Bot, perm: "dashboard:ver" },
   { to: "/painel/relatorios", r: "Relatórios", icone: FileBarChart, perm: "relatorio:ler" },
@@ -267,7 +268,7 @@ export function LayoutPainel() {
           <div className="overflow-hidden rounded-2xl border border-mt-borda bg-white shadow-sm ring-1 ring-black/5">
             <div className="faixa-tech px-4 py-3 text-white">
               <p className="text-xs font-bold uppercase tracking-wide">
-                {usuario?.nome} <span className="mt-0.5 block font-normal normal-case text-white/70">{usuario?.perfis.join(", ")}</span>
+                {usuario?.nome} <span className="mt-0.5 block font-normal normal-case text-white/70">{usuario?.perfis.map((p) => NOMES_PERFIS[p]).join(", ")}</span>
               </p>
             </div>
             <ul className="flex flex-row flex-wrap gap-1 p-3 lg:flex-col">

@@ -1,37 +1,40 @@
-# 3. Agente inteligente — TchapIA (RF11 e RF12)
+# 3. Agente inteligente — MTPREV.AI e TchapIA (RF11 e RF12)
 
-A plataforma tem dois agentes, que compartilham o mesmo **registro de ferramentas**:
+A evolução contextual, cinco ferramentas especializadas, contratos, memória, n8n AI Agent e Central em tempo real estão em [docs/11](11-mtprev-ai-command-center.md). As ferramentas técnicas abaixo foram preservadas.
+
+A plataforma reaproveita o registro técnico de ferramentas e acrescenta um registro separado com as cinco ferramentas de domínio. Os papéis abaixo são limites internos de execução, não perfis adicionais de usuários:
 
 | Agente | Arquivo | Papel no registro | Gatilho |
 | --- | --- | --- | --- |
-| **TchapIA Orchestrator** | [`agents/orquestrador.py`](../backend/app/agents/orquestrador.py) | `orquestrador` | Nova solicitação, complementação, reprocessamento ou retomada |
+| **MTPREV.AI** | [`agents/orquestrador.py`](../backend/app/agents/orquestrador.py) | `orquestrador` | Nova solicitação, complementação, reprocessamento ou retomada |
 | **TchapIA (chat)** | [`agents/previa_chat.py`](../backend/app/agents/previa_chat.py) | `chat` | Mensagem do cidadão (texto ou áudio), com ou sem login |
 | Fluxo gerencial | [`services/relatorios.py`](../backend/app/services/relatorios.py) | `gerencial` | Pedido de relatório feito pelo gestor (sob demanda) |
 
-A especificação abaixo também é servida pela própria API em `GET /api/v1/agente/especificacao`. Há uma cópia em
-[`exemplos/20-agente-especificacao-peas.json`](exemplos/20-agente-especificacao-peas.json).
+A especificação atual também é servida pela API em `GET /api/v1/agente/especificacao`. O arquivo
+[`exemplos/20-agente-especificacao-peas.json`](exemplos/20-agente-especificacao-peas.json) registra uma versão histórica; a evolução e as evidências atuais estão em [docs/11](11-mtprev-ai-command-center.md) e [docs/12](12-roteiro-banca-ai.md).
 
 ## Quadro PEAS
 
 | Dimensão | Especificação |
 | --- | --- |
-| **P — Medida de desempenho** | Precisão da classificação do serviço; fundamentação (toda orientação cita fontes válidas); cobertura de evidências (`taxa_evidencia_insuficiente`); segurança (**zero** aprovação automática); rastreabilidade (toda etapa auditada); latência (média e p95 por execução e por ferramenta); taxa de falhas |
-| **E — Ambiente** | Portal do cidadão, solicitações e anexos, acervo institucional do MTPrev, banco PostgreSQL e responsáveis humanos (analista, revisor, gestor). É parcialmente observável (o conteúdo dos anexos só é conhecido após a extração), estocástico (OCR, transcrição e LLM) e sequencial |
-| **A — Atuadores** | As 14 ferramentas do registro (tabela abaixo). O agente não tem outro meio de agir: nada de SQL livre, nada de acesso direto a arquivos |
+| **P — Medida de desempenho** | Fundamentação e cobertura de evidências (`taxa_evidencia_insuficiente`), ausência de publicação sem revisão, rastreabilidade, latência média/p95 por execução e média por ferramenta, taxa de sucesso/falhas. Precisão da classificação é uma meta de avaliação, sem percentual de acurácia publicado nesta entrega |
+| **E — Ambiente** | Portal do Cidadão, solicitações e anexos, acervo institucional do MTPrev, banco PostgreSQL e Gestor responsável por todas as operações internas. É parcialmente observável (o conteúdo dos anexos só é conhecido após a extração), estocástico (OCR, transcrição e LLM) e sequencial |
+| **A — Atuadores** | As cinco ferramentas MTP01–MTP05 e as 14 ferramentas técnicas da tabela abaixo. Somente funções autorizadas do backend executam consultas, extrações, cálculos e alterações de estado; o modelo não recebe SQL livre ou execução de comandos |
 | **S — Sensores** | Mensagens do cidadão, arquivos enviados, registros e estados no banco e as saídas validadas das ferramentas |
 
 ## Ciclo de decisão
 
-O plano é **determinístico por tipo de tarefa**, com ramificações pelos resultados das ferramentas. O modelo de
-linguagem (quando configurado) atua apenas **dentro** das ferramentas de geração de texto. Transições de estado,
-cálculos, permissões e liberação de respostas ficam a cargo do código.
+O pré-processamento técnico abaixo permanece determinístico. O planejamento contextual e o AI Agent n8n
+selecionam ferramentas especializadas MTP01–MTP05 conforme a demanda; a alternativa sem LLM é explícita.
+Transições de estado, cálculos, permissões e liberação de respostas ficam a cargo do código.
 
 ```text
 classificar_solicitacao
 → extrair_documento / transcrever_audio   (um por anexo ainda não processado)
 → validar_dados → verificar_duplicidade → identificar_pendencias
 → consultar_regras → buscar_acervo
-→ simular_previdencia                    (somente MTP02 e sem pendência bloqueante)
+→ planejamento contextual MTP01–MTP05    (uma ou várias ferramentas autorizadas)
+→ sub-workflows n8n e validação Python  (simulação somente com dados suficientes)
 → gerar_minuta_individual
 → encaminhar_revisao                     (destino: "revisao" ou "complementacao", decidido por código)
 ```
@@ -39,11 +42,11 @@ classificar_solicitacao
 ## Ferramentas (contratos)
 
 Cada ferramenta tem modelo Pydantic de **entrada** e de **saída**, papéis autorizados, timeout, novas tentativas e
-registro em `auditoria.execucoes_ferramentas`. As definições ficam em [`tools/ferramentas.py`](../backend/app/tools/ferramentas.py).
+registro auditável. As ferramentas especializadas estão em [`tools/especializadas.py`](../backend/app/tools/especializadas.py) e seus contratos em [`docs/esquemas/`](esquemas/mtp01.schema.json). As ferramentas técnicas preservadas estão em [`tools/ferramentas.py`](../backend/app/tools/ferramentas.py).
 
 | # | Ferramenta | O que faz | Papéis |
 | --- | --- | --- | --- |
-| 1 | `classificar_solicitacao` | Classifica o texto em um serviço MTP01–MTP10 (palavras-chave do catálogo) | orquestrador, chat |
+| 1 | `classificar_solicitacao` | Classifica o texto em um serviço MTP01–MTP05 (palavras-chave do catálogo) | orquestrador, chat |
 | 2 | `extrair_documento` | Extrai texto, tabelas e campos (PDF, OCR, DOCX, JSON, CSV, XLSX) | orquestrador |
 | 3 | `transcrever_audio` | Transcreve anexo de áudio | orquestrador |
 | 4 | `validar_dados` | Valida campos e regras de conteúdo e persiste as verificações | orquestrador |
@@ -60,6 +63,7 @@ registro em `auditoria.execucoes_ferramentas`. As definições ficam em [`tools/
 
 **Testes independentes das ferramentas:** `test_ferramentas_registradas_e_contratos`, `test_registro_proibe_ferramenta_de_aprovacao`,
 `test_papeis_limite_e_retentativas` e `test_execucoes_de_ferramentas_auditadas` ([`tests/test_resiliencia.py`](../backend/tests/test_resiliencia.py)).
+As cinco ferramentas especializadas também têm testes parametrizados e de integração em [`tests/test_inteligencia.py`](../backend/tests/test_inteligencia.py).
 
 ## Limites de autonomia
 
@@ -73,16 +77,18 @@ registro em `auditoria.execucoes_ferramentas`. As definições ficam em [`tools/
 
 | Parâmetro | Padrão | Variável |
 | --- | --- | --- |
-| Chamadas de ferramentas por execução | 25 | `AGENTE_MAX_CHAMADAS` |
+| Chamadas lógicas de ferramentas por execução | 25; tentativas de uma mesma chamada são registradas separadamente | `AGENTE_MAX_CHAMADAS` |
 | Timeout por ferramenta | 120 s | `AGENTE_TIMEOUT_FERRAMENTA_S` |
-| Tentativas em falha transitória (rede, provedor, banco) | 3, com *backoff* exponencial (0,5 s → 1 s → 2 s) | `AGENTE_MAX_TENTATIVAS`, `AGENTE_BACKOFF_BASE_S` |
+| Tentativas em falha transitória (rede, provedor, banco) | Até 3; com padrão de 0,5 s e 1 s entre tentativas | `AGENTE_MAX_TENTATIVAS`, `AGENTE_BACKOFF_BASE_S` |
+| Tempo nominal do agente / limite duro do worker | 600 s / 900 s | `AGENTE_MAX_DURACAO_S` / configuração Celery |
+| Orçamento estimado conhecido pelo backend | US$ 0,25, verificado antes da geração; não é teto global de faturamento | `AGENTE_ORCAMENTO_USD` |
 | Retomada de tarefas pendentes ou travadas há mais de 15 min | a cada 60 s (Celery beat) | — |
 
 **Retomada segura, sem duplicação:**
 
 - O estado `EM_PROCESSAMENTO` é gravado antes de o plano começar, e cada documento extraído é gravado logo em seguida. Numa nova tentativa, as etapas concluídas são reaproveitadas.
 - A minuta é idempotente pelo hash das entradas, então uma retomada não cria nova versão.
-- A solicitação é bloqueada (`SELECT … FOR UPDATE`) durante o processamento, o que impede dois workers na mesma solicitação.
+- Um bloqueio de sessão PostgreSQL por pedido permanece durante commits/chamadas externas, e bloqueios de linha protegem as alterações transacionais. Isso impede que dois workers processem o mesmo pedido ao mesmo tempo.
 - O cabeçalho `Idempotency-Key` na criação impede protocolos duplicados quando o cidadão reenvia o formulário.
 - Em falha, a solicitação vai para `ERRO_PROCESSAMENTO`, o cidadão vê uma mensagem neutra e o erro fica registrado em `execucoes_agente` e na auditoria.
 - Se o LLM falhar, o sistema volta ao **modo extrativo**: responde com trechos literais do acervo, sem geração.
@@ -95,12 +101,12 @@ registro em `auditoria.execucoes_ferramentas`. As definições ficam em [`tools/
 | Ferramentas acionadas, tempos, erros | `auditoria.execucoes_ferramentas` (entrada e saída resumidas, duração, tentativa, erro) |
 | Fontes | `execucoes_agente.fontes` e `fontes` do dicionário de resposta |
 | Modelo e versão de prompt | `execucoes_agente.modelo`, `versao_prompt` (`previa-prompts-v1.0`), também gravados no dicionário |
-| Tokens e custo estimado | `tokens_entrada`, `tokens_saida`, `custo_estimado_usd` |
+| Tokens e custo estimado | `tokens_entrada`, `tokens_saida`, `custo_estimado_usd` conhecidos pelo backend. Consumo do Agent n8n, transcrição e embeddings não são agregados nesse total |
 | Decisões humanas | `revisoes_individuais` e `revisoes_relatorios` (revisor, data, justificativa, versão e hash) e evento em `auditoria.auditoria` |
 | Integridade | Tabela somente inserção, com cadeia de hashes verificável (`GET /auditoria/integridade`) |
 
-Exemplos reais: [`exemplos/19-agente-execucao-detalhada.json`](exemplos/19-agente-execucao-detalhada.json) e
-[`exemplos/16-auditoria-trilha-da-solicitacao.json`](exemplos/16-auditoria-trilha-da-solicitacao.json).
+Registros históricos: [`exemplos/19-agente-execucao-detalhada.json`](exemplos/19-agente-execucao-detalhada.json) e
+[`exemplos/16-auditoria-trilha-da-solicitacao.json`](exemplos/16-auditoria-trilha-da-solicitacao.json). Execuções atuais do MTPREV.AI, com IDs n8n e áudio real processado, estão em [`evidencias/`](evidencias/) e no [roteiro](12-roteiro-banca-ai.md).
 
 ## Chat TchapIA (RF06)
 

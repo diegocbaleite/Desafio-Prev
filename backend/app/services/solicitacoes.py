@@ -12,8 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AcessoNegado, ArquivoInvalido, Conflito, ErroAplicacao, NaoEncontrado
 from app.core.logging import correlation_id_var
-from app.integracoes import n8n
 from app.domain.estados import PERMITE_COMPLEMENTACAO, ROTULOS, Situacao, validar_transicao
+from app.integracoes import n8n
 from app.models.operacional import (
     Complementacao,
     HistoricoSolicitacao,
@@ -85,11 +85,15 @@ def transitar(db: Session, sol: Solicitacao, para: Situacao, evento: str, descri
 def _validar_campos(servico: dict, dados: dict) -> dict:
     """Valida tipos dos campos informados. Ausências viram pendência no processamento (não bloqueiam o registro)."""
     erros = {}
-    nomes = {c["nome"] for c in servico["campos"]}
+    extras = dados.get("servicos_adicionais", [])
+    if not isinstance(extras, list) or len(extras) > 4 or any(c not in {"MTP01", "MTP02", "MTP03", "MTP04", "MTP05"} for c in extras):
+        return {"servicos_adicionais": "Selecione somente serviços MTP01–MTP05."}
+    campos = {c["nome"]: c for cfg in [servico, *(catalogo.servico(cod) for cod in extras)] for c in cfg["campos"]}
+    nomes = set(campos) | {"servicos_adicionais"}
     for k in list(dados):
         if k not in nomes:
             dados.pop(k)  # descarta campos não previstos (mass assignment)
-    for c in servico["campos"]:
+    for c in campos.values():
         v = dados.get(c["nome"])
         if v in (None, ""):
             continue
@@ -173,6 +177,9 @@ def anexar(db: Session, ator: Ator, sol: Solicitacao, nome: str, conteudo: bytes
                    f"O arquivo '{nome[:80]}' não pôde ser aceito: {e.mensagem} Envie novamente em formato válido.")
         auditoria.registrar(db, "documento.rejeitado", "documento", doc.id, usuario_id=ator.usuario_id, protocolo=sol.protocolo,
                             resultado="falha", detalhes={"motivo": e.mensagem})
+        from app.services.telemetria import emitir
+        emitir("DOCUMENT_REJECTED", {"categoria": "documentos_rejeitados", "documento_id": str(doc.id),
+            "protocolo": sol.protocolo, "estado": "rejeitado", "motivo": "formato_ou_conteudo_invalido"}, solicitacao_id=sol.id)
         return {"nome": nome, "status": "rejeitado", "documento_id": str(doc.id), "mensagem": e.mensagem}
     caminho = storage.salvar(arq.sha256, arq.extensao, conteudo)
     doc = SolicitacaoDocumento(solicitacao_id=sol.id, enviado_por_id=ator.usuario_id, nome_original=arq.nome,
@@ -203,6 +210,7 @@ def complementar(db: Session, ator: Ator, solicitacao_id: uuid.UUID, texto: str,
         raise Conflito(f"Complementação não permitida na situação '{ROTULOS[Situacao(sol.situacao)]}'.")
     cfg = catalogo.servico(sol.categoria) or {"campos": []}
     dados = dict(dados or {})
+    dados["servicos_adicionais"] = (sol.dados_informados or {}).get("servicos_adicionais", [])
     erros = _validar_campos(cfg, dados)
     if erros:
         raise ErroAplicacao("Há campos inválidos na complementação.", {"campos": erros})

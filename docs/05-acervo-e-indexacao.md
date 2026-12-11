@@ -99,7 +99,7 @@ cd backend
 ../.venv/Scripts/python -m scripts.seed --acervo       # no Docker: SEED_ACERVO=true
 ```
 
-**Manutenção pelo painel de administração** (perfil Administrador, rotas `/api/v1/acervo`):
+**Manutenção pelo painel do Gestor** (perfil Gestor, rotas `/api/v1/acervo`):
 
 | Ação | Efeito |
 | --- | --- |
