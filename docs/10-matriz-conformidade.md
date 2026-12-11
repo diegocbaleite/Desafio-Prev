@@ -15,7 +15,7 @@ código, como é testado e qual evidência comprova. Complementa a
 | **RF03** | Extração, normalização e validação dos dados | ✅ | [`processors/`](../backend/app/processors/) (`extracao`, `normalizacao`, `validacao`) | `test_processadores` |
 | **RF04** | Persistência, retomada após falha e auditoria imutável | ✅ | [`services/processamento.py`](../backend/app/services/processamento.py), [`services/auditoria.py`](../backend/app/services/auditoria.py), Celery + Redis | `test_resiliencia`; [`exemplos/16–17`](exemplos/16-auditoria-trilha-da-solicitacao.json) |
 | **RF05** | RAG com fundamentação, vigência, autorização e proteção de PII | ✅ | [`rag/`](../backend/app/rag/) (`chunking`, `indexador`, `recuperacao`, `geracao`) + pgvector | `test_rag` (11), `test_admin`; [`exemplos/00`](exemplos/00-importacao-acervo.json) |
-| **RF06** | Chatbot (TchapIA) com fontes, isolamento e anti-injeção | ✅ | [`agents/previa_chat.py`](../backend/app/agents/previa_chat.py) | `test_api`; [`exemplos/10`](exemplos/10-chat-tchapia.json) |
+| **RF06** | Chatbot (TchapIA) com fontes, isolamento, anti-injeção, memória de perfil e condução progressiva | ✅ | [`agents/previa_chat.py`](../backend/app/agents/previa_chat.py), [`agents/perfil.py`](../backend/app/agents/perfil.py) | `test_api`, `test_conducao_chat`; [`exemplos/10`](exemplos/10-chat-tchapia.json) |
 | **RF07** | Dashboard gerencial (5 gráficos + 5 tabelas + indicadores) | ✅ | [`services/dashboard.py`](../backend/app/services/dashboard.py), [`pages/painel-gestao.tsx`](../frontend/src/pages/painel-gestao.tsx) | `test_api`; [`exemplos/11–13`](exemplos/11-dashboard-indicadores.json) |
 | **RF08** | Minuta do relatório gerencial com snapshot congelado | ✅ | [`services/relatorios.py`](../backend/app/services/relatorios.py) | `test_api`, `test_guardrails_llm`; [`exemplos/14`](exemplos/14-minuta-relatorio-gerencial.json) |
 | **RF09** | Revisão humana do relatório pelo Gestor, com nova aprovação após edição | ✅ | [`services/relatorios.py`](../backend/app/services/relatorios.py), [`api/v1/gestao.py`](../backend/app/api/v1/gestao.py) | `test_api`, `test_admin`; [`exemplos/15`](exemplos/15-decisoes-relatorio-gerencial.json) |
@@ -38,7 +38,7 @@ código, como é testado e qual evidência comprova. Complementa a
 | --- | --- | --- | --- | --- |
 | Segurança | Argon2id, JWT curto + refresh rotativo, dois perfis (Cidadão e Gestor), isolamento dos cidadãos, limite de tentativas, mascaramento de PII | ✅ | [`services/autenticacao.py`](../backend/app/services/autenticacao.py), [`core/`](../backend/app/core/) | `test_seguranca`, `test_api`, `test_admin`, `test_perfis` |
 | Acessibilidade e operação | Preferências de acessibilidade, VLibras, health check, OpenAPI | ✅ | [`frontend/src/`](../frontend/src/), [`main.py`](../backend/app/main.py) | `test_admin`, `test_api` |
-| Qualidade | 178 testes backend, 19 frontend, ruff, mypy; cobertura de 89% | ✅ | `backend/tests/`, `frontend/` | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt), [`frontend`](evidencias/testes-mtprev-ai-frontend.txt) |
+| Qualidade | 211 testes backend, 31 frontend, ruff, mypy | ✅ | `backend/tests/`, `frontend/` | [`evidencias/testes-mtprev-ai-backend.txt`](evidencias/testes-mtprev-ai-backend.txt), [`frontend`](evidencias/testes-mtprev-ai-frontend.txt) |
 
 ## Entregáveis do enunciado
 

@@ -116,3 +116,24 @@ Registros históricos: [`exemplos/19-agente-execucao-detalhada.json`](exemplos/1
 - Recusa tentativas de manipulação (*prompt injection*) e registra o alerta.
 - Memória controlada: perguntas curtas de continuação herdam o tema da pergunta anterior do próprio usuário.
 - Aceita **áudio** (transcrição) e oferece **atendimento sem login**, só com orientação pública e sem gravar a conversa.
+
+### Memória de perfil e condução progressiva (atendimento de aposentadoria)
+
+Para aposentadoria e simulação (MTP01/MTP02), o TchapIA mantém uma **memória de perfil** isolada por
+usuário e sessão (`operacional.memoria_agente`, campo `contexto.perfil`), montada em
+[`agents/perfil.py`](../backend/app/agents/perfil.py):
+
+- **Extração determinística** dos fatos que o próprio cidadão informa — idade, tempo de contribuição,
+  tempo de serviço público, categoria funcional, sexo e ano de ingresso. Nunca infere nem presume dados
+  ausentes; conteúdo suspeito de injeção não alimenta a memória.
+- **Acúmulo entre turnos:** cada dado novo se soma aos anteriores e o foco do atendimento é preservado,
+  inclusive em mensagens que trazem só dados (sem palavra‑chave de serviço).
+- **Não repete perguntas:** o agente acusa o que já sabe e pergunta apenas o que falta, um item por vez.
+- **Oferece a simulação** (tool MTP02 validada) quando o perfil está completo — sempre como orientação,
+  sem reconhecer direito; a decisão individual continua sujeita à revisão humana.
+- A fundamentação factual (regras, requisitos, documentos) continua vindo **exclusivamente do RAG**, com
+  fontes citadas; a condução apenas acolhe e pergunta dados.
+
+Evidência ponta a ponta no [Cenário A](12-roteiro-banca-ai.md) e em
+[`tests/test_conducao_chat.py`](../backend/tests/test_conducao_chat.py) (extração, acúmulo sem repetir
+perguntas, isolamento por conversa e não‑contaminação da memória por injeção).
