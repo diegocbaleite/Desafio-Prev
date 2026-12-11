@@ -66,5 +66,6 @@ Os testes abaixo passam na suíte real (214 testes backend, PostgreSQL+pgvector 
 ## 4. Itens em aberto (próximas etapas da auditoria)
 
 - Testes dirigidos de rate limiting e proteção dos webhooks n8n (cobertura atual 72% e 71%).
-- Avaliação quantitativa do RAG (Recall@K) com conjunto de perguntas e gabaritos.
+- Avaliação quantitativa do RAG: etapa inicial concluída (52 casos, Recall@10=0,84 textual, vigência 100%) em
+  [`avaliacao_rag/README.md`](avaliacao_rag/README.md); expandir para ≥100 e rodar com embeddings de produção.
 - Teste de prompt injection indireta ponta a ponta (documento malicioso → recuperação → geração).

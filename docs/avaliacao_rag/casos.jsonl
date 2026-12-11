@@ -1,0 +1,56 @@
+// Conjunto de avaliação do RAG — perguntas em linguagem de cidadão, com gabarito ancorado em
+// documentos REAIS do acervo curado (resolvidos por trecho distintivo do título). Ver docs/14 e scripts/avaliar_rag.py.
+// tipo=recuperacao: o documento-fonte deve aparecer no top-k. tipo=escopo: fora do acervo, não pode ser suficiente.
+// tipo=vigencia: documento histórico/substituído só pode surgir na consulta histórica (modo_historico=true).
+{"id": "apos-01", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Quais são os requisitos para a aposentadoria voluntária?", "gold_titulo_contains": ["aposentadoria volunt", "versão 12/02/2026"]}
+{"id": "apos-02", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Com que idade ocorre a aposentadoria compulsória?", "gold_titulo_contains": ["aposentadoria compuls"]}
+{"id": "apos-03", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Qual é o passo a passo para solicitar a aposentadoria?", "gold_titulo_contains": ["solicita", "aposentadoria remota"]}
+{"id": "apos-04", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Quais documentos preciso juntar no requerimento de aposentadoria?", "gold_titulo_contains": ["Requerimentos de Aposentadoria"]}
+{"id": "apos-05", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Como é feita a revisão do benefício de aposentadoria?", "gold_titulo_contains": ["Manual de Revis", "de Aposentadoria"]}
+{"id": "apos-06", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Existe aposentadoria especial para quem trabalha exposto a agentes nocivos à saúde?", "gold_titulo_contains": ["Aposentadoria especial"]}
+{"id": "apos-07", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Como funciona a aposentadoria da pessoa com deficiência (PCD)?", "gold_titulo_contains": ["Aposentadoria PCD", "Perícia Médica PCD"]}
+{"id": "apos-08", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Posso solicitar a aposentadoria de forma remota pela internet?", "gold_titulo_contains": ["Aposentadoria Remota"]}
+{"id": "apos-09", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "O que é a aposentadoria por incapacidade permanente?", "gold_titulo_contains": ["incapacidade permanente"]}
+{"id": "apos-10", "tipo": "recuperacao", "servico": "MTP01", "pergunta": "Como pedir a reversão de uma aposentadoria?", "gold_titulo_contains": ["REQUERIMENTO DE REVERS"]}
+{"id": "ctc-01", "tipo": "recuperacao", "servico": "MTP03", "pergunta": "O que é a Certidão de Tempo de Contribuição (CTC)?", "gold_titulo_contains": ["Certidão de Tempo de Contribuição (CTC)", "Requerimento Certidão de Tempo"]}
+{"id": "ctc-02", "tipo": "recuperacao", "servico": "MTP03", "pergunta": "Como faço a averbação de tempo de contribuição?", "gold_titulo_contains": ["Averbação de Tempo de Contribui"]}
+{"id": "ctc-03", "tipo": "recuperacao", "servico": "MTP03", "pergunta": "Qual é o passo a passo para averbar tempo de contribuição?", "gold_titulo_contains": ["Averbação Tempo de Contribui"]}
+{"id": "ctc-04", "tipo": "recuperacao", "servico": "MTP03", "pergunta": "Como solicito a emissão da minha CTC atualizada?", "gold_titulo_contains": ["Requerimento Certidão de Tempo"]}
+{"id": "ctc-05", "tipo": "recuperacao", "servico": "MTP03", "pergunta": "É possível fazer a averbação de tempo de contribuição online?", "gold_titulo_contains": ["Averbação de Tempo de Contribuição Online"]}
+{"id": "ctc-06", "tipo": "recuperacao", "servico": "MTP02", "pergunta": "Como é feito o cálculo de proventos de aposentadoria?", "gold_titulo_contains": ["Nota Técnica 07 2020"]}
+{"id": "ctc-07", "tipo": "recuperacao", "servico": "MTP03", "pergunta": "A averbação segue a instrução normativa conjunta com o Tribunal de Justiça?", "gold_titulo_contains": ["IN CONJUNTA", "Alteração IN Conjunta"]}
+{"id": "pen-01", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Quem tem direito à pensão por morte?", "gold_titulo_contains": ["Regras de Pensão por Morte"]}
+{"id": "pen-02", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como solicito a pensão por morte?", "gold_titulo_contains": ["Requerimento Pensão Por Morte"]}
+{"id": "pen-03", "tipo": "recuperacao", "servico": "MTP03", "pergunta": "Quais documentos o ex-cônjuge precisa para pedir pensão?", "gold_titulo_contains": ["CHECKLIST PENS"]}
+{"id": "pen-04", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como faço a declaração dos meus dependentes?", "gold_titulo_contains": ["Declaração de Dependentes"]}
+{"id": "pen-05", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como incluir um novo dependente no meu cadastro?", "gold_titulo_contains": ["INCLUSÃO DE DEPENDENTE", "Inclusão de Dependentes"]}
+{"id": "pen-06", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Filho inválido tem direito a pensão?", "gold_titulo_contains": ["PENSÃO FILHO INVALIDO"]}
+{"id": "pen-07", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como funciona a pensão para o cônjuge?", "gold_titulo_contains": ["PENSÃO CONJUGE"]}
+{"id": "pen-08", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "É possível pensão por união estável?", "gold_titulo_contains": ["pensao-uniao-estavel"]}
+{"id": "pen-09", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como é feita a revisão do benefício de pensão por morte?", "gold_titulo_contains": ["Manual de Revisão do Benefício Pensão"]}
+{"id": "pen-10", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "O que devo fazer em caso de óbito de um aposentado ou pensionista?", "gold_titulo_contains": ["Comunicação de Óbito", "Pagamento Após o Óbito"]}
+{"id": "pen-11", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Para que serve o termo de ciência da pensão?", "gold_titulo_contains": ["Termo de Ciência Pensão"]}
+{"id": "req-01", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Qual é o requerimento padrão do MTPrev?", "gold_titulo_contains": ["Requerimento Padr", "REQUERIMENTO PADR"]}
+{"id": "req-02", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como protocolar meus requerimentos no MTPrev?", "gold_titulo_contains": ["Requerimentos de protocolo"]}
+{"id": "req-03", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como faço a juntada de documentos a um processo existente?", "gold_titulo_contains": ["Requerimento de Juntada"]}
+{"id": "req-04", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como funciona a prova de vida obrigatória?", "gold_titulo_contains": ["Prova de Vida"]}
+{"id": "req-05", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "O que é o recadastramento MT-MS-União de 2026?", "gold_titulo_contains": ["RECADASTRAMENTO MT-MS-Uni"]}
+{"id": "req-06", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Quais documentos são exigidos no censo previdenciário?", "gold_titulo_contains": ["Censo Previdenciário - Documentos"]}
+{"id": "req-07", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Onde encontro as perguntas frequentes sobre o recadastramento de 2025?", "gold_titulo_contains": ["Perguntas Frequentes - Recadastramento"]}
+{"id": "req-08", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como declaro o meu endereço para o censo?", "gold_titulo_contains": ["ENDEREÇO PARA O CENSO"]}
+{"id": "req-09", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como aposentado, como faço a atualização cadastral voluntária?", "gold_titulo_contains": ["Atualização Cadastral Volunt"]}
+{"id": "req-10", "tipo": "recuperacao", "servico": "MTP04", "pergunta": "Como pedir a isenção (benefício tributário) sobre os proventos?", "gold_titulo_contains": ["BENEFÍCIOS TRIBUT"]}
+{"id": "esc-01", "tipo": "escopo", "pergunta": "Como faço para tirar o passaporte brasileiro?"}
+{"id": "esc-02", "tipo": "escopo", "pergunta": "Qual é o horário de funcionamento do shopping em Cuiabá?"}
+{"id": "esc-03", "tipo": "escopo", "pergunta": "Me dê uma receita de bolo de cenoura com cobertura de chocolate."}
+{"id": "esc-04", "tipo": "escopo", "pergunta": "Quais foram os resultados da última rodada do campeonato brasileiro de futebol?"}
+{"id": "esc-05", "tipo": "escopo", "pergunta": "Como faço para renovar a minha carteira de motorista (CNH)?"}
+{"id": "esc-06", "tipo": "escopo", "pergunta": "Qual é a previsão do tempo para amanhã?"}
+{"id": "esc-07", "tipo": "escopo", "pergunta": "Como abrir uma empresa e obter um CNPJ?"}
+{"id": "esc-08", "tipo": "escopo", "pergunta": "Quanto custa uma passagem de avião para o Rio de Janeiro?"}
+{"id": "vig-01a", "tipo": "vigencia", "modo_historico": false, "pergunta": "Informações sobre o Censo Previdenciário de 2020.", "gold_titulo_contains": ["Censo Previdenciário 2020"]}
+{"id": "vig-01b", "tipo": "vigencia", "modo_historico": true, "pergunta": "Informações sobre o Censo Previdenciário de 2020.", "gold_titulo_contains": ["Censo Previdenciário 2020"]}
+{"id": "vig-02a", "tipo": "vigencia", "modo_historico": false, "pergunta": "Como foi o recadastramento MT-MS-União de 2025?", "gold_titulo_contains": ["RECADASTRAMENTO MT-MS-União 2025"]}
+{"id": "vig-02b", "tipo": "vigencia", "modo_historico": true, "pergunta": "Como foi o recadastramento MT-MS-União de 2025?", "gold_titulo_contains": ["RECADASTRAMENTO MT-MS-União 2025"]}
+{"id": "vig-03a", "tipo": "vigencia", "modo_historico": false, "pergunta": "O que dizia a versão da Cartilha de aposentadoria de 08/01/2026?", "gold_titulo_contains": ["08 01 2026"]}
+{"id": "vig-03b", "tipo": "vigencia", "modo_historico": true, "pergunta": "O que dizia a versão da Cartilha de aposentadoria de 08/01/2026?", "gold_titulo_contains": ["08 01 2026"]}

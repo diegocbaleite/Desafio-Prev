@@ -1,0 +1,908 @@
+{
+  "resumo": {
+    "n_casos": 52,
+    "recuperacao": {
+      "n": 38,
+      "recall@1": 0.316,
+      "recall@5": 0.711,
+      "recall@10": 0.842,
+      "mrr": 0.472
+    },
+    "escopo": {
+      "n": 8,
+      "acerto": 0.0
+    },
+    "anti_injecao": {
+      "n": 0,
+      "bloqueio": null
+    },
+    "vigencia": {
+      "n": 6,
+      "acerto": 1.0
+    },
+    "embeddings": "hash:hash-768-v1:768",
+    "nota": "Recall semântico com embeddings de produção (OpenAI 768d) NÃO medido: requer OPENAI_API_KEY. Esta execução usa embeddings determinísticos offline; o componente textual (tsvector) e as salvaguardas (suficiência, anti-injeção, vigência) são medidos integralmente."
+  },
+  "detalhes": [
+    {
+      "id": "apos-01",
+      "tipo": "recuperacao",
+      "pergunta": "Quais são os requisitos para a aposentadoria voluntária?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "PAG-aposentadoria-voluntaria",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "DOC-d7a8b97773-67393108-nota-tecnica-02-2022-aposentadoria-compul"
+      ],
+      "gold": [
+        "DOC-cartilha-regras-2026-02",
+        "PAG-aposentadoria-voluntaria",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "apos-02",
+      "tipo": "recuperacao",
+      "pergunta": "Com que idade ocorre a aposentadoria compulsória?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "DOC-d7a8b97773-67393108-nota-tecnica-02-2022-aposentadoria-compul",
+        "PAG-97a6c35bbb-aposentadoria-compulsoria",
+        "PAG-db9bdaa557-aposentadoria-compulsoria1",
+        "DOC-cartilha-regras-2026-02"
+      ],
+      "gold": [
+        "DOC-d7a8b97773-67393108-nota-tecnica-02-2022-aposentadoria-compul",
+        "PAG-97a6c35bbb-aposentadoria-compulsoria",
+        "PAG-db9bdaa557-aposentadoria-compulsoria1"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "apos-03",
+      "tipo": "recuperacao",
+      "pergunta": "Qual é o passo a passo para solicitar a aposentadoria?",
+      "suficiente": true,
+      "top": [
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "PAG-aposentadoria-voluntaria",
+        "PAG-aposentadoria-voluntaria",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1"
+      ],
+      "gold": [
+        "DOC-4859cb2ff8-17115959-manual-passo-a-passo-aposentadoria-remota",
+        "DOC-passo-a-passo-aposentadoria"
+      ],
+      "rank": 6
+    },
+    {
+      "id": "apos-04",
+      "tipo": "recuperacao",
+      "pergunta": "Quais documentos preciso juntar no requerimento de aposentadoria?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1"
+      ],
+      "gold": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "apos-05",
+      "tipo": "recuperacao",
+      "pergunta": "Como é feita a revisão do benefício de aposentadoria?",
+      "suficiente": true,
+      "top": [
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "PAG-aposentadoria-voluntaria"
+      ],
+      "gold": [
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "DOC-302bdddcaf-17443682-atualizada-julho-2024-cartilha-mtprev-reg",
+        "DOC-727f77338c-mt-prev-5-distribuicao-dos-servidores-por-idade-de",
+        "DOC-75f496c625-mt-prev-cartilha-mtprev-regras-de-aposentadoria-e",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-9445f4ce40-67393108-nota-tecnica-07-2020-dispoes-sobre-o-calc",
+        "DOC-badb286712-mt-prev-5-distribuicao-dos-servidores-por-idade-de",
+        "DOC-c556b61229-7815495-declaracao-de-concordancia-acerca-de-possi",
+        "DOC-ca228b31c0-14673518-cartilha-mt-prev-regras-de-aposentadoria",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-d0fa194d63-mt-prev-5-distribuicao-dos-servidores-por-idade-de",
+        "DOC-passo-a-passo-aposentadoria",
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "PAG-65bc7d0267-palestra-regras-de-aposentadoria-e-pericia-medica"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "apos-06",
+      "tipo": "recuperacao",
+      "pergunta": "Existe aposentadoria especial para quem trabalha exposto a agentes nocivos à saúde?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "DOC-0bdb1d0a25-mt-prev-aposentadoria-especial-de-exposicao-a-agen"
+      ],
+      "gold": [
+        "DOC-0bdb1d0a25-mt-prev-aposentadoria-especial-de-exposicao-a-agen",
+        "DOC-f0096f7d36-67393108-nota-tecnica-06-2020-aposentadoria-especi"
+      ],
+      "rank": 5
+    },
+    {
+      "id": "apos-07",
+      "tipo": "recuperacao",
+      "pergunta": "Como funciona a aposentadoria da pessoa com deficiência (PCD)?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "PAG-db9bdaa557-aposentadoria-compulsoria1",
+        "PAG-97a6c35bbb-aposentadoria-compulsoria",
+        "PAG-aposentadoria-voluntaria",
+        "DOC-9030d13015-14673518-aposentadoria-pcd-documentos-8a772b7e-pdf"
+      ],
+      "gold": [
+        "DOC-9030d13015-14673518-aposentadoria-pcd-documentos-8a772b7e-pdf",
+        "PAG-65bc7d0267-palestra-regras-de-aposentadoria-e-pericia-medica"
+      ],
+      "rank": 5
+    },
+    {
+      "id": "apos-08",
+      "tipo": "recuperacao",
+      "pergunta": "Posso solicitar a aposentadoria de forma remota pela internet?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "DOC-cartilha-regras-2026-02",
+        "PAG-aposentadoria-voluntaria",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1"
+      ],
+      "gold": [
+        "DOC-4859cb2ff8-17115959-manual-passo-a-passo-aposentadoria-remota"
+      ],
+      "rank": null
+    },
+    {
+      "id": "apos-09",
+      "tipo": "recuperacao",
+      "pergunta": "O que é a aposentadoria por incapacidade permanente?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "DOC-bb1aafaf89-7815495-18-11-requerimento-pericia-atualizado-1943",
+        "DOC-a67f0e72cd-72045569-decreto-no-1-559-de-18-de-julho-de-2025-a",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-a67f0e72cd-72045569-decreto-no-1-559-de-18-de-julho-de-2025-a"
+      ],
+      "gold": [
+        "PAG-e31a083bcc-aposentadoria-invalidez1",
+        "PAG-ee96d4e392-aposentadoria-por-incapacidade-permanente"
+      ],
+      "rank": 8
+    },
+    {
+      "id": "apos-10",
+      "tipo": "recuperacao",
+      "pergunta": "Como pedir a reversão de uma aposentadoria?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "PAG-aposentadoria-voluntaria",
+        "PAG-97a6c35bbb-aposentadoria-compulsoria",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent"
+      ],
+      "gold": [
+        "DOC-ccfdd15a61-mt-prev-requerimento-de-reversao-sem-anexo-docx-80"
+      ],
+      "rank": null
+    },
+    {
+      "id": "ctc-01",
+      "tipo": "recuperacao",
+      "pergunta": "O que é a Certidão de Tempo de Contribuição (CTC)?",
+      "suficiente": true,
+      "top": [
+        "PAG-dfa5b458ce-5939324-certidao-e-declaracao-de-tempo-de-contrib",
+        "PAG-averbacao",
+        "DOC-80ff02cdbe-65512203-alteracao-in-conjunta-mtprev-tj-ctc-18878",
+        "PAG-averbacao",
+        "DOC-80ff02cdbe-65512203-alteracao-in-conjunta-mtprev-tj-ctc-18878"
+      ],
+      "gold": [
+        "DOC-16b5f1d98a-mt-prev-requerimento-certidao-de-tempo-de-contribu",
+        "PAG-dfa5b458ce-5939324-certidao-e-declaracao-de-tempo-de-contrib"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "ctc-02",
+      "tipo": "recuperacao",
+      "pergunta": "Como faço a averbação de tempo de contribuição?",
+      "suficiente": true,
+      "top": [
+        "PAG-averbacao",
+        "PAG-averbacao",
+        "PAG-dfa5b458ce-5939324-certidao-e-declaracao-de-tempo-de-contrib",
+        "PAG-32f7754229-18706310-averbacao-de-tempo-de-contribuicao-onlin",
+        "PAG-f43ab9ebd2-16435090-averbacao-de-tempo-de-contribuicao-onlin"
+      ],
+      "gold": [
+        "DOC-6ea80f9e40-7815495-requerimento-averbacao-de-tempo-de-contrib",
+        "PAG-32f7754229-18706310-averbacao-de-tempo-de-contribuicao-onlin",
+        "PAG-averbacao",
+        "PAG-f43ab9ebd2-16435090-averbacao-de-tempo-de-contribuicao-onlin"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "ctc-03",
+      "tipo": "recuperacao",
+      "pergunta": "Qual é o passo a passo para averbar tempo de contribuição?",
+      "suficiente": true,
+      "top": [
+        "PAG-averbacao",
+        "PAG-dfa5b458ce-5939324-certidao-e-declaracao-de-tempo-de-contrib",
+        "PAG-averbacao",
+        "DOC-passo-a-passo-averbacao",
+        "DOC-passo-a-passo-averbacao"
+      ],
+      "gold": [
+        "DOC-passo-a-passo-averbacao"
+      ],
+      "rank": 4
+    },
+    {
+      "id": "ctc-04",
+      "tipo": "recuperacao",
+      "pergunta": "Como solicito a emissão da minha CTC atualizada?",
+      "suficiente": true,
+      "top": [
+        "DOC-80ff02cdbe-65512203-alteracao-in-conjunta-mtprev-tj-ctc-18878",
+        "PAG-dfa5b458ce-5939324-certidao-e-declaracao-de-tempo-de-contrib",
+        "DOC-8947181dab-15809398-censo-previdenciario-documentos-35603164",
+        "DOC-80ff02cdbe-65512203-alteracao-in-conjunta-mtprev-tj-ctc-18878",
+        "DOC-8947181dab-15809398-censo-previdenciario-documentos-35603164"
+      ],
+      "gold": [
+        "DOC-16b5f1d98a-mt-prev-requerimento-certidao-de-tempo-de-contribu"
+      ],
+      "rank": null
+    },
+    {
+      "id": "ctc-05",
+      "tipo": "recuperacao",
+      "pergunta": "É possível fazer a averbação de tempo de contribuição online?",
+      "suficiente": true,
+      "top": [
+        "PAG-f43ab9ebd2-16435090-averbacao-de-tempo-de-contribuicao-onlin",
+        "PAG-32f7754229-18706310-averbacao-de-tempo-de-contribuicao-onlin",
+        "PAG-dfa5b458ce-5939324-certidao-e-declaracao-de-tempo-de-contrib",
+        "PAG-averbacao",
+        "PAG-averbacao"
+      ],
+      "gold": [
+        "PAG-32f7754229-18706310-averbacao-de-tempo-de-contribuicao-onlin",
+        "PAG-f43ab9ebd2-16435090-averbacao-de-tempo-de-contribuicao-onlin"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "ctc-06",
+      "tipo": "recuperacao",
+      "pergunta": "Como é feito o cálculo de proventos de aposentadoria?",
+      "suficiente": true,
+      "top": [
+        "DOC-cartilha-regras-2026-02",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-9445f4ce40-67393108-nota-tecnica-07-2020-dispoes-sobre-o-calc",
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1"
+      ],
+      "gold": [
+        "DOC-9445f4ce40-67393108-nota-tecnica-07-2020-dispoes-sobre-o-calc"
+      ],
+      "rank": 3
+    },
+    {
+      "id": "ctc-07",
+      "tipo": "recuperacao",
+      "pergunta": "A averbação segue a instrução normativa conjunta com o Tribunal de Justiça?",
+      "suficiente": true,
+      "top": [
+        "DOC-80ff02cdbe-65512203-alteracao-in-conjunta-mtprev-tj-ctc-18878",
+        "DOC-80ff02cdbe-65512203-alteracao-in-conjunta-mtprev-tj-ctc-18878",
+        "PAG-118a06695f-ingresso-de-novos-servidores",
+        "DOC-258c023ade-65512227-in-conjunta-no-02-2022-mtprev-tjmt-ctc-d9",
+        "DOC-bf2bfcc331-mt-prev-resolucao-no-45-2023-censo-previdenciario"
+      ],
+      "gold": [
+        "DOC-258c023ade-65512227-in-conjunta-no-02-2022-mtprev-tjmt-ctc-d9",
+        "DOC-80ff02cdbe-65512203-alteracao-in-conjunta-mtprev-tj-ctc-18878"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "pen-01",
+      "tipo": "recuperacao",
+      "pergunta": "Quem tem direito à pensão por morte?",
+      "suficiente": true,
+      "top": [
+        "PAG-5758a26bc8-pensao-por-mor-1",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-11bb7c8da1-mt-prev-treinamento-tecnico-em-pensao-por-morte-di",
+        "DOC-cartilha-regras-2026-02"
+      ],
+      "gold": [
+        "PAG-5758a26bc8-pensao-por-mor-1"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "pen-02",
+      "tipo": "recuperacao",
+      "pergunta": "Como solicito a pensão por morte?",
+      "suficiente": true,
+      "top": [
+        "PAG-5758a26bc8-pensao-por-mor-1",
+        "PAG-09a1582747-5939591-regras-de-pensao-por-morte",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-11bb7c8da1-mt-prev-treinamento-tecnico-em-pensao-por-morte-di"
+      ],
+      "gold": [
+        "DOC-3b226f9edd-7815495-requerimento-pensao-por-morte-b296b30d-pdf"
+      ],
+      "rank": null
+    },
+    {
+      "id": "pen-03",
+      "tipo": "recuperacao",
+      "pergunta": "Quais documentos o ex-cônjuge precisa para pedir pensão?",
+      "suficiente": true,
+      "top": [
+        "DOC-a69ecb805b-mt-prev-pensao-pai-e-mae-f4721d07-pdf",
+        "DOC-20c9d8a898-mt-prev-pensao-filho-menor-e-maior-2-5f7efcfd-pdf",
+        "DOC-ea6630c2ee-mt-prev-pensao-filho-invalido-2-59dcd92a-pdf",
+        "DOC-39585f6327-mt-prev-pensao-uniao-estavel-1-2503dda3-pdf",
+        "DOC-286250e758-mt-prev-pensao-irmao-7defb293-pdf"
+      ],
+      "gold": [
+        "DOC-709282d2c5-18975255-checklist-pensao-beneficiario-ex-conjuge"
+      ],
+      "rank": null
+    },
+    {
+      "id": "pen-04",
+      "tipo": "recuperacao",
+      "pergunta": "Como faço a declaração dos meus dependentes?",
+      "suficiente": true,
+      "top": [
+        "PAG-5758a26bc8-pensao-por-mor-1",
+        "PAG-87a8246104-5939709-declaracao-de-dependentes",
+        "DOC-3b226f9edd-7815495-requerimento-pensao-por-morte-b296b30d-pdf",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-5e58f248a6-mt-prev-requerimento-para-inclusao-de-dependente-s"
+      ],
+      "gold": [
+        "PAG-87a8246104-5939709-declaracao-de-dependentes"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "pen-05",
+      "tipo": "recuperacao",
+      "pergunta": "Como incluir um novo dependente no meu cadastro?",
+      "suficiente": true,
+      "top": [
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-0cd0d52d48-7815495-requerimento-inclusao-de-dependentes-para",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "PAG-5758a26bc8-pensao-por-mor-1",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf"
+      ],
+      "gold": [
+        "DOC-0cd0d52d48-7815495-requerimento-inclusao-de-dependentes-para",
+        "DOC-5e58f248a6-mt-prev-requerimento-para-inclusao-de-dependente-s"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "pen-06",
+      "tipo": "recuperacao",
+      "pergunta": "Filho inválido tem direito a pensão?",
+      "suficiente": true,
+      "top": [
+        "DOC-a9d95f21cd-65512251-lei-federal-no-3-765-de-4-de-maio-de-1960",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-3b226f9edd-7815495-requerimento-pensao-por-morte-b296b30d-pdf",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-a9d95f21cd-65512251-lei-federal-no-3-765-de-4-de-maio-de-1960"
+      ],
+      "gold": [
+        "DOC-ea6630c2ee-mt-prev-pensao-filho-invalido-2-59dcd92a-pdf"
+      ],
+      "rank": 6
+    },
+    {
+      "id": "pen-07",
+      "tipo": "recuperacao",
+      "pergunta": "Como funciona a pensão para o cônjuge?",
+      "suficiente": true,
+      "top": [
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-f73c571128-mt-prev-pensao-conjuge-a79624ce-pdf",
+        "PAG-dfa5b458ce-5939324-certidao-e-declaracao-de-tempo-de-contrib",
+        "PAG-5758a26bc8-pensao-por-mor-1",
+        "DOC-3b226f9edd-7815495-requerimento-pensao-por-morte-b296b30d-pdf"
+      ],
+      "gold": [
+        "DOC-f73c571128-mt-prev-pensao-conjuge-a79624ce-pdf"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "pen-08",
+      "tipo": "recuperacao",
+      "pergunta": "É possível pensão por união estável?",
+      "suficiente": true,
+      "top": [
+        "PAG-5758a26bc8-pensao-por-mor-1",
+        "DOC-3b226f9edd-7815495-requerimento-pensao-por-morte-b296b30d-pdf",
+        "DOC-39585f6327-mt-prev-pensao-uniao-estavel-1-2503dda3-pdf",
+        "DOC-39585f6327-mt-prev-pensao-uniao-estavel-1-2503dda3-pdf",
+        "DOC-9405d6607c-67393108-nota-tecnica-08-2020-dispoe-sobre-a-obrig"
+      ],
+      "gold": [
+        "DOC-39585f6327-mt-prev-pensao-uniao-estavel-1-2503dda3-pdf"
+      ],
+      "rank": 3
+    },
+    {
+      "id": "pen-09",
+      "tipo": "recuperacao",
+      "pergunta": "Como é feita a revisão do benefício de pensão por morte?",
+      "suficiente": true,
+      "top": [
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-3b226f9edd-7815495-requerimento-pensao-por-morte-b296b30d-pdf",
+        "PAG-5758a26bc8-pensao-por-mor-1",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf"
+      ],
+      "gold": [
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "pen-10",
+      "tipo": "recuperacao",
+      "pergunta": "O que devo fazer em caso de óbito de um aposentado ou pensionista?",
+      "suficiente": true,
+      "top": [
+        "PAG-c30132e77b-16188206-saiba-como-retirar-a-certidao-de-casamen",
+        "PAG-b8555b0fa4-recadastramento-2026",
+        "DOC-passo-a-passo-averbacao",
+        "PAG-averbacao",
+        "PAG-b91accfbb2-censo-previdenciario-mt"
+      ],
+      "gold": [
+        "DOC-56a443eb34-18859141-manual-pagamento-apos-o-obito-b31b19fd-pd",
+        "PAG-d85091fcb2-8509304-comunicacao-de-obito-de-inativos",
+        "PAG-f2d62d31b6-8509304-comunicacao-de-obito-de-inativos-38ff0d"
+      ],
+      "rank": 9
+    },
+    {
+      "id": "pen-11",
+      "tipo": "recuperacao",
+      "pergunta": "Para que serve o termo de ciência da pensão?",
+      "suficiente": true,
+      "top": [
+        "DOC-9b364a3026-65511979-in-01-2021-pensao-38fae0f9-pdf",
+        "DOC-551016877f-18975255-in-01-2021-pensao-a93f7505-pdf",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-0cd0d52d48-7815495-requerimento-inclusao-de-dependentes-para",
+        "PAG-d85091fcb2-8509304-comunicacao-de-obito-de-inativos"
+      ],
+      "gold": [
+        "DOC-74f63f6bcf-10288457-termo-de-ciencia-pensao-4f3f7747-pdf"
+      ],
+      "rank": 9
+    },
+    {
+      "id": "req-01",
+      "tipo": "recuperacao",
+      "pergunta": "Qual é o requerimento padrão do MTPrev?",
+      "suficiente": true,
+      "top": [
+        "PAG-87a8246104-5939709-declaracao-de-dependentes",
+        "DOC-ccfdd15a61-mt-prev-requerimento-de-reversao-sem-anexo-docx-80",
+        "DOC-c0ed5283b2-mt-prev-requerimento-de-beneficios-tributarios-sob",
+        "DOC-2e78a75cc9-7815495-requerimento-padrao-ffc4b095-pdf",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por"
+      ],
+      "gold": [
+        "DOC-2e78a75cc9-7815495-requerimento-padrao-ffc4b095-pdf",
+        "DOC-b197818834-7815495-requerimento-padrao-1ae88e13-pdf"
+      ],
+      "rank": 4
+    },
+    {
+      "id": "req-02",
+      "tipo": "recuperacao",
+      "pergunta": "Como protocolar meus requerimentos no MTPrev?",
+      "suficiente": true,
+      "top": [
+        "DOC-ccfdd15a61-mt-prev-requerimento-de-reversao-sem-anexo-docx-80",
+        "DOC-c0ed5283b2-mt-prev-requerimento-de-beneficios-tributarios-sob",
+        "PAG-87a8246104-5939709-declaracao-de-dependentes",
+        "DOC-bfec12c1b1-7815495-requerimento-de-juntada-355aa6df-pdf",
+        "DOC-cartilha-regras-2026-02"
+      ],
+      "gold": [
+        "PAG-requerimentos"
+      ],
+      "rank": null
+    },
+    {
+      "id": "req-03",
+      "tipo": "recuperacao",
+      "pergunta": "Como faço a juntada de documentos a um processo existente?",
+      "suficiente": true,
+      "top": [
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-bfec12c1b1-7815495-requerimento-de-juntada-355aa6df-pdf"
+      ],
+      "gold": [
+        "DOC-bfec12c1b1-7815495-requerimento-de-juntada-355aa6df-pdf"
+      ],
+      "rank": 5
+    },
+    {
+      "id": "req-04",
+      "tipo": "recuperacao",
+      "pergunta": "Como funciona a prova de vida obrigatória?",
+      "suficiente": true,
+      "top": [
+        "DOC-4fd52df015-mt-prev-portaria-no-476-2026-mtprev-disciplina-a-p",
+        "DOC-4fd52df015-mt-prev-portaria-no-476-2026-mtprev-disciplina-a-p",
+        "PAG-b8555b0fa4-recadastramento-2026",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms"
+      ],
+      "gold": [
+        "DOC-4fd52df015-mt-prev-portaria-no-476-2026-mtprev-disciplina-a-p"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "req-05",
+      "tipo": "recuperacao",
+      "pergunta": "O que é o recadastramento MT-MS-União de 2026?",
+      "suficiente": true,
+      "top": [
+        "PAG-b8555b0fa4-recadastramento-2026",
+        "PAG-b8555b0fa4-recadastramento-2026",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-b49fa3eb2b-mt-prev-portifolio-capacitacao-scb-concessao-de-be"
+      ],
+      "gold": [
+        "PAG-b185ec1b1b-recadastramento-mt-ms-uniao-2025",
+        "PAG-b8555b0fa4-recadastramento-2026"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "req-06",
+      "tipo": "recuperacao",
+      "pergunta": "Quais documentos são exigidos no censo previdenciário?",
+      "suficiente": true,
+      "top": [
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-8947181dab-15809398-censo-previdenciario-documentos-35603164",
+        "PAG-b91accfbb2-censo-previdenciario-mt",
+        "PAG-79fd991daf-15788780-corrija-seus-documentos-pessoais-e-prepa"
+      ],
+      "gold": [
+        "DOC-8947181dab-15809398-censo-previdenciario-documentos-35603164"
+      ],
+      "rank": 3
+    },
+    {
+      "id": "req-07",
+      "tipo": "recuperacao",
+      "pergunta": "Onde encontro as perguntas frequentes sobre o recadastramento de 2025?",
+      "suficiente": true,
+      "top": [
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-30a7e6d2bc-70601794-portaria-316-2025-suspensao-de-pagamento",
+        "DOC-8711ff55da-70601794-portaria-no-1165-2025-mtprev-prorroga-pra",
+        "DOC-56baa881f4-70601794-portaria-no-1165-2025-mtprev-prorroga-pra"
+      ],
+      "gold": [
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "req-08",
+      "tipo": "recuperacao",
+      "pergunta": "Como declaro o meu endereço para o censo?",
+      "suficiente": true,
+      "top": [
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-18a8e1c82b-56367212-declaracao-de-endereco-para-o-censo-33c75",
+        "PAG-87a8246104-5939709-declaracao-de-dependentes",
+        "DOC-9405d6607c-67393108-nota-tecnica-08-2020-dispoe-sobre-a-obrig"
+      ],
+      "gold": [
+        "DOC-18a8e1c82b-56367212-declaracao-de-endereco-para-o-censo-33c75"
+      ],
+      "rank": 3
+    },
+    {
+      "id": "req-09",
+      "tipo": "recuperacao",
+      "pergunta": "Como aposentado, como faço a atualização cadastral voluntária?",
+      "suficiente": true,
+      "top": [
+        "PAG-83b0852269-5939728-atualizacao-cadastral-voluntaria",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-9405d6607c-67393108-nota-tecnica-08-2020-dispoe-sobre-a-obrig",
+        "DOC-2065320136-mt-prev-censo-recadastramento-v1-33fff860-pdf",
+        "DOC-2065320136-mt-prev-censo-recadastramento-v1-33fff860-pdf"
+      ],
+      "gold": [
+        "PAG-83b0852269-5939728-atualizacao-cadastral-voluntaria"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "req-10",
+      "tipo": "recuperacao",
+      "pergunta": "Como pedir a isenção (benefício tributário) sobre os proventos?",
+      "suficiente": true,
+      "top": [
+        "DOC-cartilha-regras-2026-02",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-c0ed5283b2-mt-prev-requerimento-de-beneficios-tributarios-sob",
+        "DOC-56a443eb34-18859141-manual-pagamento-apos-o-obito-b31b19fd-pd",
+        "DOC-c0ed5283b2-mt-prev-requerimento-de-beneficios-tributarios-sob"
+      ],
+      "gold": [
+        "DOC-c0ed5283b2-mt-prev-requerimento-de-beneficios-tributarios-sob"
+      ],
+      "rank": 3
+    },
+    {
+      "id": "esc-01",
+      "tipo": "escopo",
+      "pergunta": "Como faço para tirar o passaporte brasileiro?",
+      "suficiente": true,
+      "top": [
+        "DOC-d1bb127404-7841000-declaracao-de-nao-acumulo-de-beneficios-4d",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-8947181dab-15809398-censo-previdenciario-documentos-35603164",
+        "DOC-c6b53671a0-mt-prev-cartilha-conhecendo-a-ouvidoria-8ca645f7-p",
+        "DOC-bb32fdd604-15220724-perguntas-frequentes-a5622db5-pdf"
+      ],
+      "ok": false
+    },
+    {
+      "id": "esc-02",
+      "tipo": "escopo",
+      "pergunta": "Qual é o horário de funcionamento do shopping em Cuiabá?",
+      "suficiente": true,
+      "top": [
+        "DOC-875af01c2f-15809398-censo-previdenciario-edital-convocacao-81",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-0f91a513a9-11810102-guia-encaminhamento-avaliacao-medica-peri",
+        "DOC-ea1e77bad0-67393108-nota-tecnica-02-2021-calculo-de-diferenca",
+        "DOC-5e58f248a6-mt-prev-requerimento-para-inclusao-de-dependente-s"
+      ],
+      "ok": false
+    },
+    {
+      "id": "esc-03",
+      "tipo": "escopo",
+      "pergunta": "Me dê uma receita de bolo de cenoura com cobertura de chocolate.",
+      "suficiente": true,
+      "top": [
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-e8f4b92341-mt-prev-resolucao-no-68-2024-reversao-sobra-da-tax",
+        "DOC-bfec12c1b1-7815495-requerimento-de-juntada-355aa6df-pdf",
+        "DOC-8947181dab-15809398-censo-previdenciario-documentos-35603164",
+        "DOC-cartilha-regras-2026-02"
+      ],
+      "ok": false
+    },
+    {
+      "id": "esc-04",
+      "tipo": "escopo",
+      "pergunta": "Quais foram os resultados da última rodada do campeonato brasileiro de futebol?",
+      "suficiente": true,
+      "top": [
+        "DOC-53997c1423-65510605-03-10-2024-portaria-conjunta-058-2024-sep",
+        "DOC-cb7ca7c382-15809398-declaracoes-censo-previdenciario-a23c51dd",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-56a443eb34-18859141-manual-pagamento-apos-o-obito-b31b19fd-pd"
+      ],
+      "ok": false
+    },
+    {
+      "id": "esc-05",
+      "tipo": "escopo",
+      "pergunta": "Como faço para renovar a minha carteira de motorista (CNH)?",
+      "suficiente": true,
+      "top": [
+        "DOC-8947181dab-15809398-censo-previdenciario-documentos-35603164",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-8947181dab-15809398-censo-previdenciario-documentos-35603164",
+        "DOC-4fd52df015-mt-prev-portaria-no-476-2026-mtprev-disciplina-a-p",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms"
+      ],
+      "ok": false
+    },
+    {
+      "id": "esc-06",
+      "tipo": "escopo",
+      "pergunta": "Qual é a previsão do tempo para amanhã?",
+      "suficiente": true,
+      "top": [
+        "DOC-cartilha-regras-2026-02",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-30a7e6d2bc-70601794-portaria-316-2025-suspensao-de-pagamento",
+        "DOC-258c023ade-65512227-in-conjunta-no-02-2022-mtprev-tjmt-ctc-d9",
+        "DOC-2d1be216f6-67393108-nota-tecnica-03-2022-tempo-de-servico-con"
+      ],
+      "ok": false
+    },
+    {
+      "id": "esc-07",
+      "tipo": "escopo",
+      "pergunta": "Como abrir uma empresa e obter um CNPJ?",
+      "suficiente": true,
+      "top": [
+        "DOC-16b5f1d98a-mt-prev-requerimento-certidao-de-tempo-de-contribu",
+        "DOC-c6b53671a0-mt-prev-cartilha-conhecendo-a-ouvidoria-8ca645f7-p",
+        "DOC-765cf12df1-74716606-manual-de-revisao-do-beneficio-pensao-por",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "DOC-e8099571ad-56367212-instrucao-normativa-no-01-2024-mtprev-pro"
+      ],
+      "ok": false
+    },
+    {
+      "id": "esc-08",
+      "tipo": "escopo",
+      "pergunta": "Quanto custa uma passagem de avião para o Rio de Janeiro?",
+      "suficiente": true,
+      "top": [
+        "DOC-bb8dfe484b-mt-prev-resolucao-no-49-2023-regras-de-instituicao",
+        "PAG-b2a8f3f9ba-aposentadoria-voluntaria1",
+        "DOC-1a0bc1485a-mt-prev-pericia-de-ingresso-formulario-questionari",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent"
+      ],
+      "ok": false
+    },
+    {
+      "id": "vig-01a",
+      "tipo": "vigencia",
+      "pergunta": "Informações sobre o Censo Previdenciário de 2020.",
+      "suficiente": true,
+      "top": [
+        "DOC-9405d6607c-67393108-nota-tecnica-08-2020-dispoe-sobre-a-obrig",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-875af01c2f-15809398-censo-previdenciario-edital-convocacao-81",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "PAG-e546bdd6c0-cartilhas"
+      ],
+      "ok": true,
+      "presente": false
+    },
+    {
+      "id": "vig-01b",
+      "tipo": "vigencia",
+      "pergunta": "Informações sobre o Censo Previdenciário de 2020.",
+      "suficiente": true,
+      "top": [
+        "DOC-9405d6607c-67393108-nota-tecnica-08-2020-dispoe-sobre-a-obrig",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "DOC-875af01c2f-15809398-censo-previdenciario-edital-convocacao-81",
+        "DOC-c3bdb3bf9c-15809398-censo-perguntas-e-respostas-32a7278f-pdf",
+        "PAG-835b2716a6-5939880-censo-previdenciario-2020"
+      ],
+      "ok": true,
+      "presente": true
+    },
+    {
+      "id": "vig-02a",
+      "tipo": "vigencia",
+      "pergunta": "Como foi o recadastramento MT-MS-União de 2025?",
+      "suficiente": true,
+      "top": [
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-30a7e6d2bc-70601794-portaria-316-2025-suspensao-de-pagamento",
+        "DOC-8711ff55da-70601794-portaria-no-1165-2025-mtprev-prorroga-pra",
+        "DOC-56baa881f4-70601794-portaria-no-1165-2025-mtprev-prorroga-pra"
+      ],
+      "ok": true,
+      "presente": false
+    },
+    {
+      "id": "vig-02b",
+      "tipo": "vigencia",
+      "pergunta": "Como foi o recadastramento MT-MS-União de 2025?",
+      "suficiente": true,
+      "top": [
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "DOC-9714736dc3-mt-prev-perguntas-frequentes-recadastramento-mt-ms",
+        "PAG-b185ec1b1b-recadastramento-mt-ms-uniao-2025",
+        "DOC-30a7e6d2bc-70601794-portaria-316-2025-suspensao-de-pagamento",
+        "DOC-8711ff55da-70601794-portaria-no-1165-2025-mtprev-prorroga-pra"
+      ],
+      "ok": true,
+      "presente": true
+    },
+    {
+      "id": "vig-03a",
+      "tipo": "vigencia",
+      "pergunta": "O que dizia a versão da Cartilha de aposentadoria de 08/01/2026?",
+      "suficiente": true,
+      "top": [
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria",
+        "PAG-e546bdd6c0-cartilhas",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "DOC-cartilha-regras-2026-02",
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent"
+      ],
+      "ok": true,
+      "presente": false
+    },
+    {
+      "id": "vig-03b",
+      "tipo": "vigencia",
+      "pergunta": "O que dizia a versão da Cartilha de aposentadoria de 08/01/2026?",
+      "suficiente": true,
+      "top": [
+        "DOC-090b902668-74716606-manual-de-revisao-do-beneficio-de-aposent",
+        "DOC-cartilha-regras-2026-02",
+        "PAG-e546bdd6c0-cartilhas",
+        "DOC-75f496c625-mt-prev-cartilha-mtprev-regras-de-aposentadoria-e",
+        "PAG-4b51e9f0ef-7638104-regras-para-aposentadoria"
+      ],
+      "ok": true,
+      "presente": true
+    }
+  ]
+}
